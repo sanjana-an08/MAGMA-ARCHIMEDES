@@ -482,131 +482,159 @@
     },
     {
       id: 4,
-      name: 'Sulfur Sluice',
-      subtitle: 'Thermal Uplift & Pressure Gates',
+      name: 'The Vanishing Indicators',
+      subtitle: 'Heavy Drifting Fog, Obscured Targets & Directional Hints',
+      timeLimitSeconds: 125,
       magmaDensity: 2.9,
       magmaBaseHeight: 0.79,
       ambientTempC: 1080,
       tint: '#ff9d2e',
       waterPhysics: {
-        gravity: 620,
-        parcelVolume: 12,
+        gravity: 610,
+        parcelVolume: 10,
         parcelRadius: 8.5,
-        reservoirParcels: 13,
-        spiralCarryFactor: 0.98,
+        reservoirParcels: 14,
+        spiralCarryFactor: 1.05,
         parcelRestitution: 0.22,
-        buoyancyDrag: 6.4
+        buoyancyDrag: 6.2
       },
       fogConfig: {
-        maxDensity: 0.66,
-        driftSpeed: 52,
-        clearDuration: 6.2,
-        warningDuration: 2.2,
-        fadeDuration: 1.8,
-        thickDuration: 6.0,
-        initialOffset: 3.0
+        maxDensity: 0.94,
+        driftSpeed: 58,
+        clearDuration: 5.6,
+        warningDuration: 2.3,
+        fadeDuration: 1.7,
+        thickDuration: 6.2,
+        initialOffset: 0,
+        vanishThreshold: 0.80
       },
       resources: {
         maxEnergy: 100,
         initialEnergy: 100,
-        energyDrainRate: 15.5,
-        energyRegenRate: 16,
+        energyDrainRate: 14.5,
+        energyRegenRate: 17,
         lowEnergyThreshold: 25,
         maxPressure: 100,
-        initialPressure: 80,
-        pressureDrainWrong: 17,
-        pressureDrainVent: 8.5,
-        pressureRegenRate: 10.5,
+        initialPressure: 84,
+        pressureDrainWrong: 16,
+        pressureDrainVent: 7.5,
+        pressureRegenRate: 11.5,
         lowPressureThreshold: 25
       },
       layout: {
-        bounds: { left: 136, right: 1144, top: 72, bottom: 534 },
-        spawn: { x: 230, y: 416 },
+        bounds: { left: 96, right: 1184, top: 68, bottom: 540 },
+        spawn: { x: 145, y: 416 },
+        laneLabels: [
+          { x: 295, y: 100, text: 'TUBE WEST • SECTOR A' },
+          { x: 640, y: 100, text: 'UPPER CORE • SECTOR B' },
+          { x: 985, y: 100, text: 'TUBE EAST • SECTOR C' }
+        ],
         platforms: [
-          { x: 136, y: 534, w: 1008, h: 42, oneWay: false },
-          { x: 165, y: 416, w: 300, h: 20, oneWay: true },
-          { x: 495, y: 332, w: 325, h: 20, oneWay: true },
-          { x: 835, y: 432, w: 270, h: 20, oneWay: true },
-          { x: 560, y: 472, w: 160, h: 62, oneWay: false }
+          { x: 96, y: 540, w: 1088, h: 42, oneWay: false },
+          { x: 140, y: 416, w: 300, h: 20, oneWay: true },
+          { x: 475, y: 328, w: 325, h: 20, oneWay: true }
         ],
         ladders: [
-          { x: 405, y: 416, w: 42, h: 118 },
-          { x: 525, y: 332, w: 42, h: 202 }
+          { x: 390, y: 416, w: 42, h: 124 },
+          { x: 500, y: 328, w: 42, h: 212 }
         ],
         cisterns: [
-          { id: 'c4-a', label: 'Sluice Tank A', x: 746, bottomY: 332, w: 66, h: 72, targetVolume: 120 },
-          { id: 'c4-b', label: 'Sluice Tank B', x: 766, bottomY: 534, w: 66, h: 72, targetVolume: 120 }
+          { id: 'c4-west', label: 'Tube West', x: 346, bottomY: 416, w: 66, h: 72, targetVolume: 120 },
+          { id: 'c4-mid', label: 'Upper Core', x: 703, bottomY: 328, w: 66, h: 70, targetVolume: 120 },
+          { id: 'c4-east', label: 'Deep Basin', x: 860, bottomY: 540, w: 66, h: 72, targetVolume: 120 }
         ],
         pumps: [
           {
-            id: 'p4-sluice-a',
-            label: 'Sulfur Lift A',
-            x: 615,
-            y: 332,
-            initialAngleDeg: -60,
-            minAngleDeg: -70,
+            id: 'p4-west',
+            label: 'Vault West',
+            x: 215,
+            y: 416,
+            initialAngleDeg: -58,
+            minAngleDeg: -68,
             maxAngleDeg: -18,
-            tiltSpeedDeg: 42,
+            tiltSpeedDeg: 46,
             length: 175,
             requiredDirection: 'CW',
-            minLiftRpm: 30,
-            optimalRpmMin: 50,
-            optimalRpmMax: 82,
-            maxRpm: 105,
-            torqueAccel: 13.5,
-            damping: 3.2,
+            minLiftRpm: 32,
+            optimalRpmMin: 52,
+            optimalRpmMax: 84,
+            maxRpm: 108,
+            torqueAccel: 14,
+            damping: 3.0,
             pitchTurns: 5.5,
             alignmentTargets: [
-              { cisternId: 'c4-a', targetAngleDeg: -34, toleranceDeg: 5 }
+              { cisternId: 'c4-west', targetAngleDeg: -34, toleranceDeg: 4.5 }
             ]
           },
           {
-            id: 'p4-sluice-b',
-            label: 'Sluice Drain B',
-            x: 970,
-            y: 534,
-            initialAngleDeg: -122,
-            minAngleDeg: -162,
-            maxAngleDeg: -110,
-            tiltSpeedDeg: 42,
-            length: 185,
+            id: 'p4-mid',
+            label: 'Tube Core',
+            x: 565,
+            y: 328,
+            initialAngleDeg: -58,
+            minAngleDeg: -68,
+            maxAngleDeg: -16,
+            tiltSpeedDeg: 46,
+            length: 175,
             requiredDirection: 'CCW',
-            minLiftRpm: 30,
-            optimalRpmMin: 50,
-            optimalRpmMax: 82,
-            maxRpm: 105,
-            torqueAccel: 13.5,
-            damping: 3.2,
+            minLiftRpm: 36,
+            optimalRpmMin: 56,
+            optimalRpmMax: 88,
+            maxRpm: 112,
+            torqueAccel: 14,
+            damping: 3.1,
             pitchTurns: 5.5,
             alignmentTargets: [
-              { cisternId: 'c4-b', targetAngleDeg: -145, toleranceDeg: 5 }
+              { cisternId: 'c4-mid', targetAngleDeg: -30, toleranceDeg: 4.5 }
+            ]
+          },
+          {
+            id: 'p4-east',
+            label: 'Tube East',
+            x: 1065,
+            y: 540,
+            initialAngleDeg: -122,
+            minAngleDeg: -164,
+            maxAngleDeg: -112,
+            tiltSpeedDeg: 46,
+            length: 180,
+            requiredDirection: 'CW',
+            minLiftRpm: 38,
+            optimalRpmMin: 58,
+            optimalRpmMax: 90,
+            maxRpm: 112,
+            torqueAccel: 14,
+            damping: 3.1,
+            pitchTurns: 5.5,
+            alignmentTargets: [
+              { cisternId: 'c4-east', targetAngleDeg: -148, toleranceDeg: 4.5 }
             ]
           }
         ],
         vents: [
           {
             id: 'v4-a',
-            x: 315,
-            y: 416,
+            x: 475,
+            y: 540,
             width: 44,
             plumeHeight: 112,
-            inactiveDuration: 5.4,
+            inactiveDuration: 5.5,
             warningDuration: 2.2,
-            activeDuration: 2.1,
-            initialOffset: 0.5,
+            activeDuration: 2.0,
+            initialOffset: 1.0,
             pumpInterruptRadius: 0
           },
           {
             id: 'v4-b',
-            x: 895,
-            y: 534,
+            x: 970,
+            y: 540,
             width: 46,
-            plumeHeight: 120,
-            inactiveDuration: 6.0,
-            warningDuration: 2.2,
-            activeDuration: 2.1,
-            initialOffset: 3.8,
-            pumpInterruptRadius: 102
+            plumeHeight: 118,
+            inactiveDuration: 7.2,
+            warningDuration: 2.4,
+            activeDuration: 1.9,
+            initialOffset: 4.2,
+            pumpInterruptRadius: 104
           }
         ]
       }
@@ -2189,62 +2217,74 @@
         ctx.stroke();
       }
 
-      // 3. Target Progress Bar & Target Indicator above cistern (obscured as fog thickens)
-      ctx.save();
-      ctx.globalAlpha = Math.max(0.06, Math.min(1, targetVisibility));
+      // 3. Target Progress Bar & Target Indicator above cistern (obscured/invisible as fog thickens)
+      if (targetVisibility > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, targetVisibility));
 
-      const barW = Math.max(this.w + 6, 72);
-      const barH = 7;
-      const barX = cx - barW * 0.5;
-      const barY = this.y - 16;
+        const barW = Math.max(this.w + 6, 72);
+        const barH = 7;
+        const barX = cx - barW * 0.5;
+        const barY = this.y - 16;
 
-      ctx.fillStyle = 'rgba(12, 13, 18, 0.9)';
-      ctx.strokeStyle = this.isComplete ? p.successGreen : 'rgba(255, 255, 255, 0.2)';
-      ctx.lineWidth = 1;
-      ctx.fillRect(barX, barY, barW, barH);
-      ctx.strokeRect(barX, barY, barW, barH);
+        ctx.fillStyle = 'rgba(12, 13, 18, 0.9)';
+        ctx.strokeStyle = this.isComplete ? p.successGreen : 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.fillRect(barX, barY, barW, barH);
+        ctx.strokeRect(barX, barY, barW, barH);
 
-      if (fillRatio > 0) {
-        ctx.fillStyle = this.isComplete || this.successFlashTimer > 0 ? p.successGreen : '#38bdf8';
-        ctx.fillRect(barX + 1, barY + 1, (barW - 2) * fillRatio, barH - 2);
-      }
+        if (fillRatio > 0) {
+          ctx.fillStyle = this.isComplete || this.successFlashTimer > 0 ? p.successGreen : '#38bdf8';
+          ctx.fillRect(barX + 1, barY + 1, (barW - 2) * fillRatio, barH - 2);
+        }
 
-      // Volume / Target progress readout
-      ctx.textAlign = 'center';
-      ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillStyle = this.isComplete ? '#7eeaa4' : '#bae6fd';
-      const statusText = this.isComplete
-        ? `TARGET MET ✓`
-        : `${Math.round(this.deliveredVolume)}/${this.targetVolume}L (${Math.round(fillRatio * 100)}%)`;
-      ctx.fillText(statusText, cx, barY - 6);
+        // Volume / Target progress readout
+        ctx.textAlign = 'center';
+        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.fillStyle = this.isComplete ? '#7eeaa4' : '#bae6fd';
+        const statusText = this.isComplete
+          ? `TARGET MET ✓`
+          : `${Math.round(this.deliveredVolume)}/${this.targetVolume}L (${Math.round(fillRatio * 100)}%)`;
+        ctx.fillText(statusText, cx, barY - 6);
 
-      // Animated Target Indicator Chevron above incomplete cisterns
-      const chevronBob = this.isComplete ? 0 : Math.sin(elapsedTime * 4.5) * 3;
-      const chevY = barY - 22 + chevronBob;
-      ctx.fillStyle = this.isComplete
-        ? p.successGreen
-        : fogWarning && !this.isComplete && Math.floor(elapsedTime * 8) % 2 === 0
-          ? '#ff7a7a'
-          : this.isTargeted
-            ? p.successGreen
-            : p.accentGold;
+        // Animated Target Indicator Chevron above incomplete cisterns
+        const chevronBob = this.isComplete ? 0 : Math.sin(elapsedTime * 4.5) * 3;
+        const chevY = barY - 22 + chevronBob;
+        ctx.fillStyle = this.isComplete
+          ? p.successGreen
+          : fogWarning && !this.isComplete && Math.floor(elapsedTime * 8) % 2 === 0
+            ? '#ff7a7a'
+            : this.isTargeted
+              ? p.successGreen
+              : p.accentGold;
 
-      if (this.isComplete) {
-        ctx.font = '700 10px system-ui, -apple-system, "Segoe UI", sans-serif';
-        ctx.fillText(this.label.toUpperCase(), cx, chevY);
-      } else {
+        if (this.isComplete) {
+          ctx.font = '700 10px system-ui, -apple-system, "Segoe UI", sans-serif';
+          ctx.fillText(this.label.toUpperCase(), cx, chevY);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(cx - 6, chevY - 5);
+          ctx.lineTo(cx + 6, chevY - 5);
+          ctx.lineTo(cx, chevY + 3);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.font = '700 9.5px system-ui, -apple-system, "Segoe UI", sans-serif';
+          ctx.fillText(this.isTargeted ? 'TARGET LOCKED' : 'TARGET', cx, chevY - 10);
+        }
+
+        ctx.restore();
+      } else if (!this.isComplete) {
+        // Subtle low-alpha echo ripple when indicator is invisible in dense fog
+        ctx.save();
+        ctx.globalAlpha = 0.14 + Math.sin(elapsedTime * 3.5) * 0.06;
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.moveTo(cx - 6, chevY - 5);
-        ctx.lineTo(cx + 6, chevY - 5);
-        ctx.lineTo(cx, chevY + 3);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.font = '700 9.5px system-ui, -apple-system, "Segoe UI", sans-serif';
-        ctx.fillText(this.isTargeted ? 'TARGET LOCKED' : 'TARGET', cx, chevY - 10);
+        ctx.arc(cx, this.y - 12, 8 + Math.sin(elapsedTime * 3.5) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
-
-      ctx.restore();
 
       // Floating green +Volume delivery badge
       if (this.successFlashTimer > 0.1) {
@@ -2591,6 +2631,7 @@
       this.thickDuration = cfg.thickDuration ?? 5.5;
       this.initialOffset = cfg.initialOffset ?? 0;
       this.focusZone = cfg.focusZone || null;
+      this.vanishThreshold = cfg.vanishThreshold ?? 0.88;
 
       this.cycleDuration =
         this.clearDuration +
@@ -2601,7 +2642,9 @@
       this.state = 'clear'; // 'clear' | 'warning' | 'thickening' | 'dense' | 'clearing'
       this.currentDensity = 0;
       this.timeUntilThick = this.clearDuration + this.warningDuration;
+      this.timeUntilClear = 0;
       this.isWarning = false;
+      this.isTargetsInvisible = false;
 
       this.clouds = [];
       this._initClouds();
@@ -2646,8 +2689,10 @@
 
     getTargetVisibility(targetX = null) {
       const effectiveDensity = this.currentDensity * this._getZoneMultiplier(targetX);
-      // As density nears ~0.88, target indicators become heavily obscured (~0.10 alpha)
-      return Math.max(0.08, 1 - effectiveDensity * 0.98);
+      if (effectiveDensity >= this.vanishThreshold) {
+        return 0;
+      }
+      return Math.max(0, 1 - effectiveDensity / Math.max(0.1, this.vanishThreshold));
     }
 
     update(dt, elapsedTime) {
@@ -2663,10 +2708,12 @@
         this.state = 'clear';
         this.currentDensity = 0;
         this.timeUntilThick = tFadeInStart - t;
+        this.timeUntilClear = 0;
       } else if (t < tFadeInStart) {
         this.state = 'warning';
         this.isWarning = true;
         this.timeUntilThick = tFadeInStart - t;
+        this.timeUntilClear = 0;
         // Subtle creeping wisps during warning
         const warnFrac = (t - tWarnStart) / Math.max(0.01, this.warningDuration);
         this.currentDensity = warnFrac * 0.08;
@@ -2675,16 +2722,21 @@
         const frac = (t - tFadeInStart) / Math.max(0.01, this.fadeDuration);
         this.currentDensity = (0.08 + frac * 0.92) * this.maxDensity;
         this.timeUntilThick = 0;
+        this.timeUntilClear = this.cycleDuration - t;
       } else if (t < tFadeOutStart) {
         this.state = 'dense';
         this.currentDensity = this.maxDensity;
         this.timeUntilThick = 0;
+        this.timeUntilClear = this.cycleDuration - t;
       } else {
         this.state = 'clearing';
         const frac = (t - tFadeOutStart) / Math.max(0.01, this.fadeDuration);
         this.currentDensity = this.maxDensity * (1 - frac);
         this.timeUntilThick = this.cycleDuration - t + tFadeInStart;
+        this.timeUntilClear = Math.max(0, this.cycleDuration - t);
       }
+
+      this.isTargetsInvisible = this.currentDensity >= this.vanishThreshold;
 
       // Drift fog clouds continuously across the lava tube
       const leftWrap = this.bounds.left - 180;
@@ -3537,11 +3589,11 @@
       ctx.restore();
     }
 
-    renderControls(ctx, elapsedTime) {
+    renderControls(ctx, elapsedTime, targetVisibility = 1) {
       const geom = this.getBarrelGeometry();
       ctx.save();
       this._renderPedestalAndCrank(ctx);
-      this._renderAlignmentGauge(ctx, geom, elapsedTime);
+      this._renderAlignmentGauge(ctx, geom, elapsedTime, targetVisibility);
       this._renderControlBar(ctx);
 
       if (this.isPlayerNear || this.isEngaged) {
@@ -3560,6 +3612,9 @@
      * Draws alignment points for each target cistern and visual connections from the spout.
      */
     _renderAlignmentConnectionsAndPoints(ctx, elapsedTime, cisternsById, targetVisibility = 1, fogWarning = false) {
+      if (targetVisibility <= 0.02) {
+        return;
+      }
       const currentSpout = this.getSpoutExit();
       const dashOffset = -(elapsedTime * 28);
 
@@ -3571,7 +3626,7 @@
         const isTargetComplete = cistern && cistern.isComplete;
 
         ctx.save();
-        ctx.globalAlpha = Math.max(0.06, Math.min(1, targetVisibility));
+        ctx.globalAlpha = Math.max(0, Math.min(1, targetVisibility));
 
         // 1. Visual connection line between Alignment Point and Target Cistern mouth
         if (cistern) {
@@ -3908,11 +3963,12 @@
       ctx.restore();
     }
 
-    _renderAlignmentGauge(ctx, geom, elapsedTime) {
+    _renderAlignmentGauge(ctx, geom, elapsedTime, targetVisibility = 1) {
       const gx = this.x - geom.dirX * 58;
       const gy = this.y - 78;
       const boxW = 98;
       const boxH = 62;
+      const isObscured = targetVisibility <= 0.15;
 
       ctx.save();
       ctx.fillStyle = 'rgba(13, 10, 12, 0.92)';
@@ -4007,8 +4063,15 @@
         statusLabel = 'LOW RPM';
         statusColor = '#ffb74d';
       } else if (!this.isPositionAligned) {
-        statusLabel = 'AIM TO TARGET';
-        statusColor = '#ffb74d';
+        if (isObscured && this.nearestTarget) {
+          const curSpout = this.getSpoutExit();
+          const tgtSpout = this.getSpoutExit(this.nearestTarget.targetAngleDeg);
+          statusLabel = tgtSpout.y < curSpout.y ? 'HINT ▲ RAISE' : 'HINT ▼ LOWER';
+          statusColor = '#ffd166';
+        } else {
+          statusLabel = 'AIM TO TARGET';
+          statusColor = '#ffb74d';
+        }
       }
 
       ctx.fillStyle = statusColor;
@@ -5128,7 +5191,49 @@
 
       // Essential player controls & operator remain accessible above heavy fog
       for (let i = 0; i < this.pumps.length; i += 1) {
-        this.pumps[i].renderControls(ctx, elapsedTime);
+        const p = this.pumps[i];
+        const pumpVis = this.fog ? this.fog.getTargetVisibility(p.x) : 1;
+        p.renderControls(ctx, elapsedTime, pumpVis);
+      }
+
+      // Subtle directional beacon hints when fog makes targets obscured/invisible
+      if (this.fog && this.fog.currentDensity > 0.35 && this.cisterns.length > 0) {
+        let nearestIncomplete = null;
+        let nearestDist = Infinity;
+        for (let i = 0; i < this.cisterns.length; i += 1) {
+          const c = this.cisterns[i];
+          if (c.isComplete) continue;
+          const vis = this.fog.getTargetVisibility(c.getCenterX());
+          if (vis > 0.25) continue;
+          const d = Math.hypot(c.getCenterX() - this.player.x, c.getMouthY() - this.player.y);
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearestIncomplete = c;
+          }
+        }
+        if (nearestIncomplete) {
+          const dx = nearestIncomplete.getCenterX() - this.player.x;
+          const dy = nearestIncomplete.getMouthY() - (this.player.y - 26);
+          const dirArrow = Math.abs(dx) > 48 ? (dx > 0 ? '▶' : '◀') : (dy < 0 ? '▲' : '▼');
+          const tagY = this.player.y - 68 + Math.sin(elapsedTime * 5) * 2;
+          ctx.save();
+          ctx.globalAlpha = 0.72 + Math.sin(elapsedTime * 6) * 0.2;
+          ctx.fillStyle = 'rgba(20, 14, 16, 0.85)';
+          ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
+          ctx.lineWidth = 1.25;
+          ctx.fillRect(this.player.x - 48, tagY - 10, 96, 18);
+          ctx.strokeRect(this.player.x - 48, tagY - 10, 96, 18);
+          ctx.fillStyle = '#ffd166';
+          ctx.font = '700 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(
+            `${dirArrow} ${nearestIncomplete.label.replace(' Cistern', '')}`,
+            this.player.x,
+            tagY - 0.5
+          );
+          ctx.restore();
+        }
       }
 
       this.player.render(ctx, elapsedTime);
@@ -5953,18 +6058,28 @@
           }
         }
 
-        // Fog visibility level HUD indicator
+        // Fog intensity meter HUD indicator
         if (this.ui.hudFog && this.scene.fog) {
           const fog = this.scene.fog;
-          const visibilityPct = Math.round((1 - fog.currentDensity) * 100);
+          const fogPct = Math.round(fog.currentDensity * 100);
+          if (this.ui.hudFogBar) {
+            this.ui.hudFogBar.style.width = `${fogPct}%`;
+          }
+          if (this.ui.hudFogCard) {
+            this.ui.hudFogCard.classList.toggle('is-warning', fog.isWarning || (fog.currentDensity > 0.25 && !fog.isTargetsInvisible));
+            this.ui.hudFogCard.classList.toggle('is-critical', fog.isTargetsInvisible);
+          }
           if (fog.isWarning) {
             this.ui.hudFog.textContent = `Warn ${fog.timeUntilThick.toFixed(1)}s`;
             this.ui.hudFog.className = 'telemetry-value dir-low';
+          } else if (fog.isTargetsInvisible) {
+            this.ui.hudFog.textContent = `${fogPct}% • HIDDEN (${fog.timeUntilClear.toFixed(1)}s)`;
+            this.ui.hudFog.className = 'telemetry-value dir-wrong';
           } else if (fog.currentDensity > 0.1) {
-            this.ui.hudFog.textContent = `${visibilityPct}%`;
-            this.ui.hudFog.className = `telemetry-value ${visibilityPct <= 45 ? 'dir-wrong' : 'dir-low'}`;
+            this.ui.hudFog.textContent = `${fogPct}%`;
+            this.ui.hudFog.className = `telemetry-value ${fogPct >= 55 ? 'dir-wrong' : 'dir-low'}`;
           } else {
-            this.ui.hudFog.textContent = '100%';
+            this.ui.hudFog.textContent = '0% Clear';
             this.ui.hudFog.className = 'telemetry-value status-ready';
           }
         }
@@ -6120,6 +6235,8 @@
         hudAlign: document.getElementById('hud-align'),
         hudVents: document.getElementById('hud-vents'),
         hudFog: document.getElementById('hud-fog'),
+        hudFogBar: document.getElementById('hud-fog-bar'),
+        hudFogCard: document.getElementById('hud-fog-card'),
         hudPumpLanes: document.getElementById('hud-pump-lanes'),
         hudStatus: document.getElementById('hud-status'),
         hudFps: document.getElementById('hud-fps'),

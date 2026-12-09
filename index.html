@@ -104,6 +104,17 @@
           </div>
         </div>
 
+        <!-- Volcanic Fog Intensity Meter -->
+        <div id="hud-fog-card" class="hud-meter-card" aria-live="polite">
+          <div class="meter-header">
+            <span class="telemetry-label">Fog Intensity</span>
+            <span id="hud-fog" class="telemetry-value status-ready">0%</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-fog-bar" class="meter-fill meter-fog" style="width: 0%;"></div>
+          </div>
+        </div>
+
         <!-- Pump Speed, Direction & Alignment -->
         <div class="hud-compact-group">
           <div class="telemetry-pill" aria-live="polite">
@@ -122,10 +133,6 @@
           <div class="telemetry-pill" aria-live="polite">
             <span class="telemetry-label">Vents</span>
             <span id="hud-vents" class="telemetry-value status-ready">Safe</span>
-          </div>
-          <div class="telemetry-pill" aria-live="polite">
-            <span class="telemetry-label">Visibility</span>
-            <span id="hud-fog" class="telemetry-value status-ready">100%</span>
           </div>
         </div>
 
