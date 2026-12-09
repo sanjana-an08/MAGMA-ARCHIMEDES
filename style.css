@@ -170,6 +170,22 @@ body.mode-playing .menu-overlay {
   color: var(--status-error);
 }
 
+.dir-idle {
+  color: var(--text-muted);
+}
+
+.dir-aligned {
+  color: #38bdf8;
+}
+
+.dir-low {
+  color: var(--status-paused);
+}
+
+.dir-wrong {
+  color: var(--status-error);
+}
+
 .action-buttons {
   display: flex;
   align-items: center;

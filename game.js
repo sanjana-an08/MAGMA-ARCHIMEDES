@@ -1,5 +1,5 @@
 /**
- * Magma Archimedes — Core Engine, Player, Archimedes Screw Pumps & UI Controller
+ * Magma Archimedes — Core Engine, Player, Rotate-Driven Archimedes Screw Simulation & UI
  * Pure vanilla JavaScript (ES6+) designed to run locally without external frameworks.
  * Structured to scale cleanly across 8 volcanic physics chambers.
  */
@@ -30,6 +30,10 @@
       magmaSurface: '#ff9e2c',
       magmaCore: '#ffe082',
       magmaDeep: '#9e1c14',
+      waterDeep: '#0369a1',
+      waterMid: '#0ea5e9',
+      waterBright: '#7dd3fc',
+      waterFoam: '#e0f2fe',
       gridLine: 'rgba(255, 168, 92, 0.14)',
       textPrimary: '#f7efe8',
       textSecondary: '#c7b2a6',
@@ -39,7 +43,7 @@
 
   /**
    * Reusable 8-level chamber manifest.
-   * Each level defines volcanic parameters plus reusable platform, ladder, collision, and pump layouts.
+   * Each level defines volcanic parameters, platforms, ladders, and configurable Archimedes screw pumps.
    */
   const LEVEL_MANIFEST = Object.freeze([
     {
@@ -47,22 +51,38 @@
       name: 'Basalt Threshold',
       subtitle: 'Introduction to Magma Displacement',
       magmaDensity: 2.6,
-      magmaBaseHeight: 0.78,
+      magmaBaseHeight: 0.80,
       ambientTempC: 940,
       tint: '#ff6d24',
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 540 },
-        spawn: { x: 250, y: 540 },
+        spawn: { x: 640, y: 540 },
         platforms: [
           { x: 136, y: 540, w: 1008, h: 40, oneWay: false },
-          { x: 420, y: 472, w: 110, h: 68, oneWay: false },
-          { x: 560, y: 396, w: 260, h: 20, oneWay: true }
+          { x: 350, y: 472, w: 100, h: 68, oneWay: false },
+          { x: 510, y: 396, w: 260, h: 20, oneWay: true }
         ],
         ladders: [
-          { x: 580, y: 396, w: 42, h: 144 }
+          { x: 530, y: 396, w: 42, h: 144 }
         ],
         pumps: [
-          { id: 'p1-main', label: 'Intake Screw A', x: 870, y: 540, angleDeg: -36, length: 185, initialActive: false, speedTier: 2 }
+          {
+            id: 'p1-main',
+            label: 'Intake Screw A',
+            x: 840,
+            y: 540,
+            angleDeg: -34,
+            length: 195,
+            requiredDirection: 'CW',
+            minLiftRpm: 22,
+            optimalRpmMin: 40,
+            optimalRpmMax: 72,
+            maxRpm: 95,
+            torqueAccel: 13,
+            damping: 2.8,
+            pitchTurns: 4.5,
+            waterCapacity: 100
+          }
         ]
       }
     },
@@ -71,7 +91,7 @@
       name: 'Obsidian Locks',
       subtitle: 'Counterweight & Equilibrium',
       magmaDensity: 2.75,
-      magmaBaseHeight: 0.77,
+      magmaBaseHeight: 0.79,
       ambientTempC: 985,
       tint: '#ff7a29',
       layout: {
@@ -79,17 +99,49 @@
         spawn: { x: 640, y: 534 },
         platforms: [
           { x: 136, y: 534, w: 1008, h: 42, oneWay: false },
-          { x: 210, y: 410, w: 270, h: 20, oneWay: true },
-          { x: 800, y: 410, w: 270, h: 20, oneWay: true },
+          { x: 200, y: 408, w: 280, h: 20, oneWay: true },
+          { x: 790, y: 408, w: 280, h: 20, oneWay: true },
           { x: 575, y: 472, w: 130, h: 62, oneWay: false }
         ],
         ladders: [
-          { x: 420, y: 410, w: 42, h: 124 },
-          { x: 820, y: 410, w: 42, h: 124 }
+          { x: 420, y: 408, w: 42, h: 126 },
+          { x: 810, y: 408, w: 42, h: 126 }
         ],
         pumps: [
-          { id: 'p2-west', label: 'West Lock Screw', x: 285, y: 410, angleDeg: -34, length: 175, initialActive: false, speedTier: 2 },
-          { id: 'p2-east', label: 'East Lock Screw', x: 985, y: 534, angleDeg: -144, length: 175, initialActive: false, speedTier: 2 }
+          {
+            id: 'p2-west',
+            label: 'West Lock Screw',
+            x: 270,
+            y: 408,
+            angleDeg: -34,
+            length: 180,
+            requiredDirection: 'CW',
+            minLiftRpm: 24,
+            optimalRpmMin: 42,
+            optimalRpmMax: 74,
+            maxRpm: 95,
+            torqueAccel: 13,
+            damping: 2.9,
+            pitchTurns: 4.5,
+            waterCapacity: 100
+          },
+          {
+            id: 'p2-east',
+            label: 'East Lock Screw',
+            x: 990,
+            y: 534,
+            angleDeg: -146,
+            length: 185,
+            requiredDirection: 'CCW',
+            minLiftRpm: 26,
+            optimalRpmMin: 45,
+            optimalRpmMax: 78,
+            maxRpm: 100,
+            torqueAccel: 13,
+            damping: 3.0,
+            pitchTurns: 5,
+            waterCapacity: 100
+          }
         ]
       }
     },
@@ -98,12 +150,12 @@
       name: 'Pumice Caldera',
       subtitle: 'Low-Density Buoyancy Channels',
       magmaDensity: 2.5,
-      magmaBaseHeight: 0.76,
+      magmaBaseHeight: 0.78,
       ambientTempC: 1020,
       tint: '#ff8a33',
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
-        spawn: { x: 240, y: 530 },
+        spawn: { x: 290, y: 530 },
         platforms: [
           { x: 136, y: 530, w: 1008, h: 42, oneWay: false },
           { x: 430, y: 390, w: 420, h: 22, oneWay: true },
@@ -114,8 +166,40 @@
           { x: 618, y: 390, w: 44, h: 140 }
         ],
         pumps: [
-          { id: 'p3-left', label: 'Caldera West', x: 240, y: 530, angleDeg: -38, length: 185, initialActive: true, speedTier: 1 },
-          { id: 'p3-top', label: 'Crest Siphon', x: 750, y: 390, angleDeg: -32, length: 170, initialActive: false, speedTier: 2 }
+          {
+            id: 'p3-left',
+            label: 'Caldera West',
+            x: 225,
+            y: 530,
+            angleDeg: -36,
+            length: 185,
+            requiredDirection: 'CCW',
+            minLiftRpm: 25,
+            optimalRpmMin: 44,
+            optimalRpmMax: 76,
+            maxRpm: 100,
+            torqueAccel: 14,
+            damping: 3.0,
+            pitchTurns: 4,
+            waterCapacity: 100
+          },
+          {
+            id: 'p3-top',
+            label: 'Crest Siphon',
+            x: 715,
+            y: 390,
+            angleDeg: -32,
+            length: 175,
+            requiredDirection: 'CW',
+            minLiftRpm: 28,
+            optimalRpmMin: 48,
+            optimalRpmMax: 80,
+            maxRpm: 105,
+            torqueAccel: 14,
+            damping: 3.1,
+            pitchTurns: 5,
+            waterCapacity: 100
+          }
         ]
       }
     },
@@ -124,7 +208,7 @@
       name: 'Sulfur Sluice',
       subtitle: 'Thermal Uplift & Pressure Gates',
       magmaDensity: 2.9,
-      magmaBaseHeight: 0.77,
+      magmaBaseHeight: 0.79,
       ambientTempC: 1080,
       tint: '#ff9d2e',
       layout: {
@@ -142,8 +226,40 @@
           { x: 525, y: 332, w: 42, h: 202 }
         ],
         pumps: [
-          { id: 'p4-sluice-a', label: 'Sulfur Lift A', x: 690, y: 332, angleDeg: -35, length: 170, initialActive: false, speedTier: 2 },
-          { id: 'p4-sluice-b', label: 'Sluice Drain B', x: 960, y: 534, angleDeg: -145, length: 185, initialActive: false, speedTier: 2 }
+          {
+            id: 'p4-sluice-a',
+            label: 'Sulfur Lift A',
+            x: 650,
+            y: 332,
+            angleDeg: -34,
+            length: 175,
+            requiredDirection: 'CW',
+            minLiftRpm: 30,
+            optimalRpmMin: 50,
+            optimalRpmMax: 82,
+            maxRpm: 105,
+            torqueAccel: 13.5,
+            damping: 3.2,
+            pitchTurns: 5.5,
+            waterCapacity: 100
+          },
+          {
+            id: 'p4-sluice-b',
+            label: 'Sluice Drain B',
+            x: 970,
+            y: 534,
+            angleDeg: -145,
+            length: 185,
+            requiredDirection: 'CCW',
+            minLiftRpm: 30,
+            optimalRpmMin: 50,
+            optimalRpmMax: 82,
+            maxRpm: 105,
+            torqueAccel: 13.5,
+            damping: 3.2,
+            pitchTurns: 5.5,
+            waterCapacity: 100
+          }
         ]
       }
     },
@@ -152,7 +268,7 @@
       name: 'Andesite Vault',
       subtitle: 'Submerged Lever Mechanics',
       magmaDensity: 3.05,
-      magmaBaseHeight: 0.76,
+      magmaBaseHeight: 0.78,
       ambientTempC: 1125,
       tint: '#ff5722',
       layout: {
@@ -172,9 +288,57 @@
           { x: 975, y: 378, w: 42, h: 152 }
         ],
         pumps: [
-          { id: 'p5-vault-w', label: 'Vault Screw W', x: 215, y: 530, angleDeg: -35, length: 175, initialActive: false, speedTier: 2 },
-          { id: 'p5-vault-c', label: 'Crown Screw', x: 675, y: 296, angleDeg: -33, length: 165, initialActive: false, speedTier: 3 },
-          { id: 'p5-vault-e', label: 'Vault Screw E', x: 1030, y: 530, angleDeg: -145, length: 175, initialActive: false, speedTier: 2 }
+          {
+            id: 'p5-vault-w',
+            label: 'Vault Screw W',
+            x: 205,
+            y: 530,
+            angleDeg: -35,
+            length: 175,
+            requiredDirection: 'CW',
+            minLiftRpm: 32,
+            optimalRpmMin: 52,
+            optimalRpmMax: 85,
+            maxRpm: 110,
+            torqueAccel: 14,
+            damping: 3.3,
+            pitchTurns: 5,
+            waterCapacity: 100
+          },
+          {
+            id: 'p5-vault-c',
+            label: 'Crown Screw',
+            x: 645,
+            y: 296,
+            angleDeg: -33,
+            length: 170,
+            requiredDirection: 'CCW',
+            minLiftRpm: 34,
+            optimalRpmMin: 55,
+            optimalRpmMax: 88,
+            maxRpm: 115,
+            torqueAccel: 14.5,
+            damping: 3.4,
+            pitchTurns: 6,
+            waterCapacity: 100
+          },
+          {
+            id: 'p5-vault-e',
+            label: 'Vault Screw E',
+            x: 1045,
+            y: 530,
+            angleDeg: -145,
+            length: 175,
+            requiredDirection: 'CCW',
+            minLiftRpm: 32,
+            optimalRpmMin: 52,
+            optimalRpmMax: 85,
+            maxRpm: 110,
+            torqueAccel: 14,
+            damping: 3.3,
+            pitchTurns: 5,
+            waterCapacity: 100
+          }
         ]
       }
     },
@@ -183,7 +347,7 @@
       name: 'Pyroclast Conduit',
       subtitle: 'Multi-Chamber Fluid Transfer',
       magmaDensity: 3.15,
-      magmaBaseHeight: 0.76,
+      magmaBaseHeight: 0.78,
       ambientTempC: 1170,
       tint: '#f4511e',
       layout: {
@@ -202,9 +366,57 @@
           { x: 830, y: 296, w: 42, h: 234 }
         ],
         pumps: [
-          { id: 'p6-stage1', label: 'Conduit Stage 1', x: 275, y: 432, angleDeg: -36, length: 170, initialActive: false, speedTier: 1 },
-          { id: 'p6-stage2', label: 'Conduit Stage 2', x: 645, y: 364, angleDeg: -36, length: 170, initialActive: false, speedTier: 2 },
-          { id: 'p6-stage3', label: 'Conduit Stage 3', x: 970, y: 296, angleDeg: -34, length: 165, initialActive: false, speedTier: 3 }
+          {
+            id: 'p6-stage1',
+            label: 'Conduit Stage 1',
+            x: 260,
+            y: 432,
+            angleDeg: -36,
+            length: 170,
+            requiredDirection: 'CW',
+            minLiftRpm: 32,
+            optimalRpmMin: 52,
+            optimalRpmMax: 84,
+            maxRpm: 110,
+            torqueAccel: 14.5,
+            damping: 3.3,
+            pitchTurns: 5,
+            waterCapacity: 100
+          },
+          {
+            id: 'p6-stage2',
+            label: 'Conduit Stage 2',
+            x: 615,
+            y: 364,
+            angleDeg: -36,
+            length: 170,
+            requiredDirection: 'CCW',
+            minLiftRpm: 35,
+            optimalRpmMin: 56,
+            optimalRpmMax: 88,
+            maxRpm: 115,
+            torqueAccel: 15,
+            damping: 3.4,
+            pitchTurns: 5.5,
+            waterCapacity: 100
+          },
+          {
+            id: 'p6-stage3',
+            label: 'Conduit Stage 3',
+            x: 950,
+            y: 296,
+            angleDeg: -34,
+            length: 168,
+            requiredDirection: 'CW',
+            minLiftRpm: 38,
+            optimalRpmMin: 60,
+            optimalRpmMax: 92,
+            maxRpm: 120,
+            torqueAccel: 15.5,
+            damping: 3.5,
+            pitchTurns: 6,
+            waterCapacity: 100
+          }
         ]
       }
     },
@@ -213,7 +425,7 @@
       name: 'Tectonic Crucible',
       subtitle: 'High-Viscosity Mantle Currents',
       magmaDensity: 3.3,
-      magmaBaseHeight: 0.75,
+      magmaBaseHeight: 0.77,
       ambientTempC: 1210,
       tint: '#ff3d1f',
       layout: {
@@ -233,9 +445,57 @@
           { x: 995, y: 404, w: 42, h: 122 }
         ],
         pumps: [
-          { id: 'p7-left', label: 'Crucible Left', x: 280, y: 526, angleDeg: -35, length: 180, initialActive: false, speedTier: 2 },
-          { id: 'p7-mid', label: 'Mantle Pump', x: 690, y: 366, angleDeg: -34, length: 170, initialActive: true, speedTier: 2 },
-          { id: 'p7-right', label: 'Crucible Right', x: 985, y: 526, angleDeg: -145, length: 180, initialActive: false, speedTier: 2 }
+          {
+            id: 'p7-left',
+            label: 'Crucible Left',
+            x: 240,
+            y: 526,
+            angleDeg: -35,
+            length: 180,
+            requiredDirection: 'CCW',
+            minLiftRpm: 36,
+            optimalRpmMin: 58,
+            optimalRpmMax: 90,
+            maxRpm: 118,
+            torqueAccel: 15,
+            damping: 3.6,
+            pitchTurns: 5.5,
+            waterCapacity: 100
+          },
+          {
+            id: 'p7-mid',
+            label: 'Mantle Pump',
+            x: 680,
+            y: 366,
+            angleDeg: -34,
+            length: 172,
+            requiredDirection: 'CW',
+            minLiftRpm: 36,
+            optimalRpmMin: 58,
+            optimalRpmMax: 90,
+            maxRpm: 118,
+            torqueAccel: 15,
+            damping: 3.6,
+            pitchTurns: 6,
+            waterCapacity: 100
+          },
+          {
+            id: 'p7-right',
+            label: 'Crucible Right',
+            x: 1020,
+            y: 526,
+            angleDeg: -145,
+            length: 180,
+            requiredDirection: 'CW',
+            minLiftRpm: 36,
+            optimalRpmMin: 58,
+            optimalRpmMax: 90,
+            maxRpm: 118,
+            torqueAccel: 15,
+            damping: 3.6,
+            pitchTurns: 5.5,
+            waterCapacity: 100
+          }
         ]
       }
     },
@@ -244,7 +504,7 @@
       name: 'Archimedes Core',
       subtitle: 'Grand Mantle Equilibrium',
       magmaDensity: 3.5,
-      magmaBaseHeight: 0.75,
+      magmaBaseHeight: 0.77,
       ambientTempC: 1265,
       tint: '#ffb300',
       layout: {
@@ -264,9 +524,57 @@
           { x: 880, y: 392, w: 42, h: 134 }
         ],
         pumps: [
-          { id: 'p8-west', label: 'Core West Screw', x: 255, y: 392, angleDeg: -36, length: 175, initialActive: false, speedTier: 2 },
-          { id: 'p8-apex', label: 'Archimedes Apex', x: 685, y: 298, angleDeg: -33, length: 175, initialActive: false, speedTier: 3 },
-          { id: 'p8-east', label: 'Core East Screw', x: 990, y: 392, angleDeg: -144, length: 175, initialActive: false, speedTier: 2 }
+          {
+            id: 'p8-west',
+            label: 'Core West Screw',
+            x: 245,
+            y: 392,
+            angleDeg: -36,
+            length: 175,
+            requiredDirection: 'CW',
+            minLiftRpm: 38,
+            optimalRpmMin: 60,
+            optimalRpmMax: 95,
+            maxRpm: 122,
+            torqueAccel: 16,
+            damping: 3.7,
+            pitchTurns: 6,
+            waterCapacity: 100
+          },
+          {
+            id: 'p8-apex',
+            label: 'Archimedes Apex',
+            x: 660,
+            y: 298,
+            angleDeg: -33,
+            length: 175,
+            requiredDirection: 'CCW',
+            minLiftRpm: 40,
+            optimalRpmMin: 64,
+            optimalRpmMax: 98,
+            maxRpm: 125,
+            torqueAccel: 16,
+            damping: 3.8,
+            pitchTurns: 6.5,
+            waterCapacity: 100
+          },
+          {
+            id: 'p8-east',
+            label: 'Core East Screw',
+            x: 1020,
+            y: 392,
+            angleDeg: -144,
+            length: 175,
+            requiredDirection: 'CCW',
+            minLiftRpm: 38,
+            optimalRpmMin: 60,
+            optimalRpmMax: 95,
+            maxRpm: 122,
+            torqueAccel: 16,
+            damping: 3.7,
+            pitchTurns: 6,
+            waterCapacity: 100
+          }
         ]
       }
     }
@@ -370,12 +678,13 @@
   }
 
   /**
-   * Zero-dependency Web Audio synthesizer for UI, pump interaction, and chime feedback.
+   * Zero-dependency Web Audio synthesizer for UI, mechanical gear rotation, clutch, and water flow sounds.
    */
   class SoundFX {
     constructor() {
       this.enabled = true;
       this.ctx = null;
+      this._lastWaterSoundAt = 0;
     }
 
     setEnabled(enabled) {
@@ -425,14 +734,67 @@
       this.playTone(340, 0.06, 'triangle', 0.05);
     }
 
-    playPumpEngage(active) {
-      if (active) {
-        this.playTone(220, 0.09, 'sawtooth', 0.045);
-        setTimeout(() => this.playTone(330, 0.12, 'triangle', 0.055), 55);
+    playPumpGrip(gripped) {
+      if (gripped) {
+        this.playTone(185, 0.07, 'square', 0.035);
+        setTimeout(() => this.playTone(290, 0.09, 'triangle', 0.05), 45);
       } else {
-        this.playTone(260, 0.08, 'triangle', 0.045);
-        setTimeout(() => this.playTone(170, 0.12, 'triangle', 0.04), 50);
+        this.playTone(240, 0.06, 'triangle', 0.04);
+        setTimeout(() => this.playTone(150, 0.08, 'triangle', 0.035), 40);
       }
+    }
+
+    /**
+     * Mechanical gear ratchet tick triggered as the screw shaft rotates through tooth steps.
+     * @param {number} speedRatio 0..1
+     * @param {boolean} wrongDirection
+     */
+    playGearTick(speedRatio, wrongDirection) {
+      try {
+        const ctx = this._ensureContext();
+        if (!ctx) {
+          return;
+        }
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (wrongDirection) {
+          // Lower raspy cavitation/grind click for wrong-way rotation
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(82 + speedRatio * 34, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.045);
+          gain.gain.setValueAtTime(0.025 + speedRatio * 0.02, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+        } else {
+          // Crisp bronze gear tooth click
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(125 + speedRatio * 75, now);
+          osc.frequency.exponentialRampToValueAtTime(70, now + 0.035);
+          gain.gain.setValueAtTime(0.02 + speedRatio * 0.022, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+        }
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (_) {
+        // Ignore
+      }
+    }
+
+    /**
+     * Gentle aquatic droplet shimmer when water is actively lifted out of the spout.
+     */
+    playWaterLift(speedRatio) {
+      const nowMs = performance.now();
+      if (nowMs - this._lastWaterSoundAt < 180 - speedRatio * 70) {
+        return;
+      }
+      this._lastWaterSoundAt = nowMs;
+      const pitch = 520 + Math.random() * 260 + speedRatio * 140;
+      this.playTone(pitch, 0.075, 'sine', 0.018);
     }
 
     playLocked() {
@@ -442,6 +804,7 @@
     playComplete() {
       this.playTone(440, 0.12, 'triangle', 0.06);
       setTimeout(() => this.playTone(587.33, 0.18, 'triangle', 0.06), 75);
+      setTimeout(() => this.playTone(783.99, 0.22, 'sine', 0.05), 160);
     }
   }
 
@@ -490,7 +853,9 @@
         y: logicalHeight * 0.5,
         inside: false,
         pressed: false,
-        justPressed: false
+        justPressed: false,
+        justReleased: false,
+        wheelDelta: 0
       };
 
       this._onKeyDown = this._handleKeyDown.bind(this);
@@ -499,6 +864,7 @@
       this._onPointerDown = this._handlePointerDown.bind(this);
       this._onPointerUp = this._handlePointerUp.bind(this);
       this._onPointerLeave = this._handlePointerLeave.bind(this);
+      this._onWheel = this._handleWheel.bind(this);
     }
 
     attach() {
@@ -508,6 +874,7 @@
       this.canvas.addEventListener('pointerdown', this._onPointerDown);
       window.addEventListener('pointerup', this._onPointerUp);
       this.canvas.addEventListener('pointerleave', this._onPointerLeave);
+      this.canvas.addEventListener('wheel', this._onWheel, { passive: false });
     }
 
     detach() {
@@ -517,6 +884,7 @@
       this.canvas.removeEventListener('pointerdown', this._onPointerDown);
       window.removeEventListener('pointerup', this._onPointerUp);
       this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
+      this.canvas.removeEventListener('wheel', this._onWheel);
     }
 
     isKeyDown(code) {
@@ -530,6 +898,8 @@
     endFrame() {
       this.justPressedKeys.clear();
       this.pointer.justPressed = false;
+      this.pointer.justReleased = false;
+      this.pointer.wheelDelta = 0;
     }
 
     _handleKeyDown(event) {
@@ -567,12 +937,21 @@
     }
 
     _handlePointerUp() {
+      if (this.pointer.pressed) {
+        this.pointer.justReleased = true;
+      }
       this.pointer.pressed = false;
     }
 
     _handlePointerLeave() {
       this.pointer.inside = false;
-      this.pointer.pressed = false;
+    }
+
+    _handleWheel(event) {
+      if (document.body.classList.contains('mode-playing')) {
+        event.preventDefault();
+        this.pointer.wheelDelta += Math.sign(event.deltaY);
+      }
     }
   }
 
@@ -658,7 +1037,6 @@
       const showGrid = options.showGrid !== false;
       const waveTime = this.reducedMotion ? elapsedTime * 0.35 : elapsedTime;
 
-      // 1. Deep volcanic cavern gradient
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
       bgGrad.addColorStop(0, palette.skyTop);
       bgGrad.addColorStop(0.55, '#190d0e');
@@ -666,7 +1044,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Pulsing ambient magma underglow
       const magmaY = height * levelData.magmaBaseHeight;
       const pulse = 0.25 + Math.sin(waveTime * 1.6) * 0.04;
       const glowGrad = ctx.createRadialGradient(
@@ -683,15 +1060,12 @@
       ctx.fillStyle = glowGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // 3. Subtle Archimedes calibration grid
       if (showGrid) {
         this._renderCalibrationGrid(ctx, width, height, palette.gridLine);
       }
 
-      // 4. Layered basalt cavern walls & ceiling silhouettes
       this._renderCavernSilhouettes(ctx, width, height, palette);
 
-      // 5. Atmospheric ash & rising volcanic embers
       if (this.particlesEnabled) {
         for (let i = 0; i < this.ash.length; i += 1) {
           const f = this.ash[i];
@@ -716,7 +1090,6 @@
         }
       }
 
-      // 6. Animated molten magma reservoir
       this._renderMagmaReservoir(ctx, width, height, magmaY, waveTime, levelData);
     }
 
@@ -773,7 +1146,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Upper basalt ceiling arch
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(width, 0);
@@ -856,66 +1228,93 @@
   }
 
   /**
-   * Reusable Archimedes Screw Pump with rotating helical spiral, mouse control bar,
-   * keyboard E interaction support, magma flow particles, and smooth spin-up/down animation.
+   * Rotate-Driven Archimedes Screw Pump Simulation.
+   * Supports CW & CCW rotation, configurable speed/direction requirements, water lifting physics,
+   * alignment gauges, mouse crank drag + console buttons, and mechanical audio feedback.
    */
   class ArchimedesPump {
-    /**
-     * @param {Object} config
-     */
     constructor(config) {
       this.id = config.id;
       this.label = config.label || 'Screw Pump';
-      this.x = config.x; // Console anchor X on deck
+      this.x = config.x; // Console/crank anchor X on deck
       this.y = config.y; // Deck surface Y
       this.angleDeg = config.angleDeg ?? -35;
-      this.length = config.length || 180;
-      this.barrelRadius = 18;
+      this.length = config.length || 185;
+      this.barrelRadius = 20;
 
-      this.isActive = Boolean(config.initialActive);
-      this.speedTier = config.speedTier || 2; // 1 (Low), 2 (Med), 3 (High)
-      this.rotationAngle = 0;
-      this.currentOmega = this.isActive ? this._targetOmega() : 0;
+      // Configurable per-level rotation & water physics parameters
+      this.requiredDirection = config.requiredDirection === 'CCW' ? 'CCW' : 'CW';
+      this.minLiftRpm = config.minLiftRpm ?? 24;
+      this.optimalRpmMin = config.optimalRpmMin ?? 42;
+      this.optimalRpmMax = config.optimalRpmMax ?? 75;
+      this.maxRpm = config.maxRpm ?? 100;
+      this.torqueAccel = config.torqueAccel ?? 13.5;
+      this.damping = config.damping ?? 3.0;
+      this.pitchTurns = config.pitchTurns ?? 4.5;
+      this.waterCapacity = config.waterCapacity ?? 100;
 
-      this.interactionRadius = 86;
+      // Live rotation state
+      this.rotationAngle = 0; // radians (positive = CW, negative = CCW)
+      this.omega = 0; // angular velocity rad/s (signed)
+      this.rpm = 0; // |omega| converted to RPM
+      this.direction = 'IDLE'; // 'CW' | 'CCW' | 'IDLE'
+      this.maxOmega = (this.maxRpm * Math.PI * 2) / 60;
+
+      // Water simulation state
+      this.liftProgress = 0; // 0..1 water height inside the spiral tube
+      this.waterScrollPhase = 0; // advances water slugs inside helix grooves
+      this.upperWaterLevel = 0; // 0..waterCapacity
+      this.isLiftingWater = false;
+      this.isWrongDirection = false;
+      this.isAligned = false;
+      this.isOptimal = false;
+
+      // Interaction & animation state
+      this.interactionRadius = 90;
       this.isPlayerNear = false;
+      this.isSelected = false;
+      this.isEngaged = false;
       this.hoveredControl = null;
-      this.toggleAnim = 0;
+      this.isDraggingCrank = false;
+      this._lastDragAngle = 0;
+      this._heldMouseDir = 0; // -1 CCW, 0 none, +1 CW
+      this._gearSoundAccum = 0;
+      this._filledChimePlayed = false;
+
       this.dischargeDrops = [];
+      this.intakeBubbles = [];
       this._dropSpawnTimer = 0;
+      this._bubbleSpawnTimer = 0;
     }
 
-    _targetOmega() {
-      if (!this.isActive) {
-        return 0;
-      }
-      // Radians per second scaled by speed tier
-      return 2.6 + this.speedTier * 2.2;
+    getCrankCenter() {
+      return { x: this.x, y: this.y - 34 };
     }
 
     getBarrelGeometry() {
       const rad = (this.angleDeg * Math.PI) / 180;
+      const dirX = Math.cos(rad) >= 0 ? 1 : -1;
       const startX = this.x;
-      const startY = this.y - 26;
+      const startY = this.y - 18;
       const endX = startX + Math.cos(rad) * this.length;
       const endY = startY + Math.sin(rad) * this.length;
-      return { startX, startY, endX, endY, rad };
+      return { startX, startY, endX, endY, rad, dirX };
     }
 
     /**
-     * Returns interactive bounding boxes for mouse controls above the console.
+     * Returns interactive bounding boxes for mouse rotation controls.
      */
     getControlRects() {
-      const panelW = 128;
+      const panelW = 166;
       const panelH = 30;
       const panelX = this.x - panelW * 0.5;
       const panelY = this.y + 8;
 
       return {
         panel: { x: panelX, y: panelY, w: panelW, h: panelH },
-        slower: { x: panelX + 4, y: panelY + 4, w: 26, h: 22 },
-        toggle: { x: panelX + 34, y: panelY + 4, w: 60, h: 22 },
-        faster: { x: panelX + 98, y: panelY + 4, w: 26, h: 22 }
+        ccw: { x: panelX + 4, y: panelY + 4, w: 46, h: 22 },
+        grip: { x: panelX + 54, y: panelY + 4, w: 58, h: 22 },
+        cw: { x: panelX + 116, y: panelY + 4, w: 46, h: 22 }
       };
     }
 
@@ -934,110 +1333,219 @@
       const t = Math.max(0, Math.min(1, ((px - startX) * dx + (py - startY) * dy) / lenSq));
       const projX = startX + t * dx;
       const projY = startY + t * dy;
-      const dist = Math.hypot(px - projX, py - projY);
-      return dist <= this.barrelRadius + 10;
+      return Math.hypot(px - projX, py - projY) <= this.barrelRadius + 10;
     }
 
     /**
-     * Tests pointer hover/click against pump controls and body.
-     * @param {number} px
-     * @param {number} py
-     * @returns {'slower'|'toggle'|'faster'|'body'|null}
+     * Hit-tests mouse coordinates against rotation controls, flywheel crank, or screw barrel.
+     * @returns {'ccw'|'grip'|'cw'|'crank'|'body'|null}
      */
     hitTest(px, py) {
       const rects = this.getControlRects();
-      if (this._pointInRect(px, py, rects.slower)) {
-        return 'slower';
+      if (this._pointInRect(px, py, rects.ccw)) {
+        return 'ccw';
       }
-      if (this._pointInRect(px, py, rects.toggle)) {
-        return 'toggle';
+      if (this._pointInRect(px, py, rects.grip)) {
+        return 'grip';
       }
-      if (this._pointInRect(px, py, rects.faster)) {
-        return 'faster';
+      if (this._pointInRect(px, py, rects.cw)) {
+        return 'cw';
       }
-      if (this._pointNearBarrel(px, py) || this._pointInRect(px, py, { x: this.x - 24, y: this.y - 48, w: 48, h: 52 })) {
+      const crank = this.getCrankCenter();
+      if (Math.hypot(px - crank.x, py - crank.y) <= 26) {
+        return 'crank';
+      }
+      if (this._pointNearBarrel(px, py)) {
         return 'body';
       }
       return null;
     }
 
-    togglePower() {
-      this.isActive = !this.isActive;
-      this.toggleAnim = 1;
-      return this.isActive;
+    beginCrankDrag(px, py) {
+      const crank = this.getCrankCenter();
+      this.isDraggingCrank = true;
+      this._lastDragAngle = Math.atan2(py - crank.y, px - crank.x);
     }
 
-    adjustSpeed(delta) {
-      const next = Math.max(1, Math.min(3, this.speedTier + delta));
-      const changed = next !== this.speedTier;
-      this.speedTier = next;
-      if (!this.isActive && delta > 0) {
-        this.isActive = true;
+    updateCrankDrag(px, py, dt) {
+      if (!this.isDraggingCrank) {
+        return;
       }
-      this.toggleAnim = 0.8;
-      return changed || this.isActive;
+      const crank = this.getCrankCenter();
+      const angle = Math.atan2(py - crank.y, px - crank.x);
+      let delta = angle - this._lastDragAngle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      this._lastDragAngle = angle;
+
+      if (dt > 0) {
+        const dragOmega = Math.max(-this.maxOmega, Math.min(this.maxOmega, delta / dt));
+        this.omega = this.omega * 0.35 + dragOmega * 0.65;
+        this.rotationAngle += delta;
+      }
     }
 
-    handleControlAction(action) {
-      if (action === 'toggle' || action === 'body') {
-        this.togglePower();
-        return true;
-      }
-      if (action === 'slower') {
-        this.adjustSpeed(-1);
-        return true;
-      }
-      if (action === 'faster') {
-        this.adjustSpeed(1);
-        return true;
-      }
-      return false;
+    endCrankDrag() {
+      this.isDraggingCrank = false;
     }
 
-    update(dt, playerX, playerY) {
-      // Smoothly ramp rotational velocity up or down
-      const target = this._targetOmega();
-      const accel = 7.5;
-      this.currentOmega += (target - this.currentOmega) * Math.min(1, accel * dt);
-      if (!this.isActive && Math.abs(this.currentOmega) < 0.02) {
-        this.currentOmega = 0;
+    applyWheelImpulse(wheelDelta) {
+      if (wheelDelta === 0) {
+        return;
       }
-      this.rotationAngle = (this.rotationAngle + this.currentOmega * dt) % (Math.PI * 200);
+      const impulse = wheelDelta * 2.4;
+      this.omega = Math.max(-this.maxOmega, Math.min(this.maxOmega, this.omega + impulse));
+    }
 
-      if (this.toggleAnim > 0) {
-        this.toggleAnim = Math.max(0, this.toggleAnim - dt * 3.2);
+    /**
+     * Updates pump rotational mechanics, water lift calculation, particles, and mechanical audio.
+     * @param {number} dt
+     * @param {number} playerX
+     * @param {number} playerY
+     * @param {number} keyboardTorque -1 (CCW), 0, +1 (CW)
+     * @param {SoundFX|null} sfx
+     */
+    update(dt, playerX, playerY, keyboardTorque, sfx) {
+      // 1. Combine keyboard & held mouse button torque
+      const totalTorqueDir = Math.max(-1, Math.min(1, keyboardTorque + this._heldMouseDir));
+
+      if (!this.isDraggingCrank) {
+        if (totalTorqueDir !== 0) {
+          this.omega += totalTorqueDir * this.torqueAccel * dt;
+          this.omega = Math.max(-this.maxOmega, Math.min(this.maxOmega, this.omega));
+        } else {
+          // Viscous damping brings the screw smoothly to rest
+          const dragFactor = Math.max(0, 1 - this.damping * dt);
+          this.omega *= dragFactor;
+          if (Math.abs(this.omega) < 0.08) {
+            this.omega = 0;
+          }
+        }
+        this.rotationAngle += this.omega * dt;
       }
 
-      // Check distance to player operator (center of player body)
+      // 2. Calculate speed (RPM) and direction
+      this.rpm = (Math.abs(this.omega) * 60) / (Math.PI * 2);
+      if (Math.abs(this.omega) < 0.15) {
+        this.direction = 'IDLE';
+      } else {
+        this.direction = this.omega > 0 ? 'CW' : 'CCW';
+      }
+
+      // 3. Evaluate alignment against level-configured pump requirements
+      const directionMatches = this.direction === this.requiredDirection;
+      this.isWrongDirection = this.direction !== 'IDLE' && !directionMatches;
+      const speedSufficient = this.rpm >= this.minLiftRpm;
+      this.isAligned = directionMatches && speedSufficient;
+      this.isOptimal = this.isAligned && this.rpm >= this.optimalRpmMin && this.rpm <= this.optimalRpmMax;
+
+      // 4. Water movement physics — incorrect rotation NEVER lifts water
+      if (this.isAligned) {
+        this.isLiftingWater = true;
+        const speedNorm = Math.min(1.2, this.rpm / Math.max(1, this.optimalRpmMax));
+        // Advance water pockets upward along the screw
+        this.waterScrollPhase += Math.abs(this.omega) * dt;
+        this.liftProgress = Math.min(1, this.liftProgress + (0.45 + speedNorm * 0.65) * dt);
+
+        if (this.liftProgress >= 0.85) {
+          const flowRate = 12 + speedNorm * 24;
+          const prevLevel = this.upperWaterLevel;
+          this.upperWaterLevel = Math.min(this.waterCapacity, this.upperWaterLevel + flowRate * dt);
+          if (sfx) {
+            sfx.playWaterLift(Math.min(1, this.rpm / this.maxRpm));
+            if (prevLevel < this.waterCapacity && this.upperWaterLevel >= this.waterCapacity && !this._filledChimePlayed) {
+              this._filledChimePlayed = true;
+              sfx.playComplete();
+            }
+          }
+        }
+      } else if (this.isWrongDirection) {
+        // Incorrect rotation pushes any trapped water downward and churns intake bubbles
+        this.isLiftingWater = false;
+        this.waterScrollPhase -= Math.abs(this.omega) * 0.9 * dt;
+        this.liftProgress = Math.max(0, this.liftProgress - 1.15 * dt);
+      } else {
+        // Idle or below minimum lift RPM: gravity drains the barrel back into the sump
+        this.isLiftingWater = false;
+        this.liftProgress = Math.max(0, this.liftProgress - 0.55 * dt);
+      }
+
+      // 5. Mechanical gear tooth tick audio synced to shaft rotation
+      if (sfx && Math.abs(this.omega) > 0.3) {
+        this._gearSoundAccum += Math.abs(this.omega) * dt;
+        const toothStep = Math.PI / 3; // 60 deg mechanical tick
+        if (this._gearSoundAccum >= toothStep) {
+          this._gearSoundAccum %= toothStep;
+          sfx.playGearTick(Math.min(1, this.rpm / this.maxRpm), this.isWrongDirection);
+        }
+      } else {
+        this._gearSoundAccum = 0;
+      }
+
+      // 6. Proximity check for operator E interaction
       const dist = Math.hypot(playerX - this.x, (playerY - 26) - (this.y - 26));
       this.isPlayerNear = dist <= this.interactionRadius;
 
-      // Discharge magma droplets from spout when rotating
-      const { endX, endY } = this.getBarrelGeometry();
-      if (this.currentOmega > 0.8) {
-        this._dropSpawnTimer += dt * (this.currentOmega * 1.4);
+      // 7. Update discharge water stream & intake cavitation bubbles
+      this._updateFluidParticles(dt);
+    }
+
+    _updateFluidParticles(dt) {
+      const geom = this.getBarrelGeometry();
+
+      // Discharge water stream only when aligned & water reached top of screw
+      if (this.isLiftingWater && this.liftProgress >= 0.85) {
+        const spawnRate = 12 + (this.rpm / this.maxRpm) * 20;
+        this._dropSpawnTimer += dt * spawnRate;
         while (this._dropSpawnTimer >= 1) {
           this._dropSpawnTimer -= 1;
           this.dischargeDrops.push({
-            x: endX + (Math.random() - 0.5) * 6,
-            y: endY + 8,
-            vx: (Math.cos((this.angleDeg * Math.PI) / 180) >= 0 ? 1 : -1) * (18 + Math.random() * 26),
-            vy: 10 + Math.random() * 22,
-            life: 0.75 + Math.random() * 0.35,
-            maxLife: 1.0,
-            radius: 2.2 + Math.random() * 2.4
+            x: geom.endX + geom.dirX * 16 + (Math.random() - 0.5) * 4,
+            y: geom.endY + 12,
+            vx: geom.dirX * (22 + Math.random() * 24),
+            vy: 15 + Math.random() * 25,
+            life: 0.65 + Math.random() * 0.25,
+            maxLife: 0.9,
+            radius: 2.2 + Math.random() * 2.2
           });
         }
       }
 
       for (let i = this.dischargeDrops.length - 1; i >= 0; i -= 1) {
         const drop = this.dischargeDrops[i];
-        drop.vy += 420 * dt;
+        drop.vy += 460 * dt;
         drop.x += drop.vx * dt;
         drop.y += drop.vy * dt;
         drop.life -= dt;
         if (drop.life <= 0) {
           this.dischargeDrops.splice(i, 1);
+        }
+      }
+
+      // Wrong-direction cavitation bubbles churning in the lower intake basin
+      if (this.isWrongDirection) {
+        this._bubbleSpawnTimer += dt * (6 + (this.rpm / this.maxRpm) * 14);
+        while (this._bubbleSpawnTimer >= 1) {
+          this._bubbleSpawnTimer -= 1;
+          this.intakeBubbles.push({
+            x: geom.startX - geom.dirX * 8 + (Math.random() - 0.5) * 26,
+            y: this.y + 8,
+            vx: (Math.random() - 0.5) * 24,
+            vy: -(24 + Math.random() * 32),
+            life: 0.5 + Math.random() * 0.35,
+            maxLife: 0.85,
+            radius: 2 + Math.random() * 3
+          });
+        }
+      }
+
+      for (let i = this.intakeBubbles.length - 1; i >= 0; i -= 1) {
+        const b = this.intakeBubbles[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.life <= 0) {
+          this.intakeBubbles.splice(i, 1);
         }
       }
     }
@@ -1046,80 +1554,150 @@
       const geom = this.getBarrelGeometry();
       ctx.save();
 
-      // 1. Proximity halo behind console when player is nearby
-      if (this.isPlayerNear) {
-        const pulse = 0.28 + Math.sin(elapsedTime * 5) * 0.1;
-        const halo = ctx.createRadialGradient(this.x, this.y - 24, 8, this.x, this.y - 24, 64);
-        halo.addColorStop(0, `rgba(255, 196, 82, ${pulse.toFixed(3)})`);
-        halo.addColorStop(1, 'rgba(255, 120, 32, 0)');
+      // 1. Proximity / selection halo
+      if (this.isEngaged || this.isPlayerNear) {
+        const pulse = (this.isEngaged ? 0.36 : 0.22) + Math.sin(elapsedTime * 5) * 0.08;
+        const haloColor = this.isWrongDirection
+          ? `rgba(255, 92, 92, ${pulse.toFixed(3)})`
+          : this.isEngaged
+            ? `rgba(56, 189, 248, ${pulse.toFixed(3)})`
+            : `rgba(255, 209, 102, ${pulse.toFixed(3)})`;
+        const halo = ctx.createRadialGradient(this.x, this.y - 30, 8, this.x, this.y - 30, 72);
+        halo.addColorStop(0, haloColor);
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(this.x, this.y - 24, 64, 0, Math.PI * 2);
+        ctx.arc(this.x, this.y - 30, 72, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 2. Support frame & top discharge spout
+      // 2. Lower intake water sump & upper discharge water tank
+      this._renderWaterBasins(ctx, geom, elapsedTime);
+
+      // 3. Support frame & top discharge chute
       this._renderSupportStructure(ctx, geom);
 
-      // 3. Screw barrel + animated rotating spiral mechanism
+      // 4. Realistic Archimedes screw barrel & rotating helical spiral
       this._renderScrewBarrel(ctx, geom);
 
-      // 4. Discharged molten droplets
-      for (let i = 0; i < this.dischargeDrops.length; i += 1) {
-        const d = this.dischargeDrops[i];
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, d.life / d.maxLife);
-        ctx.fillStyle = '#ffae38';
-        ctx.shadowColor = '#ff5e1a';
-        ctx.shadowBlur = 8;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      // 5. Water stream droplets & wrong-direction bubbles
+      this._renderFluidParticles(ctx);
 
-      // 5. Operator pedestal & power beacon
-      this._renderPedestal(ctx);
+      // 6. Pedestal, alignment indicator gauge, and rotary flywheel crank
+      this._renderPedestalAndCrank(ctx);
+      this._renderAlignmentGauge(ctx, geom, elapsedTime);
 
-      // 6. On-canvas mouse control panel
+      // 7. Mouse control bar ([↺ CCW] [Grip/Release] [↻ CW])
       this._renderControlBar(ctx);
 
-      // 7. Floating interaction prompt when player is nearby or mouse hovered
-      if (this.isPlayerNear) {
+      // 8. Clear interaction indicator prompt
+      if (this.isPlayerNear || this.isEngaged) {
         this._renderInteractionPrompt(ctx, elapsedTime, geom);
       }
 
       ctx.restore();
     }
 
+    _renderWaterBasins(ctx, geom, elapsedTime) {
+      const p = GAME_CONFIG.palette;
+      ctx.save();
+
+      // Lower intake sump (below console start end)
+      const sumpX = this.x - 30;
+      const sumpY = this.y - 6;
+      const sumpW = 60;
+      const sumpH = 26;
+
+      ctx.fillStyle = '#151214';
+      ctx.strokeStyle = '#4f3a37';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(sumpX, sumpY, sumpW, sumpH);
+      ctx.strokeRect(sumpX, sumpY, sumpW, sumpH);
+
+      // Shimmering intake water
+      const waterRipple = Math.sin(elapsedTime * 3.5 + this.x) * 1.5;
+      const sumpWaterGrad = ctx.createLinearGradient(0, sumpY + 4, 0, sumpY + sumpH);
+      sumpWaterGrad.addColorStop(0, p.waterMid);
+      sumpWaterGrad.addColorStop(1, p.waterDeep);
+      ctx.fillStyle = sumpWaterGrad;
+      ctx.fillRect(sumpX + 2, sumpY + 6 + waterRipple * 0.4, sumpW - 4, sumpH - 8 - waterRipple * 0.4);
+      ctx.fillStyle = p.waterBright;
+      ctx.fillRect(sumpX + 2, sumpY + 6 + waterRipple * 0.4, sumpW - 4, 2);
+
+      // Upper discharge catch basin & water level column beneath spout
+      const tankW = 42;
+      const tankH = Math.max(38, Math.min(72, Math.abs(this.y - geom.endY) - 24));
+      const tankX = geom.endX + geom.dirX * 18 - tankW * 0.5;
+      const tankY = this.y - tankH;
+
+      ctx.fillStyle = 'rgba(14, 15, 20, 0.88)';
+      ctx.strokeStyle = this.upperWaterLevel >= this.waterCapacity ? '#52d681' : '#584442';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(tankX, tankY, tankW, tankH);
+      ctx.strokeRect(tankX, tankY, tankW, tankH);
+
+      // Water column rising inside upper basin
+      const fillRatio = Math.max(0, Math.min(1, this.upperWaterLevel / this.waterCapacity));
+      const fillH = (tankH - 4) * fillRatio;
+      if (fillH > 1) {
+        const tankGrad = ctx.createLinearGradient(0, tankY + tankH - fillH, 0, tankY + tankH);
+        tankGrad.addColorStop(0, p.waterBright);
+        tankGrad.addColorStop(0.35, p.waterMid);
+        tankGrad.addColorStop(1, p.waterDeep);
+        ctx.fillStyle = tankGrad;
+        ctx.fillRect(tankX + 2, tankY + tankH - 2 - fillH, tankW - 4, fillH);
+      }
+
+      // Tank percentage readout
+      ctx.fillStyle = fillRatio >= 1 ? '#7eeaa4' : '#bae6fd';
+      ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${Math.round(fillRatio * 100)}%`, tankX + tankW * 0.5, tankY - 5);
+
+      ctx.restore();
+    }
+
     _renderSupportStructure(ctx, geom) {
       ctx.save();
-      // Diagonal iron strut supporting the upper barrel end
       ctx.strokeStyle = '#3d2d2b';
       ctx.lineWidth = 6;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(geom.endX, geom.endY + 12);
+      ctx.moveTo(geom.endX, geom.endY + 14);
       ctx.lineTo(geom.endX, this.y);
       ctx.stroke();
 
-      // Foot plate under strut
       ctx.fillStyle = '#2b1e1d';
       ctx.fillRect(geom.endX - 14, this.y - 6, 28, 6);
 
-      // Top discharge chute
-      const dir = Math.cos(geom.rad) >= 0 ? 1 : -1;
+      // Upper discharge chute
       ctx.fillStyle = '#2d201f';
       ctx.strokeStyle = '#624844';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(geom.endX - dir * 8, geom.endY - 12);
-      ctx.lineTo(geom.endX + dir * 20, geom.endY - 4);
-      ctx.lineTo(geom.endX + dir * 18, geom.endY + 16);
-      ctx.lineTo(geom.endX - dir * 6, geom.endY + 12);
+      ctx.moveTo(geom.endX - geom.dirX * 8, geom.endY - 12);
+      ctx.lineTo(geom.endX + geom.dirX * 22, geom.endY - 2);
+      ctx.lineTo(geom.endX + geom.dirX * 20, geom.endY + 16);
+      ctx.lineTo(geom.endX - geom.dirX * 6, geom.endY + 12);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      // Active pouring water ribbon from spout
+      if (this.isLiftingWater && this.liftProgress >= 0.85) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+        ctx.lineWidth = 3 + Math.min(3, (this.rpm / this.maxRpm) * 3);
+        ctx.beginPath();
+        ctx.moveTo(geom.endX + geom.dirX * 18, geom.endY + 10);
+        ctx.quadraticCurveTo(
+          geom.endX + geom.dirX * 22,
+          geom.endY + 26,
+          geom.endX + geom.dirX * 18,
+          this.y - 12
+        );
+        ctx.stroke();
+      }
+
       ctx.restore();
     }
 
@@ -1127,44 +1705,53 @@
       const { startX, startY, rad } = geom;
       const r = this.barrelRadius;
       const len = this.length;
+      const pitchSign = this.requiredDirection === 'CW' ? 1 : -1;
+      const helixPhaseOffset = pitchSign * this.rotationAngle;
 
       ctx.save();
       ctx.translate(startX, startY);
       ctx.rotate(rad);
 
-      // Outer barrel shadow & dark interior trough
-      ctx.fillStyle = '#120b0c';
-      ctx.strokeStyle = this.hoveredControl === 'body' ? '#ffd166' : '#6c4d48';
-      ctx.lineWidth = this.hoveredControl === 'body' ? 2.5 : 2;
+      // Barrel body
+      ctx.fillStyle = '#111015';
+      ctx.strokeStyle = this.isSelected
+        ? '#38bdf8'
+        : this.hoveredControl === 'body'
+          ? '#ffd166'
+          : '#6c4d48';
+      ctx.lineWidth = this.isSelected || this.hoveredControl === 'body' ? 2.5 : 2;
       ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(-8, -r, len + 16, r * 2, 8) : ctx.rect(-8, -r, len + 16, r * 2);
+      if (ctx.roundRect) {
+        ctx.roundRect(-8, -r, len + 16, r * 2, 8);
+      } else {
+        ctx.rect(-8, -r, len + 16, r * 2);
+      }
       ctx.fill();
       ctx.stroke();
 
-      // Clip interior for rotating spiral & magma slugs
+      // Clip inside cutaway quartz tube
       ctx.save();
       ctx.beginPath();
       ctx.rect(-4, -r + 2, len + 8, (r - 2) * 2);
       ctx.clip();
 
-      // Subtle molten glow inside casing when running
-      if (this.currentOmega > 0.1) {
-        const flowAlpha = Math.min(0.45, this.currentOmega * 0.045);
-        ctx.fillStyle = `rgba(255, 108, 28, ${flowAlpha.toFixed(3)})`;
-        ctx.fillRect(-4, -r + 2, len + 8, (r - 2) * 2);
+      // Subtle internal fluid tint
+      if (this.liftProgress > 0.02) {
+        const fillLen = len * this.liftProgress;
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.20)';
+        ctx.fillRect(-4, -r + 2, fillLen + 4, (r - 2) * 2);
       }
 
-      // Central drive shaft
-      ctx.fillStyle = '#5c4642';
+      // Central steel axle
+      ctx.fillStyle = '#6c5a56';
       ctx.fillRect(-6, -3, len + 12, 6);
 
-      // Helical screw blades (back pass then front pass for crisp 3D rotation)
-      const turns = 4.5;
-      const samples = 72;
+      const turns = this.pitchTurns;
+      const samples = 80;
       const amplitude = r - 4;
 
-      // Back half of helix (darker bronze)
-      ctx.strokeStyle = '#734625';
+      // Back half of helical screw (shaded bronze)
+      ctx.strokeStyle = '#6d4425';
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -1172,7 +1759,7 @@
       for (let i = 0; i <= samples; i += 1) {
         const t = i / samples;
         const px = t * len;
-        const phase = t * turns * Math.PI * 2 - this.rotationAngle;
+        const phase = t * turns * Math.PI * 2 - helixPhaseOffset;
         const py = Math.sin(phase) * amplitude;
         const depth = Math.cos(phase);
 
@@ -1189,31 +1776,40 @@
       }
       ctx.stroke();
 
-      // Magma pockets carried upward between spiral turns when active
-      if (this.currentOmega > 0.25) {
-        const pocketCount = 5;
-        const travel = (this.rotationAngle / (Math.PI * 2)) % 1;
+      // Water pockets carried between screw flights (only visible up to liftProgress)
+      if (this.liftProgress > 0.04) {
+        const pocketCount = Math.max(4, Math.round(turns));
+        const travel = (((helixPhaseOffset / (Math.PI * 2)) % 1) + 1) % 1;
         for (let p = 0; p < pocketCount; p += 1) {
           const frac = ((p / pocketCount) + travel * (1 / turns)) % 1;
+          if (frac > this.liftProgress) {
+            continue;
+          }
           const px = frac * len;
-          const phase = frac * turns * Math.PI * 2 - this.rotationAngle;
-          const py = Math.sin(phase) * (amplitude * 0.55) + 4;
-          ctx.fillStyle = 'rgba(255, 152, 42, 0.85)';
+          const phase = frac * turns * Math.PI * 2 - helixPhaseOffset;
+          const py = Math.sin(phase) * (amplitude * 0.45) + 4;
+          ctx.fillStyle = this.isAligned
+            ? 'rgba(56, 189, 248, 0.92)'
+            : 'rgba(125, 211, 252, 0.52)';
           ctx.beginPath();
-          ctx.ellipse(px, py, 8, 5, 0, 0, Math.PI * 2);
+          ctx.ellipse(px, py, 9, 5.5, 0, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Front half of helix (bright copper / glowing gold when active)
-      ctx.strokeStyle = this.isActive ? '#ffbe55' : '#c68346';
+      // Front half of helical screw (polished copper/gold)
+      ctx.strokeStyle = this.isAligned
+        ? '#ffd166'
+        : this.isWrongDirection
+          ? '#ff7a7a'
+          : '#d18e4b';
       ctx.lineWidth = 5.5;
       ctx.beginPath();
       let drawingFront = false;
       for (let i = 0; i <= samples; i += 1) {
         const t = i / samples;
         const px = t * len;
-        const phase = t * turns * Math.PI * 2 - this.rotationAngle;
+        const phase = t * turns * Math.PI * 2 - helixPhaseOffset;
         const py = Math.sin(phase) * amplitude;
         const depth = Math.cos(phase);
 
@@ -1230,33 +1826,32 @@
       }
       ctx.stroke();
 
-      // Quartz glass sheen along top of barrel
-      ctx.fillStyle = 'rgba(255, 238, 220, 0.08)';
-      ctx.fillRect(-4, -r + 3, len + 8, 6);
-
+      // Glass tube highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillRect(-4, -r + 3, len + 8, 5);
       ctx.restore();
 
-      // Brass retention rings around barrel
+      // Riveted iron collars
       ctx.fillStyle = '#8b5e34';
       [14, len * 0.5, len - 14].forEach((bx) => {
         ctx.fillRect(bx - 3, -r - 2, 6, (r + 2) * 2);
       });
 
-      // Rotating drive gear at top end
+      // Top bearing gear rotating with shaft
       ctx.save();
       ctx.translate(len + 6, 0);
       ctx.rotate(this.rotationAngle);
-      ctx.fillStyle = this.isActive ? '#ffb84d' : '#7d5b4a';
+      ctx.fillStyle = this.isAligned ? '#38bdf8' : '#8b644a';
       ctx.beginPath();
-      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#241615';
+      ctx.strokeStyle = '#1c1211';
       ctx.lineWidth = 2.5;
       for (let g = 0; g < 4; g += 1) {
         const ga = (g * Math.PI) / 4;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(ga) * -10, Math.sin(ga) * -10);
-        ctx.lineTo(Math.cos(ga) * 10, Math.sin(ga) * 10);
+        ctx.moveTo(Math.cos(ga) * -9, Math.sin(ga) * -9);
+        ctx.lineTo(Math.cos(ga) * 9, Math.sin(ga) * 9);
         ctx.stroke();
       }
       ctx.restore();
@@ -1264,44 +1859,185 @@
       ctx.restore();
     }
 
-    _renderPedestal(ctx) {
-      ctx.save();
-      const x = this.x;
-      const y = this.y;
+    _renderFluidParticles(ctx) {
+      for (let i = 0; i < this.dischargeDrops.length; i += 1) {
+        const d = this.dischargeDrops[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, d.life / d.maxLife);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-      // Pedestal housing
+      for (let i = 0; i < this.intakeBubbles.length; i += 1) {
+        const b = this.intakeBubbles[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, b.life / b.maxLife) * 0.75;
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    _renderPedestalAndCrank(ctx) {
+      const crank = this.getCrankCenter();
+      ctx.save();
+
+      // Pedestal column
       ctx.fillStyle = '#241919';
-      ctx.strokeStyle = this.isPlayerNear ? '#ffd166' : '#5e433f';
-      ctx.lineWidth = this.isPlayerNear ? 2 : 1.5;
+      ctx.strokeStyle = this.isEngaged ? '#38bdf8' : this.isPlayerNear ? '#ffd166' : '#5e433f';
+      ctx.lineWidth = this.isEngaged || this.isPlayerNear ? 2 : 1.5;
+      ctx.fillRect(this.x - 18, this.y - 52, 36, 48);
+      ctx.strokeRect(this.x - 18, this.y - 52, 36, 48);
+
+      // Spoked Rotary Flywheel / Hand Crank (draggable with mouse!)
+      ctx.save();
+      ctx.translate(crank.x, crank.y);
+      ctx.rotate(this.rotationAngle);
+
+      const wheelRadius = 21;
+      ctx.strokeStyle = this.hoveredControl === 'crank' || this.isDraggingCrank
+        ? '#ffd166'
+        : this.isAligned
+          ? '#38bdf8'
+          : '#c4834b';
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.rect(x - 20, y - 44, 40, 44);
-      ctx.fill();
+      ctx.arc(0, 0, wheelRadius, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Toggle flash ring on recent interaction
-      if (this.toggleAnim > 0) {
-        ctx.strokeStyle = `rgba(255, 209, 102, ${this.toggleAnim.toFixed(2)})`;
-        ctx.lineWidth = 3;
+      // Wheel spokes
+      ctx.lineWidth = 2.5;
+      for (let s = 0; s < 4; s += 1) {
+        const sa = (s * Math.PI) / 2;
         ctx.beginPath();
-        ctx.arc(x, y - 26, 26 + (1 - this.toggleAnim) * 24, 0, Math.PI * 2);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(sa) * wheelRadius, Math.sin(sa) * wheelRadius);
         ctx.stroke();
       }
 
-      // Status beacon LED
-      ctx.fillStyle = this.isActive ? '#52d681' : '#ff7b24';
-      ctx.shadowColor = this.isActive ? '#52d681' : '#ff7b24';
-      ctx.shadowBlur = this.isActive ? 10 : 5;
+      // Brass crank handle knob
+      ctx.fillStyle = '#ffd166';
+      ctx.strokeStyle = '#291712';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(x, y - 33, 5, 0, Math.PI * 2);
+      ctx.arc(wheelRadius - 2, 0, 5.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.stroke();
 
-      // Speed tier bars (1..3)
-      for (let t = 1; t <= 3; t += 1) {
-        const activeBar = this.isActive && t <= this.speedTier;
-        ctx.fillStyle = activeBar ? '#ffd166' : '#42302e';
-        ctx.fillRect(x - 12 + (t - 1) * 9, y - 19, 6, 8);
+      // Center axle nut
+      ctx.fillStyle = '#3c2a27';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    /**
+     * Renders the Pump Alignment Indicator plaque above the crank:
+     * shows required rotation direction, RPM arc with optimal lift zone, and status.
+     */
+    _renderAlignmentGauge(ctx, geom, elapsedTime) {
+      const gx = this.x - geom.dirX * 58;
+      const gy = this.y - 78;
+      const boxW = 92;
+      const boxH = 56;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(13, 10, 12, 0.90)';
+      ctx.strokeStyle = this.isWrongDirection
+        ? '#ff5c5c'
+        : this.isAligned
+          ? '#38bdf8'
+          : 'rgba(255, 168, 92, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(gx - boxW * 0.5, gy - boxH * 0.5, boxW, boxH, 8);
+      } else {
+        ctx.rect(gx - boxW * 0.5, gy - boxH * 0.5, boxW, boxH);
       }
+      ctx.fill();
+      ctx.stroke();
+
+      // Required Direction Header
+      const reqSymbol = this.requiredDirection === 'CW' ? '↻ CW' : '↺ CCW';
+      ctx.fillStyle = this.isWrongDirection
+        ? '#ff7a7a'
+        : this.direction === this.requiredDirection
+          ? '#52d681'
+          : '#ffd166';
+      ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`REQ: ${reqSymbol}`, gx, gy - 15);
+
+      // Semicircular RPM Alignment Arc
+      const arcCx = gx;
+      const arcCy = gy + 12;
+      const arcR = 18;
+      const startA = Math.PI;
+      const endA = Math.PI * 2;
+
+      // Base track
+      ctx.strokeStyle = '#332627';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(arcCx, arcCy, arcR, startA, endA);
+      ctx.stroke();
+
+      // Optimal RPM target zone highlighted on arc
+      const minFrac = this.minLiftRpm / this.maxRpm;
+      const optStartFrac = this.optimalRpmMin / this.maxRpm;
+      const optEndFrac = Math.min(1, this.optimalRpmMax / this.maxRpm);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(arcCx, arcCy, arcR, startA + optStartFrac * Math.PI, startA + optEndFrac * Math.PI);
+      ctx.stroke();
+
+      // Min lift tick mark
+      const minA = startA + minFrac * Math.PI;
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(arcCx + Math.cos(minA) * (arcR - 4), arcCy + Math.sin(minA) * (arcR - 4));
+      ctx.lineTo(arcCx + Math.cos(minA) * (arcR + 4), arcCy + Math.sin(minA) * (arcR + 4));
+      ctx.stroke();
+
+      // Live RPM needle
+      const rpmFrac = Math.min(1, this.rpm / this.maxRpm);
+      const needleA = startA + rpmFrac * Math.PI;
+      ctx.strokeStyle = this.isWrongDirection ? '#ff5c5c' : '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(arcCx, arcCy);
+      ctx.lineTo(arcCx + Math.cos(needleA) * (arcR - 1), arcCy + Math.sin(needleA) * (arcR - 1));
+      ctx.stroke();
+
+      // Alignment status label at bottom
+      let statusLabel = `${Math.round(this.rpm)} RPM`;
+      let statusColor = '#c7b2a6';
+      if (this.isWrongDirection) {
+        statusLabel = Math.floor(elapsedTime * 4) % 2 === 0 ? 'WRONG DIR' : 'NO LIFT!';
+        statusColor = '#ff6b6b';
+      } else if (this.isAligned) {
+        statusLabel = 'LIFTING';
+        statusColor = '#7dd3fc';
+      } else if (this.direction !== 'IDLE') {
+        statusLabel = 'LOW RPM';
+        statusColor = '#ffb74d';
+      }
+
+      ctx.fillStyle = statusColor;
+      ctx.font = '700 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillText(statusLabel, gx, gy + 23);
 
       ctx.restore();
     }
@@ -1310,9 +2046,12 @@
       const rects = this.getControlRects();
       ctx.save();
 
-      // Console pill backdrop
-      ctx.fillStyle = 'rgba(15, 10, 11, 0.9)';
-      ctx.strokeStyle = this.isPlayerNear ? 'rgba(255, 209, 102, 0.7)' : 'rgba(255, 123, 36, 0.45)';
+      ctx.fillStyle = 'rgba(15, 10, 11, 0.92)';
+      ctx.strokeStyle = this.isEngaged
+        ? 'rgba(56, 189, 248, 0.78)'
+        : this.isPlayerNear
+          ? 'rgba(255, 209, 102, 0.7)'
+          : 'rgba(255, 123, 36, 0.45)';
       ctx.lineWidth = 1.25;
       ctx.beginPath();
       if (ctx.roundRect) {
@@ -1323,61 +2062,71 @@
       ctx.fill();
       ctx.stroke();
 
-      const drawBtn = (r, text, hovered, activeAccent) => {
+      const drawBtn = (r, text, hovered, accentColor) => {
         ctx.fillStyle = hovered
-          ? 'rgba(255, 145, 58, 0.35)'
-          : activeAccent
-            ? 'rgba(82, 214, 129, 0.24)'
-            : 'rgba(42, 30, 29, 0.9)';
+          ? 'rgba(255, 145, 58, 0.36)'
+          : accentColor || 'rgba(42, 30, 29, 0.92)';
         ctx.strokeStyle = hovered ? '#ffd166' : 'rgba(255, 255, 255, 0.14)';
         ctx.lineWidth = 1;
         ctx.fillRect(r.x, r.y, r.w, r.h);
         ctx.strokeRect(r.x, r.y, r.w, r.h);
 
         ctx.fillStyle = hovered ? '#fff5dc' : '#f0e4dc';
-        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(text, r.x + r.w * 0.5, r.y + r.h * 0.5 + 0.5);
       };
 
-      drawBtn(rects.slower, '-', this.hoveredControl === 'slower', false);
       drawBtn(
-        rects.toggle,
-        this.isActive ? `ON ${this.speedTier}x` : 'OFF',
-        this.hoveredControl === 'toggle',
-        this.isActive
+        rects.ccw,
+        '↺ CCW',
+        this.hoveredControl === 'ccw' || this._heldMouseDir === -1,
+        this.direction === 'CCW' ? 'rgba(56, 189, 248, 0.24)' : null
       );
-      drawBtn(rects.faster, '+', this.hoveredControl === 'faster', false);
+      drawBtn(
+        rects.grip,
+        this.isEngaged ? 'RELEASE' : 'GRIP [E]',
+        this.hoveredControl === 'grip',
+        this.isEngaged ? 'rgba(56, 189, 248, 0.30)' : null
+      );
+      drawBtn(
+        rects.cw,
+        'CW ↻',
+        this.hoveredControl === 'cw' || this._heldMouseDir === 1,
+        this.direction === 'CW' ? 'rgba(56, 189, 248, 0.24)' : null
+      );
 
       ctx.restore();
     }
 
     _renderInteractionPrompt(ctx, elapsedTime, geom) {
-      const bob = Math.sin(elapsedTime * 5.2) * 3;
+      const bob = Math.sin(elapsedTime * 5) * 2.5;
       const promptX = this.x;
-      const promptY = Math.min(this.y - 68, geom.endY - 26) + bob;
-      const label = this.isActive ? '[E] Stop Pump' : '[E] Activate Pump';
+      const promptY = Math.min(this.y - 114, geom.endY - 28) + bob;
+      const label = this.isEngaged
+        ? 'A / D or ← / → Rotate  •  [E] Release'
+        : '[E] Grip Crank  •  Drag Wheel';
 
       ctx.save();
-      ctx.font = '700 12px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.font = '700 11.5px system-ui, -apple-system, "Segoe UI", sans-serif';
       const textW = ctx.measureText(label).width;
       const pillW = textW + 22;
-      const pillH = 26;
+      const pillH = 25;
 
-      ctx.fillStyle = 'rgba(18, 11, 12, 0.92)';
-      ctx.strokeStyle = '#ffd166';
+      ctx.fillStyle = 'rgba(15, 11, 13, 0.94)';
+      ctx.strokeStyle = this.isEngaged ? '#38bdf8' : '#ffd166';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       if (ctx.roundRect) {
-        ctx.roundRect(promptX - pillW * 0.5, promptY - pillH * 0.5, pillW, pillH, 13);
+        ctx.roundRect(promptX - pillW * 0.5, promptY - pillH * 0.5, pillW, pillH, 12);
       } else {
         ctx.rect(promptX - pillW * 0.5, promptY - pillH * 0.5, pillW, pillH);
       }
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#ffe6a3';
+      ctx.fillStyle = this.isEngaged ? '#bae6fd' : '#ffe6a3';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, promptX, promptY + 0.5);
@@ -1387,18 +2136,18 @@
 
   /**
    * 2D controllable Volcanic Operator character with smooth WASD/Arrow movement,
-   * ladder climbing, platform/environment collisions, and pump interaction animation.
+   * ladder climbing, platform/environment collisions, and crank-turning animations.
    */
   class Player {
     constructor(spawnX, spawnY) {
-      this.x = spawnX; // Horizontal center
-      this.y = spawnY; // Feet / bottom edge
+      this.x = spawnX;
+      this.y = spawnY;
       this.width = 32;
       this.height = 52;
 
       this.vx = 0;
       this.vy = 0;
-      this.facing = 1; // 1 = right, -1 = left
+      this.facing = 1;
 
       this.moveAccel = 1950;
       this.maxSpeed = 275;
@@ -1412,12 +2161,11 @@
       this.dropThroughTimer = 0;
       this.walkCycle = 0;
       this.interactTimer = 0;
-      this.interactTargetX = spawnX;
+      this.engagedPump = null;
     }
 
     triggerInteract(targetX) {
-      this.interactTimer = 0.34;
-      this.interactTargetX = targetX;
+      this.interactTimer = 0.3;
       if (Math.abs(targetX - this.x) > 4) {
         this.facing = targetX >= this.x ? 1 : -1;
       }
@@ -1433,6 +2181,21 @@
     }
 
     update(dt, input, layout) {
+      if (this.interactTimer > 0) {
+        this.interactTimer = Math.max(0, this.interactTimer - dt);
+      }
+
+      // When gripping an Archimedes pump crank, A/D and Left/Right rotate the pump instead of walking
+      if (this.engagedPump) {
+        this.vx *= Math.max(0, 1 - 18 * dt);
+        this.vy = 0;
+        const targetStandX = this.engagedPump.x - this.facing * 32;
+        this.x += (targetStandX - this.x) * Math.min(1, 10 * dt);
+        this.y += (this.engagedPump.y - this.y) * Math.min(1, 12 * dt);
+        this.grounded = true;
+        return;
+      }
+
       const moveLeft = input.isKeyDown('KeyA') || input.isKeyDown('ArrowLeft');
       const moveRight = input.isKeyDown('KeyD') || input.isKeyDown('ArrowRight');
       const moveUp = input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp');
@@ -1442,11 +2205,7 @@
       if (this.dropThroughTimer > 0) {
         this.dropThroughTimer = Math.max(0, this.dropThroughTimer - dt);
       }
-      if (this.interactTimer > 0) {
-        this.interactTimer = Math.max(0, this.interactTimer - dt);
-      }
 
-      // 1. Horizontal input & smooth acceleration/damping
       const inputDir = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
       if (inputDir !== 0) {
         this.vx += inputDir * this.moveAccel * dt;
@@ -1460,7 +2219,6 @@
         }
       }
 
-      // 2. Check ladder overlap
       const overlappingLadder = this._findOverlappingLadder(layout.ladders);
       if (overlappingLadder && (moveUp || (moveDown && !this.grounded))) {
         this.onLadder = true;
@@ -1469,11 +2227,9 @@
         this.onLadder = false;
       }
 
-      // 3. Vertical movement (ladder climbing vs gravity + jump)
       if (this.onLadder && overlappingLadder) {
         const climbDir = (moveDown ? 1 : 0) - (moveUp ? 1 : 0);
         this.vy = climbDir * this.climbSpeed;
-        // Gently center player onto ladder when actively climbing
         if (climbDir !== 0) {
           const ladderCenter = overlappingLadder.x + overlappingLadder.w * 0.5;
           this.x += (ladderCenter - this.x) * Math.min(1, 10 * dt);
@@ -1483,7 +2239,6 @@
           this.vy = this.jumpSpeed;
           this.grounded = false;
         } else if (moveDown && this.grounded) {
-          // Allow dropping cleanly through one-way catwalks
           if (this._isStandingOnOneWay(layout.platforms)) {
             this.dropThroughTimer = 0.22;
             this.grounded = false;
@@ -1493,16 +2248,13 @@
         this.vy = Math.min(780, this.vy + this.gravity * dt);
       }
 
-      // 4. Horizontal movement + solid collision boundaries
       this.x += this.vx * dt;
       this._resolveHorizontalCollisions(layout.bounds, layout.platforms);
 
-      // 5. Vertical movement + platform/floor collision boundaries
       const prevY = this.y;
       this.y += this.vy * dt;
       this._resolveVerticalCollisions(prevY, layout.bounds, layout.platforms);
 
-      // 6. Smooth walk cycle progression
       if (this.onLadder) {
         this.walkCycle += Math.abs(this.vy) * dt * 0.06;
       } else if (this.grounded) {
@@ -1580,7 +2332,6 @@
     _resolveVerticalCollisions(prevY, bounds, platforms) {
       this.grounded = false;
 
-      // Ceiling boundary
       if (this.y - this.height < bounds.top) {
         this.y = bounds.top + this.height;
         if (this.vy < 0) {
@@ -1619,7 +2370,6 @@
         }
       }
 
-      // Safety deck floor boundary
       if (this.y >= bounds.bottom) {
         this.y = bounds.bottom;
         this.vy = 0;
@@ -1630,7 +2380,6 @@
     render(ctx, elapsedTime) {
       ctx.save();
 
-      // Ground contact shadow
       if (this.grounded) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
         ctx.beginPath();
@@ -1644,11 +2393,9 @@
       const idleBreath = Math.sin(elapsedTime * 3) * 1.1;
 
       ctx.translate(this.x, this.y - bob);
-
-      // Slight movement tilt
       ctx.rotate((this.vx / this.maxSpeed) * 0.06);
 
-      // 1. Thermal backpack tank (behind torso)
+      // Backpack
       ctx.save();
       ctx.scale(this.facing, 1);
       ctx.fillStyle = '#4e3531';
@@ -1656,31 +2403,28 @@
       ctx.lineWidth = 1.5;
       ctx.fillRect(-15, -39 + idleBreath, 8, 20);
       ctx.strokeRect(-15, -39 + idleBreath, 8, 20);
-      ctx.fillStyle = '#ff9e2c';
+      ctx.fillStyle = this.engagedPump ? '#38bdf8' : '#ff9e2c';
       ctx.fillRect(-13, -34 + idleBreath, 4, 9);
       ctx.restore();
 
-      // 2. Articulated legs & heavy boots
+      // Legs & boots
       ctx.strokeStyle = '#2d2325';
       ctx.lineWidth = 6.5;
       ctx.lineCap = 'round';
-      // Back leg
       ctx.beginPath();
       ctx.moveTo(-4, -18);
       ctx.lineTo(-4 - stride * 0.85, -3);
       ctx.stroke();
-      // Front leg
       ctx.beginPath();
       ctx.moveTo(4, -18);
       ctx.lineTo(4 + stride, -3);
       ctx.stroke();
 
-      // Copper boot caps
       ctx.fillStyle = '#b46e3c';
       ctx.fillRect(-8 - stride * 0.85, -5, 9, 5);
       ctx.fillRect(0 + stride, -5, 9, 5);
 
-      // 3. Insulated volcanic suit torso
+      // Torso
       ctx.fillStyle = '#3a2b2b';
       ctx.strokeStyle = '#c47b45';
       ctx.lineWidth = 1.8;
@@ -1693,13 +2437,12 @@
       ctx.fill();
       ctx.stroke();
 
-      // Chest brass gauge
       ctx.fillStyle = '#ffd166';
       ctx.beginPath();
       ctx.arc(this.facing * 3, -29 + idleBreath, 3.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // 4. Brass Foundry Helmet + Glowing Amber Visor
+      // Helmet + visor
       ctx.fillStyle = '#b97440';
       ctx.strokeStyle = '#4a2b1c';
       ctx.lineWidth = 1.5;
@@ -1708,38 +2451,39 @@
       ctx.fill();
       ctx.stroke();
 
-      // Glowing visor facing movement direction
-      ctx.fillStyle = '#ffe596';
-      ctx.shadowColor = '#ff8a24';
+      ctx.fillStyle = this.engagedPump ? '#bae6fd' : '#ffe596';
+      ctx.shadowColor = this.engagedPump ? '#38bdf8' : '#ff8a24';
       ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.ellipse(this.facing * 4.5, -45 + idleBreath, 5.2, 3.6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // 5. Operator Arm + Wrench (reaches out during pump interaction)
+      // Operator Arm (follows crank wheel circular motion when gripping pump!)
       ctx.save();
-      ctx.translate(this.facing * 3, -33 + idleBreath);
-      const reachAngle = this.interactTimer > 0
-        ? -this.facing * Math.sin((this.interactTimer / 0.34) * Math.PI) * 1.25
-        : -this.facing * (stride * 0.08);
-      ctx.rotate(reachAngle);
-
-      ctx.strokeStyle = '#d48d52';
-      ctx.lineWidth = 4.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(this.facing * 12, 6);
-      ctx.stroke();
-
-      // Wrench tool held when interacting
-      if (this.interactTimer > 0) {
-        ctx.strokeStyle = '#ffd166';
-        ctx.lineWidth = 2.5;
+      ctx.translate(this.facing * 4, -33 + idleBreath);
+      if (this.engagedPump) {
+        const crankAngle = this.engagedPump.rotationAngle;
+        const handX = this.facing * (14 + Math.cos(crankAngle) * 7);
+        const handY = Math.sin(crankAngle) * 7;
+        ctx.strokeStyle = '#d48d52';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(this.facing * 12, 6);
-        ctx.lineTo(this.facing * 20, 2);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+      } else {
+        const reachAngle = this.interactTimer > 0
+          ? -this.facing * Math.sin((this.interactTimer / 0.3) * Math.PI) * 1.15
+          : -this.facing * (stride * 0.08);
+        ctx.rotate(reachAngle);
+        ctx.strokeStyle = '#d48d52';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(this.facing * 12, 6);
         ctx.stroke();
       }
       ctx.restore();
@@ -1749,8 +2493,8 @@
   }
 
   /**
-   * Reusable level gameplay scene orchestrating platforms, ladders, collisions,
-   * Archimedes screw pumps, player operator, and mouse/keyboard interactions.
+   * Reusable level scene managing platforms, ladders, collisions, player operator,
+   * and rotate-driven Archimedes screw pumps across all 8 chambers.
    */
   class LevelScene {
     constructor(levelData, sfx) {
@@ -1759,55 +2503,78 @@
       this.layout = levelData.layout;
       this.player = new Player(this.layout.spawn.x, this.layout.spawn.y);
       this.pumps = (this.layout.pumps || []).map((cfg) => new ArchimedesPump(cfg));
+      this.selectedPump = this.pumps[0] || null;
+      if (this.selectedPump) {
+        this.selectedPump.isSelected = true;
+      }
+      this.engagedPump = null;
       this.sparks = [];
-      this.hoveredPump = null;
+    }
+
+    _selectPump(pump) {
+      for (let i = 0; i < this.pumps.length; i += 1) {
+        this.pumps[i].isSelected = this.pumps[i] === pump;
+      }
+      this.selectedPump = pump;
+    }
+
+    _setEngagedPump(pump) {
+      for (let i = 0; i < this.pumps.length; i += 1) {
+        this.pumps[i].isEngaged = this.pumps[i] === pump;
+      }
+      this.engagedPump = pump;
+      this.player.engagedPump = pump;
+      if (pump) {
+        this._selectPump(pump);
+        this.player.facing = pump.x >= this.player.x ? 1 : -1;
+        this.player.triggerInteract(pump.x);
+      }
     }
 
     _spawnInteractionSparks(x, y) {
-      for (let i = 0; i < 12; i += 1) {
-        const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
-        const speed = 45 + Math.random() * 95;
+      for (let i = 0; i < 10; i += 1) {
+        const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+        const speed = 40 + Math.random() * 85;
         this.sparks.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 30,
-          life: 0.35 + Math.random() * 0.25,
-          maxLife: 0.6
+          vy: Math.sin(angle) * speed - 25,
+          life: 0.32 + Math.random() * 0.22,
+          maxLife: 0.54
         });
       }
     }
 
     update(dt, input, canvasEl) {
-      // 1. Update player movement & collisions
+      // 1. Update player movement & collision boundaries
       this.player.update(dt, input, this.layout);
 
-      // 2. Update all Archimedes screw pumps and track nearest pump
+      // 2. Find nearest pump within E interaction radius
       let nearestPump = null;
       let nearestDist = Infinity;
       for (let i = 0; i < this.pumps.length; i += 1) {
         const pump = this.pumps[i];
-        pump.update(dt, this.player.x, this.player.y);
-        if (pump.isPlayerNear) {
-          const dist = Math.abs(pump.x - this.player.x);
-          if (dist < nearestDist) {
-            nearestDist = dist;
-            nearestPump = pump;
-          }
+        const dist = Math.hypot(this.player.x - pump.x, this.player.y - pump.y);
+        if (dist <= pump.interactionRadius && dist < nearestDist) {
+          nearestDist = dist;
+          nearestPump = pump;
         }
       }
 
-      // 3. Keyboard [E] interaction with nearest pump
-      if (input.wasKeyJustPressed('KeyE') && nearestPump) {
-        nearestPump.togglePower();
-        this.player.triggerInteract(nearestPump.x);
-        this._spawnInteractionSparks(nearestPump.x, nearestPump.y - 26);
-        if (this.sfx) {
-          this.sfx.playPumpEngage(nearestPump.isActive);
+      // 3. Keyboard [E] toggles gripping/releasing a nearby pump
+      if (input.wasKeyJustPressed('KeyE')) {
+        if (this.engagedPump) {
+          this._setEngagedPump(null);
+          if (this.sfx) this.sfx.playPumpGrip(false);
+        } else if (nearestPump) {
+          this._setEngagedPump(nearestPump);
+          this._spawnInteractionSparks(nearestPump.x, nearestPump.y - 34);
+          if (this.sfx) this.sfx.playPumpGrip(true);
         }
       }
 
-      // 4. Mouse hover & click interaction on pump controls
+      // 4. Mouse interaction: hover, holdable CCW/CW buttons, crank drag, grip toggle, wheel
       let hoverFound = false;
       for (let i = 0; i < this.pumps.length; i += 1) {
         const pump = this.pumps[i];
@@ -1816,22 +2583,58 @@
         if (hit) {
           hoverFound = true;
         }
-        if (hit && input.pointer.justPressed) {
-          pump.handleControlAction(hit);
-          if (pump.isPlayerNear) {
-            this.player.triggerInteract(pump.x);
-          }
-          this._spawnInteractionSparks(pump.x, pump.y - 26);
-          if (this.sfx) {
-            this.sfx.playPumpEngage(pump.isActive);
+
+        if (input.pointer.justPressed && hit) {
+          this._selectPump(pump);
+          if (hit === 'ccw') {
+            pump._heldMouseDir = -1;
+          } else if (hit === 'cw') {
+            pump._heldMouseDir = 1;
+          } else if (hit === 'crank') {
+            pump.beginCrankDrag(input.pointer.x, input.pointer.y);
+          } else if (hit === 'grip' || hit === 'body') {
+            const nextEngaged = this.engagedPump === pump ? null : pump;
+            this._setEngagedPump(nextEngaged);
+            this._spawnInteractionSparks(pump.x, pump.y - 34);
+            if (this.sfx) this.sfx.playPumpGrip(Boolean(nextEngaged));
           }
         }
-      }
-      if (canvasEl) {
-        canvasEl.style.cursor = hoverFound ? 'pointer' : 'default';
+
+        if (pump.isDraggingCrank) {
+          if (input.pointer.pressed) {
+            pump.updateCrankDrag(input.pointer.x, input.pointer.y, dt);
+          } else {
+            pump.endCrankDrag();
+          }
+        }
+
+        if (!input.pointer.pressed || input.pointer.justReleased) {
+          pump._heldMouseDir = 0;
+        }
+
+        if (hit && input.pointer.wheelDelta !== 0) {
+          this._selectPump(pump);
+          pump.applyWheelImpulse(-input.pointer.wheelDelta);
+        }
       }
 
-      // 5. Update interaction spark particles
+      if (canvasEl) {
+        const anyDragging = this.pumps.some((p) => p.isDraggingCrank);
+        canvasEl.style.cursor = anyDragging ? 'grabbing' : hoverFound ? 'pointer' : 'default';
+      }
+
+      // 5. Keyboard A/D or Left/Right arrow rotation for the engaged/selected pump
+      const keyCCW = input.isKeyDown('KeyA') || input.isKeyDown('ArrowLeft');
+      const keyCW = input.isKeyDown('KeyD') || input.isKeyDown('ArrowRight');
+      const keyboardTorque = (keyCW ? 1 : 0) - (keyCCW ? 1 : 0);
+
+      for (let i = 0; i < this.pumps.length; i += 1) {
+        const pump = this.pumps[i];
+        const torque = this.engagedPump === pump ? keyboardTorque : 0;
+        pump.update(dt, this.player.x, this.player.y, torque, this.sfx);
+      }
+
+      // 6. Sparks update
       for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
         const s = this.sparks[i];
         s.vy += 320 * dt;
@@ -1863,13 +2666,11 @@
       for (let i = 0; i < platforms.length; i += 1) {
         const p = platforms[i];
         if (p.oneWay) {
-          // Elevated forged iron catwalk
           ctx.fillStyle = '#2d2121';
           ctx.fillRect(p.x, p.y, p.w, p.h);
           ctx.fillStyle = '#5c433e';
           ctx.fillRect(p.x, p.y, p.w, 4);
 
-          // Catwalk grate rivets
           ctx.fillStyle = '#8b6355';
           for (let rx = p.x + 14; rx < p.x + p.w - 8; rx += 28) {
             ctx.fillRect(rx, p.y + 8, 6, 4);
@@ -1878,14 +2679,12 @@
           ctx.lineWidth = 1.5;
           ctx.strokeRect(p.x, p.y, p.w, p.h);
         } else {
-          // Solid basalt floor / block obstacle
           const grad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
           grad.addColorStop(0, '#332423');
           grad.addColorStop(1, '#191112');
           ctx.fillStyle = grad;
           ctx.fillRect(p.x, p.y, p.w, p.h);
 
-          // Top stone lip highlight
           ctx.fillStyle = '#573c38';
           ctx.fillRect(p.x, p.y, p.w, 5);
 
@@ -1904,7 +2703,6 @@
 
       for (let i = 0; i < ladders.length; i += 1) {
         const lad = ladders[i];
-        // Side rails
         ctx.strokeStyle = '#9a6842';
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -1914,7 +2712,6 @@
         ctx.lineTo(lad.x + lad.w - 5, lad.y + lad.h);
         ctx.stroke();
 
-        // Rungs
         ctx.strokeStyle = '#cf945f';
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -1946,10 +2743,6 @@
    * Main Game class managing initialization, menu navigation, update, render, and requestAnimationFrame loop.
    */
   class Game {
-    /**
-     * @param {string} canvasId
-     * @param {Object} [options]
-     */
     constructor(canvasId, options = {}) {
       this.canvasId = canvasId;
       this.config = Object.assign({}, GAME_CONFIG, options);
@@ -1965,7 +2758,7 @@
       this.environment = null;
       this.scene = null;
 
-      this.mode = 'menu'; // 'menu' | 'playing'
+      this.mode = 'menu';
       this.activeMenuScreen = 'main-menu';
       this.currentLevelIndex = 0;
       this.isInitialized = false;
@@ -1988,9 +2781,6 @@
       this._screenTransitionTimer = null;
     }
 
-    /**
-     * Initializes DOM references, rendering context, input listeners, menu UI, and level state.
-     */
     init() {
       try {
         this._cacheUIElements();
@@ -2043,9 +2833,6 @@
       }
     }
 
-    /**
-     * Starts the requestAnimationFrame game loop.
-     */
     start() {
       if (!this.isInitialized || this.hasFatalError || this.isRunning) {
         return;
@@ -2055,9 +2842,6 @@
       this.rafId = window.requestAnimationFrame(this._boundLoop);
     }
 
-    /**
-     * Stops the animation loop cleanly.
-     */
     stop() {
       this.isRunning = false;
       if (this.rafId !== null) {
@@ -2066,11 +2850,6 @@
       }
     }
 
-    /**
-     * Opens the menu system at the specified screen with smooth transitions.
-     * @param {'main-menu'|'level-select'|'how-to-play'|'settings'|'credits'} [screenName]
-     * @param {boolean} [playSound]
-     */
     enterMenu(screenName = 'main-menu', playSound = true) {
       if (this.hasFatalError) {
         return;
@@ -2091,11 +2870,6 @@
       this._handleResize();
     }
 
-    /**
-     * Transitions smoothly between menu screens.
-     * @param {string} screenName
-     * @param {boolean} [playSound]
-     */
     showMenuScreen(screenName, playSound = true) {
       if (!this.menuScreens[screenName]) {
         return;
@@ -2146,19 +2920,11 @@
       }, hideDelay);
     }
 
-    /**
-     * Launches the next unlocked chamber from the Main Menu Play button.
-     */
     playFromMenu() {
       const targetLevel = this.storage.getHighestUnlockedLevel();
       this.startLevel(targetLevel);
     }
 
-    /**
-     * Enters gameplay mode for the requested unlocked level.
-     * @param {number} levelNumber
-     * @returns {boolean}
-     */
     startLevel(levelNumber) {
       if (this.hasFatalError) {
         return false;
@@ -2188,15 +2954,11 @@
 
       this._setStatus('Active', 'status-ready');
       this._updateLevelUI();
+      this._updatePumpHud();
       this._handleResize();
       return true;
     }
 
-    /**
-     * Switches between unlocked chambers and instantiates the reusable LevelScene.
-     * @param {number} levelNumber 1-based level index (1..8)
-     * @returns {boolean}
-     */
     selectLevel(levelNumber) {
       const index = levelNumber - 1;
       if (index < 0 || index >= this.levels.length) {
@@ -2210,12 +2972,10 @@
       this.currentLevelIndex = index;
       this.scene = new LevelScene(this.levels[index], this.sfx);
       this._updateLevelUI();
+      this._updatePumpHud();
       return true;
     }
 
-    /**
-     * Marks the active chamber as completed and unlocks the next chamber.
-     */
     completeCurrentLevel() {
       if (this.hasFatalError || this.mode !== 'playing') {
         return;
@@ -2232,9 +2992,6 @@
       }
     }
 
-    /**
-     * Resets the current chamber's simulation state, player position, and pumps.
-     */
     reset() {
       if (this.hasFatalError) {
         return;
@@ -2252,15 +3009,12 @@
         this.environment.reducedMotion = this.storage.settings.reducedMotion;
       }
       this.scene = new LevelScene(this.levels[this.currentLevelIndex], this.sfx);
+      this._updatePumpHud();
       if (this.isPaused) {
         this.setPaused(false);
       }
     }
 
-    /**
-     * Toggles or explicitly sets pause state.
-     * @param {boolean} [paused]
-     */
     setPaused(paused) {
       if (this.hasFatalError) {
         return;
@@ -2290,10 +3044,6 @@
       }
     }
 
-    /**
-     * Core frame update method.
-     * @param {number} deltaTime Seconds elapsed since previous frame.
-     */
     update(deltaTime) {
       if (this.hasFatalError) {
         return;
@@ -2312,6 +3062,7 @@
 
       if (this.mode === 'playing' && this.scene && this.input) {
         this.scene.update(deltaTime, this.input, this.canvas);
+        this._updatePumpHud();
       }
 
       if (this.input) {
@@ -2319,9 +3070,6 @@
       }
     }
 
-    /**
-     * Core frame render method.
-     */
     render() {
       if (!this.ctx || this.hasFatalError) {
         return;
@@ -2365,9 +3113,6 @@
       ctx.restore();
     }
 
-    /**
-     * Cleans up observers, listeners, and loop handles.
-     */
     destroy() {
       this.stop();
       window.removeEventListener('resize', this._boundResize);
@@ -2380,11 +3125,6 @@
       }
     }
 
-    /**
-     * Centralized error handler that safely halts the loop and notifies the player.
-     * @param {unknown} error
-     * @param {string} context
-     */
     handleError(error, context = 'Runtime') {
       const message = error instanceof Error ? error.message : String(error);
       console.error(`[Magma Archimedes :: ${context}]`, error);
@@ -2442,6 +3182,51 @@
       }
     }
 
+    /**
+     * Updates the top HUD telemetry with the selected pump's rotation direction and RPM speed.
+     */
+    _updatePumpHud() {
+      const pump = this.scene ? (this.scene.engagedPump || this.scene.selectedPump) : null;
+      if (!pump) {
+        if (this.ui.hudPumpName) this.ui.hudPumpName.textContent = '--';
+        if (this.ui.hudPumpDir) {
+          this.ui.hudPumpDir.textContent = 'IDLE';
+          this.ui.hudPumpDir.className = 'telemetry-value dir-idle';
+        }
+        if (this.ui.hudPumpRpm) this.ui.hudPumpRpm.textContent = '0 RPM';
+        return;
+      }
+
+      if (this.ui.hudPumpName) {
+        this.ui.hudPumpName.textContent = pump.label;
+      }
+
+      if (this.ui.hudPumpDir) {
+        let dirText = 'IDLE';
+        let dirClass = 'dir-idle';
+        if (pump.direction === 'CW') {
+          dirText = 'CW ↻';
+        } else if (pump.direction === 'CCW') {
+          dirText = 'CCW ↺';
+        }
+
+        if (pump.isWrongDirection) {
+          dirClass = 'dir-wrong';
+        } else if (pump.isAligned) {
+          dirClass = 'dir-aligned';
+        } else if (pump.direction !== 'IDLE') {
+          dirClass = 'dir-low';
+        }
+
+        this.ui.hudPumpDir.textContent = dirText;
+        this.ui.hudPumpDir.className = `telemetry-value ${dirClass}`;
+      }
+
+      if (this.ui.hudPumpRpm) {
+        this.ui.hudPumpRpm.textContent = `${Math.round(pump.rpm)} RPM`;
+      }
+    }
+
     _handleResize() {
       if (!this.canvas || !this.container) {
         return;
@@ -2467,17 +3252,14 @@
     _renderChamberBanner(ctx, width, levelData) {
       ctx.save();
 
-      const bannerW = 650;
+      const bannerW = 780;
       const bannerH = 44;
       const bannerX = (width - bannerW) * 0.5;
       const bannerY = 14;
-      const activePumps = this.scene
-        ? this.scene.pumps.filter((p) => p.isActive).length
-        : 0;
-      const totalPumps = this.scene ? this.scene.pumps.length : 0;
+      const engaged = this.scene ? this.scene.engagedPump : null;
 
-      ctx.fillStyle = 'rgba(14, 9, 10, 0.84)';
-      ctx.strokeStyle = 'rgba(255, 130, 56, 0.42)';
+      ctx.fillStyle = 'rgba(14, 9, 10, 0.86)';
+      ctx.strokeStyle = engaged ? 'rgba(56, 189, 248, 0.55)' : 'rgba(255, 130, 56, 0.42)';
       ctx.lineWidth = 1.25;
       this._drawRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 10);
       ctx.fill();
@@ -2491,16 +3273,15 @@
 
       ctx.fillStyle = GAME_CONFIG.palette.textPrimary;
       ctx.font = '700 15px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.fillText(levelData.name, bannerX + 86, bannerY + 22);
+      ctx.fillText(levelData.name, bannerX + 84, bannerY + 22);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = 'rgba(255, 200, 145, 0.82)';
+      ctx.fillStyle = engaged ? '#7dd3fc' : 'rgba(255, 200, 145, 0.85)';
       ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillText(
-        `Pumps: ${activePumps}/${totalPumps}  |  WASD/Arrows: Move  •  E / Click: Pump`,
-        bannerX + bannerW - 16,
-        bannerY + 22
-      );
+      const hintText = engaged
+        ? `Gripping ${engaged.label}  |  A/D or ←/→ Rotate  •  [E] Release`
+        : 'WASD/Arrows: Move  •  [E] Grip Pump  •  Mouse: Drag Crank or ↺/↻';
+      ctx.fillText(hintText, bannerX + bannerW - 16, bannerY + 22);
 
       ctx.restore();
     }
@@ -2541,6 +3322,9 @@
     _cacheUIElements() {
       this.ui = {
         hudLevel: document.getElementById('hud-level'),
+        hudPumpName: document.getElementById('hud-pump-name'),
+        hudPumpDir: document.getElementById('hud-pump-dir'),
+        hudPumpRpm: document.getElementById('hud-pump-rpm'),
         hudStatus: document.getElementById('hud-status'),
         hudFps: document.getElementById('hud-fps'),
         fpsPill: document.getElementById('fps-pill'),
@@ -2644,25 +3428,19 @@
           card.disabled = false;
           card.setAttribute('aria-disabled', 'false');
           card.title = `Chamber ${levelId}: Completed — Click to replay`;
-          if (badge) {
-            badge.textContent = '✓ Completed';
-          }
+          if (badge) badge.textContent = '✓ Completed';
         } else if (unlocked) {
           card.classList.add('state-unlocked');
           card.disabled = false;
           card.setAttribute('aria-disabled', 'false');
           card.title = `Chamber ${levelId}: Unlocked — Click to enter`;
-          if (badge) {
-            badge.textContent = '▶ Unlocked';
-          }
+          if (badge) badge.textContent = '▶ Unlocked';
         } else {
           card.classList.add('state-locked');
           card.disabled = true;
           card.setAttribute('aria-disabled', 'true');
           card.title = `Chamber ${levelId}: Complete Chamber ${levelId - 1} to unlock`;
-          if (badge) {
-            badge.textContent = '🔒 Locked';
-          }
+          if (badge) badge.textContent = '🔒 Locked';
         }
       });
     }
@@ -2717,18 +3495,10 @@
 
     _applySettingsToUIAndEngine() {
       const s = this.storage.settings;
-      if (this.ui.settingParticles) {
-        this.ui.settingParticles.checked = s.particles;
-      }
-      if (this.ui.settingSound) {
-        this.ui.settingSound.checked = s.sound;
-      }
-      if (this.ui.settingFps) {
-        this.ui.settingFps.checked = s.showFps;
-      }
-      if (this.ui.settingReducedMotion) {
-        this.ui.settingReducedMotion.checked = s.reducedMotion;
-      }
+      if (this.ui.settingParticles) this.ui.settingParticles.checked = s.particles;
+      if (this.ui.settingSound) this.ui.settingSound.checked = s.sound;
+      if (this.ui.settingFps) this.ui.settingFps.checked = s.showFps;
+      if (this.ui.settingReducedMotion) this.ui.settingReducedMotion.checked = s.reducedMotion;
 
       if (this.environment) {
         this.environment.particlesEnabled = s.particles;
@@ -2869,7 +3639,6 @@
     }
   }
 
-  // Expose classes for debugging and future modular expansion
   global.MagmaArchimedes = {
     Game,
     Player,
@@ -2884,7 +3653,6 @@
     LEVEL_MANIFEST
   };
 
-  // Bootstrap application once DOM is ready
   document.addEventListener('DOMContentLoaded', () => {
     const game = new Game('game-canvas');
     global.magmaGame = game;
