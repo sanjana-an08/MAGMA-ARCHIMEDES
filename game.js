@@ -1877,14 +1877,17 @@
       this._onPointerUp = this._handlePointerUp.bind(this);
       this._onPointerLeave = this._handlePointerLeave.bind(this);
       this._onWheel = this._handleWheel.bind(this);
+      this._onBlur = this._handleWindowBlur.bind(this);
     }
 
     attach() {
       window.addEventListener('keydown', this._onKeyDown);
       window.addEventListener('keyup', this._onKeyUp);
+      window.addEventListener('blur', this._onBlur);
       this.canvas.addEventListener('pointermove', this._onPointerMove);
       this.canvas.addEventListener('pointerdown', this._onPointerDown);
       window.addEventListener('pointerup', this._onPointerUp);
+      this.canvas.addEventListener('pointercancel', this._onPointerUp);
       this.canvas.addEventListener('pointerleave', this._onPointerLeave);
       this.canvas.addEventListener('wheel', this._onWheel, { passive: false });
     }
@@ -1892,11 +1895,21 @@
     detach() {
       window.removeEventListener('keydown', this._onKeyDown);
       window.removeEventListener('keyup', this._onKeyUp);
+      window.removeEventListener('blur', this._onBlur);
       this.canvas.removeEventListener('pointermove', this._onPointerMove);
       this.canvas.removeEventListener('pointerdown', this._onPointerDown);
       window.removeEventListener('pointerup', this._onPointerUp);
+      this.canvas.removeEventListener('pointercancel', this._onPointerUp);
       this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
       this.canvas.removeEventListener('wheel', this._onWheel);
+    }
+
+    _handleWindowBlur() {
+      this.keys.clear();
+      this.justPressedKeys.clear();
+      this.pointer.pressed = false;
+      this.pointer.justPressed = false;
+      this.pointer.justReleased = true;
     }
 
     isKeyDown(code) {
@@ -2460,9 +2473,9 @@
 
         const surfaceY = Math.min(innerBottom, this.getWaterSurfaceY());
         if (parcel.y + r >= surfaceY) {
-          // Verify water parcel reached its intended aligned target cistern & unlocked sequence stage
+          // Verify water parcel reached its intended aligned target cistern & unlocked sequence stage without overflowing
           const isValidDestination = !parcel.targetCistern || parcel.targetCistern === this;
-          if (!isValidDestination || this.isSequenceLocked) {
+          if (!isValidDestination || this.isSequenceLocked || this.isComplete) {
             this.warningFlashTimer = 1;
             return { delivered: false, rejected: true, splashX: parcel.x, splashY: surfaceY };
           }
@@ -5718,7 +5731,11 @@
           ctx.strokeStyle = 'rgba(255, 138, 61, 0.28)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(tag.x - 98, tag.y - 12, 196, 24, 6);
+          if (ctx.roundRect) {
+            ctx.roundRect(tag.x - 98, tag.y - 12, 196, 24, 6);
+          } else {
+            ctx.rect(tag.x - 98, tag.y - 12, 196, 24);
+          }
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#ffbe82';
@@ -7403,23 +7420,27 @@
       if (this.ui.btnReload) this.ui.btnReload.addEventListener('click', () => window.location.reload());
 
       window.addEventListener('keydown', (event) => {
+        const hasEndModal =
+          (this.ui.levelCompleteOverlay && !this.ui.levelCompleteOverlay.classList.contains('hidden')) ||
+          (this.ui.levelFailedOverlay && !this.ui.levelFailedOverlay.classList.contains('hidden'));
+
         if (event.code === 'Escape') {
           if (this.mode === 'menu' && this.activeMenuScreen !== 'main-menu') {
             this.showMenuScreen('main-menu');
-          } else if (this.mode === 'playing') {
+          } else if (this.mode === 'playing' && !hasEndModal) {
             this.setPaused();
           }
           return;
         }
 
         if (this.mode !== 'playing') return;
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(event.code)) {
           event.preventDefault();
         }
-        if (event.code === 'Space' && event.target === document.body) {
+        if (event.code === 'Space' && !hasEndModal && (event.target === document.body || event.target === this.canvas)) {
           event.preventDefault();
           this.setPaused();
-        } else if (event.code === 'KeyP') {
+        } else if (event.code === 'KeyP' && !hasEndModal) {
           this.setPaused();
         } else if (event.code === 'KeyR') {
           this.reset();
