@@ -66,6 +66,15 @@
         parcelRestitution: 0.24,
         buoyancyDrag: 6.0
       },
+      fogConfig: {
+        maxDensity: 0.36,
+        driftSpeed: 28,
+        clearDuration: 8.5,
+        warningDuration: 2.5,
+        fadeDuration: 2.0,
+        thickDuration: 4.5,
+        initialOffset: 1.5
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 540 },
         spawn: { x: 640, y: 540 },
@@ -136,6 +145,15 @@
         spiralCarryFactor: 1.0,
         parcelRestitution: 0.22,
         buoyancyDrag: 6.2
+      },
+      fogConfig: {
+        maxDensity: 0.48,
+        driftSpeed: 36,
+        clearDuration: 7.5,
+        warningDuration: 2.4,
+        fadeDuration: 2.0,
+        thickDuration: 5.0,
+        initialOffset: 2.0
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 534 },
@@ -244,6 +262,15 @@
         spiralCarryFactor: 1.08,
         parcelRestitution: 0.28,
         buoyancyDrag: 5.5
+      },
+      fogConfig: {
+        maxDensity: 0.58,
+        driftSpeed: 44,
+        clearDuration: 6.8,
+        warningDuration: 2.3,
+        fadeDuration: 1.8,
+        thickDuration: 5.5,
+        initialOffset: 2.5
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
@@ -354,6 +381,15 @@
         parcelRestitution: 0.22,
         buoyancyDrag: 6.4
       },
+      fogConfig: {
+        maxDensity: 0.66,
+        driftSpeed: 52,
+        clearDuration: 6.2,
+        warningDuration: 2.2,
+        fadeDuration: 1.8,
+        thickDuration: 6.0,
+        initialOffset: 3.0
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 534 },
         spawn: { x: 230, y: 416 },
@@ -462,6 +498,15 @@
         spiralCarryFactor: 0.96,
         parcelRestitution: 0.2,
         buoyancyDrag: 6.5
+      },
+      fogConfig: {
+        maxDensity: 0.74,
+        driftSpeed: 60,
+        clearDuration: 5.6,
+        warningDuration: 2.1,
+        fadeDuration: 1.6,
+        thickDuration: 6.5,
+        initialOffset: 2.2
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
@@ -609,6 +654,15 @@
         parcelRestitution: 0.22,
         buoyancyDrag: 6.8
       },
+      fogConfig: {
+        maxDensity: 0.80,
+        driftSpeed: 68,
+        clearDuration: 5.2,
+        warningDuration: 2.0,
+        fadeDuration: 1.6,
+        thickDuration: 7.0,
+        initialOffset: 3.0
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
         spawn: { x: 220, y: 530 },
@@ -753,6 +807,15 @@
         spiralCarryFactor: 0.9,
         parcelRestitution: 0.2,
         buoyancyDrag: 7.0
+      },
+      fogConfig: {
+        maxDensity: 0.85,
+        driftSpeed: 76,
+        clearDuration: 4.8,
+        warningDuration: 2.0,
+        fadeDuration: 1.5,
+        thickDuration: 7.5,
+        initialOffset: 2.8
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 526 },
@@ -901,6 +964,15 @@
         spiralCarryFactor: 0.88,
         parcelRestitution: 0.18,
         buoyancyDrag: 7.2
+      },
+      fogConfig: {
+        maxDensity: 0.88,
+        driftSpeed: 84,
+        clearDuration: 4.5,
+        warningDuration: 2.0,
+        fadeDuration: 1.5,
+        thickDuration: 8.0,
+        initialOffset: 3.2
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 526 },
@@ -1849,7 +1921,7 @@
       return { delivered: false, rejected: false, splashX: parcel.x, splashY: parcel.y };
     }
 
-    render(ctx, elapsedTime) {
+    render(ctx, elapsedTime, targetVisibility = 1, fogWarning = false) {
       const p = GAME_CONFIG.palette;
       const fillRatio = this.getFillRatio();
       const surfaceY = this.getWaterSurfaceY();
@@ -1929,7 +2001,10 @@
         ctx.stroke();
       }
 
-      // 3. Target Progress Bar & Target Indicator above cistern
+      // 3. Target Progress Bar & Target Indicator above cistern (obscured as fog thickens)
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.06, Math.min(1, targetVisibility));
+
       const barW = Math.max(this.w + 6, 72);
       const barH = 7;
       const barX = cx - barW * 0.5;
@@ -1960,9 +2035,11 @@
       const chevY = barY - 22 + chevronBob;
       ctx.fillStyle = this.isComplete
         ? p.successGreen
-        : this.isTargeted
-          ? p.successGreen
-          : p.accentGold;
+        : fogWarning && !this.isComplete && Math.floor(elapsedTime * 8) % 2 === 0
+          ? '#ff7a7a'
+          : this.isTargeted
+            ? p.successGreen
+            : p.accentGold;
 
       if (this.isComplete) {
         ctx.font = '700 10px system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -1978,6 +2055,8 @@
         ctx.font = '700 9.5px system-ui, -apple-system, "Segoe UI", sans-serif';
         ctx.fillText(this.isTargeted ? 'TARGET LOCKED' : 'TARGET', cx, chevY - 10);
       }
+
+      ctx.restore();
 
       // Floating green +Volume delivery badge
       if (this.successFlashTimer > 0.1) {
@@ -2202,6 +2281,210 @@
         ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
+    }
+  }
+
+  /**
+   * Drifting Volcanic Fog Visibility System.
+   * Cycles periodically through clear, warning, thickening, dense, and clearing states.
+   * Obscures distant target indicators while keeping essential player controls accessible.
+   */
+  class VolcanicFogSystem {
+    constructor(config, bounds) {
+      const cfg = config || {};
+      this.bounds = bounds;
+      this.maxDensity = cfg.maxDensity ?? 0.55;
+      this.driftSpeed = cfg.driftSpeed ?? 42;
+      this.clearDuration = cfg.clearDuration ?? 7.0;
+      this.warningDuration = cfg.warningDuration ?? 2.2;
+      this.fadeDuration = cfg.fadeDuration ?? 1.8;
+      this.thickDuration = cfg.thickDuration ?? 5.5;
+      this.initialOffset = cfg.initialOffset ?? 0;
+
+      this.cycleDuration =
+        this.clearDuration +
+        this.warningDuration +
+        this.fadeDuration * 2 +
+        this.thickDuration;
+
+      this.state = 'clear'; // 'clear' | 'warning' | 'thickening' | 'dense' | 'clearing'
+      this.currentDensity = 0;
+      this.timeUntilThick = this.clearDuration + this.warningDuration;
+      this.isWarning = false;
+
+      this.clouds = [];
+      this._initClouds();
+    }
+
+    _initClouds() {
+      const arenaW = this.bounds.right - this.bounds.left;
+      const arenaH = this.bounds.bottom - this.bounds.top;
+      const layerSpecs = [
+        { count: 10, speedScale: 0.65, radiusMin: 95, radiusMax: 155, alpha: 0.48, tint: 'rgba(26, 17, 19, 1)' },
+        { count: 10, speedScale: 1.0, radiusMin: 80, radiusMax: 135, alpha: 0.58, tint: 'rgba(42, 22, 20, 1)' },
+        { count: 8, speedScale: 1.4, radiusMin: 70, radiusMax: 120, alpha: 0.68, tint: 'rgba(18, 12, 14, 1)' }
+      ];
+
+      this.clouds = [];
+      layerSpecs.forEach((spec, layerIndex) => {
+        for (let i = 0; i < spec.count; i += 1) {
+          this.clouds.push({
+            x: this.bounds.left - 120 + (i / spec.count) * (arenaW + 240) + (Math.random() - 0.5) * 40,
+            y: this.bounds.top + 35 + Math.random() * (arenaH - 45),
+            radius: spec.radiusMin + Math.random() * (spec.radiusMax - spec.radiusMin),
+            speedScale: spec.speedScale,
+            alpha: spec.alpha,
+            tint: spec.tint,
+            bobPhase: Math.random() * Math.PI * 2,
+            layerIndex
+          });
+        }
+      });
+    }
+
+    getTargetVisibility() {
+      // As density nears ~0.88, target indicators become heavily obscured (~0.10 alpha)
+      return Math.max(0.08, 1 - this.currentDensity * 0.98);
+    }
+
+    update(dt, elapsedTime) {
+      const t = (elapsedTime + this.initialOffset) % this.cycleDuration;
+      const tWarnStart = this.clearDuration;
+      const tFadeInStart = tWarnStart + this.warningDuration;
+      const tDenseStart = tFadeInStart + this.fadeDuration;
+      const tFadeOutStart = tDenseStart + this.thickDuration;
+
+      this.isWarning = false;
+
+      if (t < tWarnStart) {
+        this.state = 'clear';
+        this.currentDensity = 0;
+        this.timeUntilThick = tFadeInStart - t;
+      } else if (t < tFadeInStart) {
+        this.state = 'warning';
+        this.isWarning = true;
+        this.timeUntilThick = tFadeInStart - t;
+        // Subtle creeping wisps during warning
+        const warnFrac = (t - tWarnStart) / Math.max(0.01, this.warningDuration);
+        this.currentDensity = warnFrac * 0.08;
+      } else if (t < tDenseStart) {
+        this.state = 'thickening';
+        const frac = (t - tFadeInStart) / Math.max(0.01, this.fadeDuration);
+        this.currentDensity = (0.08 + frac * 0.92) * this.maxDensity;
+        this.timeUntilThick = 0;
+      } else if (t < tFadeOutStart) {
+        this.state = 'dense';
+        this.currentDensity = this.maxDensity;
+        this.timeUntilThick = 0;
+      } else {
+        this.state = 'clearing';
+        const frac = (t - tFadeOutStart) / Math.max(0.01, this.fadeDuration);
+        this.currentDensity = this.maxDensity * (1 - frac);
+        this.timeUntilThick = this.cycleDuration - t + tFadeInStart;
+      }
+
+      // Drift fog clouds continuously across the lava tube
+      const leftWrap = this.bounds.left - 180;
+      const rightWrap = this.bounds.right + 180;
+      const span = rightWrap - leftWrap;
+
+      for (let i = 0; i < this.clouds.length; i += 1) {
+        const c = this.clouds[i];
+        c.x += this.driftSpeed * c.speedScale * dt;
+        if (c.x > rightWrap) {
+          c.x -= span;
+        }
+      }
+    }
+
+    render(ctx, elapsedTime, player) {
+      const b = this.bounds;
+      if (this.currentDensity <= 0.005 && !this.isWarning) {
+        return;
+      }
+
+      ctx.save();
+
+      // Clip fog within the lava tube cavern
+      ctx.beginPath();
+      ctx.rect(b.left - 12, b.top, (b.right - b.left) + 24, (b.bottom - b.top) + 46);
+      ctx.clip();
+
+      // 1. Gradual ambient visibility veil
+      if (this.currentDensity > 0.01) {
+        const veilAlpha = this.currentDensity * 0.68;
+        const veilGrad = ctx.createLinearGradient(0, b.top, 0, b.bottom);
+        veilGrad.addColorStop(0, `rgba(14, 10, 12, ${veilAlpha.toFixed(3)})`);
+        veilGrad.addColorStop(0.65, `rgba(26, 15, 16, ${(veilAlpha * 0.92).toFixed(3)})`);
+        veilGrad.addColorStop(1, `rgba(52, 22, 16, ${(veilAlpha * 0.72).toFixed(3)})`);
+        ctx.fillStyle = veilGrad;
+        ctx.fillRect(b.left - 12, b.top, (b.right - b.left) + 24, (b.bottom - b.top) + 46);
+      }
+
+      // 2. Animated multi-layer drifting fog billows
+      for (let i = 0; i < this.clouds.length; i += 1) {
+        const c = this.clouds[i];
+        const bobY = Math.sin(elapsedTime * 0.9 + c.bobPhase) * 8;
+        const py = c.y + bobY;
+        const alpha = Math.min(0.82, this.currentDensity * c.alpha);
+        if (alpha <= 0.01) continue;
+
+        const radGrad = ctx.createRadialGradient(c.x, py, c.radius * 0.15, c.x, py, c.radius);
+        radGrad.addColorStop(0, `rgba(38, 22, 22, ${alpha.toFixed(3)})`);
+        radGrad.addColorStop(0.55, `rgba(24, 15, 17, ${(alpha * 0.65).toFixed(3)})`);
+        radGrad.addColorStop(1, 'rgba(18, 12, 13, 0)');
+        ctx.fillStyle = radGrad;
+        ctx.beginPath();
+        ctx.arc(c.x, py, c.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Subtle operator visor lantern glow so player remains readable in dense fog
+      if (player && this.currentDensity > 0.15) {
+        const lantern = ctx.createRadialGradient(
+          player.x,
+          player.y - 26,
+          12,
+          player.x,
+          player.y - 26,
+          86
+        );
+        lantern.addColorStop(0, 'rgba(255, 200, 120, 0.18)');
+        lantern.addColorStop(1, 'rgba(255, 200, 120, 0)');
+        ctx.fillStyle = lantern;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y - 26, 86, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      // 4. Warning banner before targets disappear into thick fog
+      if (this.isWarning) {
+        ctx.save();
+        const warnY = 72;
+        const warnW = 370;
+        const warnX = (b.left + b.right) * 0.5 - warnW * 0.5;
+        const pulse = 0.72 + Math.sin(elapsedTime * 10) * 0.25;
+
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = 'rgba(30, 14, 12, 0.92)';
+        ctx.strokeStyle = '#ffb74d';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(warnX, warnY, warnW, 26);
+        ctx.strokeRect(warnX, warnY, warnW, 26);
+
+        ctx.fillStyle = '#ffd166';
+        ctx.font = '700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          `⚠ VOLCANIC FOG IN ${this.timeUntilThick.toFixed(1)}s — NOTE TARGETS!`,
+          (b.left + b.right) * 0.5,
+          warnY + 13
+        );
         ctx.restore();
       }
     }
@@ -2825,7 +3108,7 @@
       }
     }
 
-    renderBack(ctx, elapsedTime, cisternsById) {
+    renderBack(ctx, elapsedTime, cisternsById, targetVisibility = 1, fogWarning = false) {
       const geom = this.getBarrelGeometry();
       ctx.save();
 
@@ -2845,19 +3128,24 @@
         ctx.fill();
       }
 
-      // Render visual connections & alignment points behind barrel
-      this._renderAlignmentConnectionsAndPoints(ctx, elapsedTime, cisternsById);
+      // Render visual connections & alignment points behind barrel (dimmed by fog)
+      this._renderAlignmentConnectionsAndPoints(ctx, elapsedTime, cisternsById, targetVisibility, fogWarning);
       this._renderSupportTrunnion(ctx);
       this._renderScrewBarrelBack(ctx, geom);
       ctx.restore();
     }
 
-    renderFront(ctx, elapsedTime) {
+    renderBarrel(ctx) {
       const geom = this.getBarrelGeometry();
       ctx.save();
-
       this._renderScrewBarrelFront(ctx, geom);
       this._renderIntakeBubbles(ctx);
+      ctx.restore();
+    }
+
+    renderControls(ctx, elapsedTime) {
+      const geom = this.getBarrelGeometry();
+      ctx.save();
       this._renderPedestalAndCrank(ctx);
       this._renderAlignmentGauge(ctx, geom, elapsedTime);
       this._renderControlBar(ctx);
@@ -2869,10 +3157,15 @@
       ctx.restore();
     }
 
+    renderFront(ctx, elapsedTime) {
+      this.renderBarrel(ctx);
+      this.renderControls(ctx, elapsedTime);
+    }
+
     /**
      * Draws alignment points for each target cistern and visual connections from the spout.
      */
-    _renderAlignmentConnectionsAndPoints(ctx, elapsedTime, cisternsById) {
+    _renderAlignmentConnectionsAndPoints(ctx, elapsedTime, cisternsById, targetVisibility = 1, fogWarning = false) {
       const currentSpout = this.getSpoutExit();
       const dashOffset = -(elapsedTime * 28);
 
@@ -2884,6 +3177,7 @@
         const isTargetComplete = cistern && cistern.isComplete;
 
         ctx.save();
+        ctx.globalAlpha = Math.max(0.06, Math.min(1, targetVisibility));
 
         // 1. Visual connection line between Alignment Point and Target Cistern mouth
         if (cistern) {
@@ -2921,11 +3215,13 @@
         const pulseR = isMatched ? 15 : 13 + Math.sin(elapsedTime * 4) * 1.5;
         ctx.strokeStyle = isMatched
           ? '#52d681'
-          : isTargetComplete
-            ? 'rgba(82, 214, 129, 0.4)'
-            : this.isMisalignedWarning
-              ? '#ff5c5c'
-              : '#ffb74d';
+          : fogWarning && !isTargetComplete && Math.floor(elapsedTime * 8) % 2 === 0
+            ? '#ff7a7a'
+            : isTargetComplete
+              ? 'rgba(82, 214, 129, 0.4)'
+              : this.isMisalignedWarning
+                ? '#ff5c5c'
+                : '#ffb74d';
         ctx.lineWidth = isMatched ? 2.5 : 1.75;
         ctx.beginPath();
         ctx.arc(alignPt.x, alignPt.y, pulseR, 0, Math.PI * 2);
@@ -3829,6 +4125,7 @@
 
       this.pumps = (this.layout.pumps || []).map((cfg) => new ArchimedesPump(cfg));
       this.vents = (this.layout.vents || []).map((cfg) => new BasaltVent(cfg));
+      this.fog = new VolcanicFogSystem(levelData.fogConfig, this.layout.bounds);
       this.reservoirs = [];
       this.parcels = [];
       this._parcelIdSeq = 1;
@@ -4111,6 +4408,10 @@
         }
       }
 
+      if (this.fog) {
+        this.fog.update(dt, elapsedTime);
+      }
+
       for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
         const s = this.sparks[i];
         s.vy += 320 * dt;
@@ -4171,6 +4472,9 @@
     }
 
     render(ctx, elapsedTime) {
+      const targetVisibility = this.fog ? this.fog.getTargetVisibility() : 1;
+      const fogWarning = this.fog ? this.fog.isWarning : false;
+
       this._renderPlatforms(ctx);
       this._renderLadders(ctx);
 
@@ -4179,10 +4483,10 @@
       }
 
       for (let i = 0; i < this.pumps.length; i += 1) {
-        this.pumps[i].renderBack(ctx, elapsedTime, this.cisternsById);
+        this.pumps[i].renderBack(ctx, elapsedTime, this.cisternsById, targetVisibility, fogWarning);
       }
       for (let i = 0; i < this.cisterns.length; i += 1) {
-        this.cisterns[i].render(ctx, elapsedTime);
+        this.cisterns[i].render(ctx, elapsedTime, targetVisibility, fogWarning);
       }
 
       for (let i = 0; i < this.reservoirs.length; i += 1) {
@@ -4195,15 +4499,24 @@
       }
 
       for (let i = 0; i < this.pumps.length; i += 1) {
-        this.pumps[i].renderFront(ctx, elapsedTime);
+        this.pumps[i].renderBarrel(ctx);
       }
-
-      this.player.render(ctx, elapsedTime);
 
       for (let i = 0; i < this.vents.length; i += 1) {
         this.vents[i].renderPlume(ctx, elapsedTime);
       }
 
+      // Drifting Volcanic Fog Layer (obscures targets/environment while controls stay accessible above)
+      if (this.fog) {
+        this.fog.render(ctx, elapsedTime, this.player);
+      }
+
+      // Essential player controls & operator remain accessible above heavy fog
+      for (let i = 0; i < this.pumps.length; i += 1) {
+        this.pumps[i].renderControls(ctx, elapsedTime);
+      }
+
+      this.player.render(ctx, elapsedTime);
       this._renderSplashes(ctx);
       this._renderSparks(ctx);
     }
@@ -4751,6 +5064,20 @@
           this.scene.chamberWaterComplete ? 'status-ready' : 'dir-aligned'
         }`;
       }
+
+      if (this.ui.hudFog && this.scene && this.scene.fog) {
+        const fog = this.scene.fog;
+        if (fog.isWarning) {
+          this.ui.hudFog.textContent = `Warn ${fog.timeUntilThick.toFixed(1)}s`;
+          this.ui.hudFog.className = 'telemetry-value dir-low';
+        } else if (fog.currentDensity > 0.1) {
+          this.ui.hudFog.textContent = `${Math.round(fog.currentDensity * 100)}%`;
+          this.ui.hudFog.className = `telemetry-value ${fog.currentDensity >= 0.6 ? 'dir-wrong' : 'dir-low'}`;
+        } else {
+          this.ui.hudFog.textContent = 'Clear';
+          this.ui.hudFog.className = 'telemetry-value status-ready';
+        }
+      }
     }
 
     _handleResize() {
@@ -4862,6 +5189,7 @@
         hudPumpRpm: document.getElementById('hud-pump-rpm'),
         hudAlign: document.getElementById('hud-align'),
         hudWater: document.getElementById('hud-water'),
+        hudFog: document.getElementById('hud-fog'),
         hudStatus: document.getElementById('hud-status'),
         hudFps: document.getElementById('hud-fps'),
         fpsPill: document.getElementById('fps-pill'),
@@ -5135,6 +5463,7 @@
     Player,
     ArchimedesPump,
     BasaltVent,
+    VolcanicFogSystem,
     WaterParcel,
     WaterReservoir,
     UpperCistern,
