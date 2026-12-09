@@ -502,6 +502,8 @@
      */
     init() {
       try {
+        this._cacheUIElements();
+
         this.canvas = document.getElementById(this.canvasId);
         if (!(this.canvas instanceof HTMLCanvasElement)) {
           throw new Error(`Canvas element "#${this.canvasId}" was not found.`);
@@ -513,8 +515,6 @@
         }
         this.ctx = context;
         this.container = document.getElementById('game-container') || this.canvas.parentElement;
-
-        this._cacheUIElements();
         this._buildLevelSelector();
         this._bindUIEvents();
 
@@ -615,6 +615,9 @@
         return;
       }
       this.isPaused = typeof paused === 'boolean' ? paused : !this.isPaused;
+      if (!this.isPaused) {
+        this.lastTimestamp = performance.now();
+      }
 
       if (this.ui.pauseOverlay) {
         this.ui.pauseOverlay.classList.toggle('hidden', !this.isPaused);
@@ -701,11 +704,14 @@
       this.stop();
       this._setStatus('Error', 'status-error');
 
-      if (this.ui.errorMessage) {
-        this.ui.errorMessage.textContent = `${context} failure: ${message}`;
+      const errorMessageEl = this.ui.errorMessage || document.getElementById('error-message');
+      const errorBannerEl = this.ui.errorBanner || document.getElementById('error-banner');
+
+      if (errorMessageEl) {
+        errorMessageEl.textContent = `${context} failure: ${message}`;
       }
-      if (this.ui.errorBanner) {
-        this.ui.errorBanner.classList.remove('hidden');
+      if (errorBannerEl) {
+        errorBannerEl.classList.remove('hidden');
       }
     }
 
