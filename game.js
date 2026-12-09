@@ -283,131 +283,199 @@
     },
     {
       id: 3,
-      name: 'Pumice Caldera',
-      subtitle: 'Dual-Target Swivel Channels',
-      magmaDensity: 2.5,
-      magmaBaseHeight: 0.78,
-      ambientTempC: 1020,
+      name: 'Basalt Vent Hazard',
+      subtitle: 'Larger Cavern • Three Transfer Stations & Vent Timing',
+      timeLimitSeconds: 135,
+      magmaDensity: 2.65,
+      magmaBaseHeight: 0.81,
+      ambientTempC: 1035,
       tint: '#ff8a33',
       waterPhysics: {
-        gravity: 560,
-        parcelVolume: 12,
-        parcelRadius: 9,
-        reservoirParcels: 14,
-        spiralCarryFactor: 1.08,
-        parcelRestitution: 0.28,
-        buoyancyDrag: 5.5
+        gravity: 600,
+        parcelVolume: 10,
+        parcelRadius: 8.5,
+        reservoirParcels: 13,
+        spiralCarryFactor: 1.05,
+        parcelRestitution: 0.22,
+        buoyancyDrag: 6.0
       },
       fogConfig: {
-        maxDensity: 0.58,
-        driftSpeed: 44,
-        clearDuration: 6.8,
-        warningDuration: 2.3,
+        maxDensity: 0.28,
+        driftSpeed: 34,
+        clearDuration: 10.0,
+        warningDuration: 2.2,
         fadeDuration: 1.8,
-        thickDuration: 5.5,
-        initialOffset: 2.5
+        thickDuration: 4.0,
+        initialOffset: 2.0
       },
       resources: {
         maxEnergy: 100,
         initialEnergy: 100,
-        energyDrainRate: 14.5,
-        energyRegenRate: 16.5,
+        energyDrainRate: 13.5,
+        energyRegenRate: 17.5,
         lowEnergyThreshold: 25,
         maxPressure: 100,
-        initialPressure: 82,
-        pressureDrainWrong: 16,
-        pressureDrainVent: 8,
-        pressureRegenRate: 11,
+        initialPressure: 86,
+        pressureDrainWrong: 15,
+        pressureDrainVent: 7.5,
+        pressureRegenRate: 12,
         lowPressureThreshold: 25
       },
       layout: {
-        bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
-        spawn: { x: 560, y: 530 },
+        bounds: { left: 48, right: 1232, top: 60, bottom: 552 },
+        spawn: { x: 84, y: 552 },
+        laneLabels: [
+          { x: 215, y: 94, text: 'STATION 1 • WEST BASIN' },
+          { x: 640, y: 94, text: 'STATION 2 • UPPER SPIRE' },
+          { x: 1065, y: 94, text: 'STATION 3 • EAST TRENCH' }
+        ],
         platforms: [
-          { x: 136, y: 530, w: 1008, h: 42, oneWay: false },
-          { x: 410, y: 390, w: 460, h: 22, oneWay: true },
-          { x: 460, y: 465, w: 72, h: 65, oneWay: false },
-          { x: 890, y: 465, w: 72, h: 65, oneWay: false }
+          { x: 48, y: 552, w: 1184, h: 42, oneWay: false },
+          { x: 420, y: 404, w: 440, h: 20, oneWay: true },
+          { x: 75, y: 432, w: 120, h: 18, oneWay: true },
+          { x: 1085, y: 432, w: 120, h: 18, oneWay: true }
         ],
         ladders: [
-          { x: 618, y: 390, w: 44, h: 140 }
+          { x: 438, y: 404, w: 42, h: 148 },
+          { x: 800, y: 404, w: 42, h: 148 }
         ],
         cisterns: [
-          { id: 'c3-a', label: 'Lower Basin', x: 364, bottomY: 530, w: 66, h: 72, targetVolume: 96 },
-          { id: 'c3-b', label: 'West Crest', x: 447, bottomY: 390, w: 66, h: 70, targetVolume: 72 },
-          { id: 'c3-c', label: 'East Crest', x: 767, bottomY: 390, w: 66, h: 70, targetVolume: 72 }
+          { id: 'c3-west', label: 'West Basin', x: 261, bottomY: 552, w: 66, h: 72, targetVolume: 110 },
+          { id: 'c3-mid', label: 'Spire Cistern', x: 658, bottomY: 404, w: 66, h: 70, targetVolume: 110 },
+          { id: 'c3-east', label: 'East Trench', x: 943, bottomY: 552, w: 66, h: 72, targetVolume: 110 }
         ],
         pumps: [
           {
-            id: 'p3-left',
-            label: 'Caldera West',
-            x: 225,
-            y: 530,
+            id: 'p3-west',
+            label: 'West Screw',
+            x: 130,
+            y: 552,
             initialAngleDeg: -58,
             minAngleDeg: -68,
             maxAngleDeg: -18,
-            tiltSpeedDeg: 45,
-            length: 185,
-            requiredDirection: 'CCW',
-            minLiftRpm: 25,
-            optimalRpmMin: 44,
-            optimalRpmMax: 76,
-            maxRpm: 100,
+            tiltSpeedDeg: 46,
+            length: 175,
+            requiredDirection: 'CW',
+            minLiftRpm: 28,
+            optimalRpmMin: 46,
+            optimalRpmMax: 80,
+            maxRpm: 102,
             torqueAccel: 14,
-            damping: 3.0,
-            pitchTurns: 4,
+            damping: 2.9,
+            pitchTurns: 4.5,
             alignmentTargets: [
-              { cisternId: 'c3-a', targetAngleDeg: -34, toleranceDeg: 6 }
+              { cisternId: 'c3-west', targetAngleDeg: -34, toleranceDeg: 5.5 }
             ]
           },
           {
-            id: 'p3-top',
-            label: 'Crest Swivel',
-            x: 640,
-            y: 390,
-            initialAngleDeg: -90,
-            minAngleDeg: -158,
-            maxAngleDeg: -22,
-            tiltSpeedDeg: 62,
+            id: 'p3-mid',
+            label: 'Spire Screw',
+            x: 525,
+            y: 404,
+            initialAngleDeg: -58,
+            minAngleDeg: -68,
+            maxAngleDeg: -16,
+            tiltSpeedDeg: 46,
             length: 170,
+            requiredDirection: 'CCW',
+            minLiftRpm: 32,
+            optimalRpmMin: 50,
+            optimalRpmMax: 84,
+            maxRpm: 106,
+            torqueAccel: 14,
+            damping: 3.0,
+            pitchTurns: 5,
+            alignmentTargets: [
+              { cisternId: 'c3-mid', targetAngleDeg: -30, toleranceDeg: 5.0 }
+            ]
+          },
+          {
+            id: 'p3-east',
+            label: 'East Screw',
+            x: 1140,
+            y: 552,
+            initialAngleDeg: -122,
+            minAngleDeg: -164,
+            maxAngleDeg: -112,
+            tiltSpeedDeg: 46,
+            length: 175,
             requiredDirection: 'CW',
-            minLiftRpm: 28,
-            optimalRpmMin: 48,
-            optimalRpmMax: 80,
-            maxRpm: 105,
+            minLiftRpm: 34,
+            optimalRpmMin: 52,
+            optimalRpmMax: 86,
+            maxRpm: 108,
             torqueAccel: 14,
             damping: 3.1,
             pitchTurns: 5,
             alignmentTargets: [
-              { cisternId: 'c3-b', targetAngleDeg: -146, toleranceDeg: 5.5 },
-              { cisternId: 'c3-c', targetAngleDeg: -34, toleranceDeg: 5.5 }
+              { cisternId: 'c3-east', targetAngleDeg: -146, toleranceDeg: 5.0 }
             ]
           }
         ],
         vents: [
           {
-            id: 'v3-a',
-            x: 295,
-            y: 530,
-            width: 44,
-            plumeHeight: 118,
-            inactiveDuration: 6.0,
+            id: 'v3-west',
+            x: 205,
+            y: 552,
+            width: 46,
+            plumeHeight: 120,
+            inactiveDuration: 3.8,
             warningDuration: 2.2,
-            activeDuration: 2.0,
-            initialOffset: 1.0,
-            pumpInterruptRadius: 96
+            activeDuration: 2.2,
+            initialOffset: 0.4,
+            pumpInterruptRadius: 98,
+            phasePattern: [
+              { inactiveDuration: 3.8, warningDuration: 2.2, activeDuration: 2.2 },
+              { inactiveDuration: 5.0, warningDuration: 2.1, activeDuration: 1.9 }
+            ]
           },
           {
-            id: 'v3-b',
-            x: 705,
-            y: 390,
-            width: 44,
-            plumeHeight: 114,
-            inactiveDuration: 6.2,
+            id: 'v3-mid',
+            x: 615,
+            y: 404,
+            width: 46,
+            plumeHeight: 118,
+            inactiveDuration: 4.5,
             warningDuration: 2.2,
             activeDuration: 2.0,
-            initialOffset: 4.5,
-            pumpInterruptRadius: 92
+            initialOffset: 3.9,
+            pumpInterruptRadius: 108,
+            phasePattern: [
+              { inactiveDuration: 4.5, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 3.6, warningDuration: 2.2, activeDuration: 2.3 }
+            ]
+          },
+          {
+            id: 'v3-east',
+            x: 1065,
+            y: 552,
+            width: 46,
+            plumeHeight: 120,
+            inactiveDuration: 3.9,
+            warningDuration: 2.2,
+            activeDuration: 2.1,
+            initialOffset: 6.6,
+            pumpInterruptRadius: 98,
+            phasePattern: [
+              { inactiveDuration: 3.9, warningDuration: 2.2, activeDuration: 2.1 },
+              { inactiveDuration: 4.8, warningDuration: 2.1, activeDuration: 2.2 }
+            ]
+          },
+          {
+            id: 'v3-floor',
+            x: 740,
+            y: 552,
+            width: 46,
+            plumeHeight: 122,
+            inactiveDuration: 4.2,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 2.0,
+            pumpInterruptRadius: 0,
+            phasePattern: [
+              { inactiveDuration: 4.2, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 5.4, warningDuration: 2.2, activeDuration: 1.8 }
+            ]
           }
         ]
       }
@@ -1688,7 +1756,7 @@
       ctx.fillRect(0, 0, width, height);
 
       if (showGrid) this._renderCalibrationGrid(ctx, width, height, palette.gridLine);
-      this._renderCavernSilhouettes(ctx, width, height, palette);
+      this._renderCavernSilhouettes(ctx, width, height, palette, levelData);
 
       if (this.particlesEnabled) {
         for (let i = 0; i < this.ash.length; i += 1) {
@@ -1742,27 +1810,34 @@
       ctx.restore();
     }
 
-    _renderCavernSilhouettes(ctx, width, height, palette) {
+    _renderCavernSilhouettes(ctx, width, height, palette, levelData) {
+      const b = levelData && levelData.layout && levelData.layout.bounds
+        ? levelData.layout.bounds
+        : { left: 136, right: width - 136, top: 72 };
+      const leftWall = b.left ?? 136;
+      const rightWall = b.right ?? (width - 136);
+      const topCeil = b.top ?? 72;
+
       ctx.save();
       ctx.fillStyle = palette.basaltDark;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(148, 0);
-      ctx.lineTo(132, 175);
-      ctx.lineTo(136, 360);
-      ctx.lineTo(126, 540);
-      ctx.lineTo(136, height);
+      ctx.lineTo(leftWall + 12, 0);
+      ctx.lineTo(leftWall - 4, 175);
+      ctx.lineTo(leftWall, 360);
+      ctx.lineTo(leftWall - 10, 540);
+      ctx.lineTo(leftWall, height);
       ctx.lineTo(0, height);
       ctx.closePath();
       ctx.fill();
 
       ctx.beginPath();
       ctx.moveTo(width, 0);
-      ctx.lineTo(width - 148, 0);
-      ctx.lineTo(width - 132, 190);
-      ctx.lineTo(width - 136, 370);
-      ctx.lineTo(width - 126, 540);
-      ctx.lineTo(width - 136, height);
+      ctx.lineTo(rightWall - 12, 0);
+      ctx.lineTo(rightWall + 4, 190);
+      ctx.lineTo(rightWall, 370);
+      ctx.lineTo(rightWall + 10, 540);
+      ctx.lineTo(rightWall, height);
       ctx.lineTo(width, height);
       ctx.closePath();
       ctx.fill();
@@ -1770,27 +1845,27 @@
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(width, 0);
-      ctx.lineTo(width, 72);
-      ctx.lineTo(width - 220, 62);
-      ctx.lineTo(width * 0.5, 70);
-      ctx.lineTo(220, 62);
-      ctx.lineTo(0, 72);
+      ctx.lineTo(width, topCeil);
+      ctx.lineTo(width - 220, Math.max(46, topCeil - 10));
+      ctx.lineTo(width * 0.5, topCeil - 2);
+      ctx.lineTo(220, Math.max(46, topCeil - 10));
+      ctx.lineTo(0, topCeil);
       ctx.closePath();
       ctx.fill();
 
       ctx.strokeStyle = palette.basaltEdge;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(148, 0);
-      ctx.lineTo(132, 175);
-      ctx.lineTo(136, 360);
-      ctx.lineTo(126, 540);
-      ctx.lineTo(136, height);
-      ctx.moveTo(width - 148, 0);
-      ctx.lineTo(width - 132, 190);
-      ctx.lineTo(width - 136, 370);
-      ctx.lineTo(width - 126, 540);
-      ctx.lineTo(width - 136, height);
+      ctx.moveTo(leftWall + 12, 0);
+      ctx.lineTo(leftWall - 4, 175);
+      ctx.lineTo(leftWall, 360);
+      ctx.lineTo(leftWall - 10, 540);
+      ctx.lineTo(leftWall, height);
+      ctx.moveTo(rightWall - 12, 0);
+      ctx.lineTo(rightWall + 4, 190);
+      ctx.lineTo(rightWall, 370);
+      ctx.lineTo(rightWall + 10, 540);
+      ctx.lineTo(rightWall, height);
       ctx.stroke();
       ctx.restore();
     }
@@ -2286,6 +2361,9 @@
             scene.spawnWaterSplash(exit.x, exit.y, 4, '#7dd3fc');
             return;
           }
+        } else if (this.pump.isInterrupted) {
+          // Active vent steam surge forcibly pushes in-barrel parcels downward
+          this.screwProgress -= 1.05 * dt;
         } else if (this.pump.isWrongDirection || !this.pump.isPositionAligned) {
           // Incorrect rotation or misaligned pump pushes water downward — NEVER transfers upward
           const rpmRatio = this.pump.rpm / Math.max(1, this.pump.maxRpm);
@@ -2747,10 +2825,22 @@
       this.tutorialLocked = Boolean(config.tutorialGated);
       this._unlockedAt = null;
 
-      this.cycleDuration = this.inactiveDuration + this.warningDuration + this.activeDuration;
+      this.phasePattern = Array.isArray(config.phasePattern) && config.phasePattern.length > 0
+        ? config.phasePattern
+        : [{
+          inactiveDuration: this.inactiveDuration,
+          warningDuration: this.warningDuration,
+          activeDuration: this.activeDuration
+        }];
+
+      this.cycleDuration = this.phasePattern.reduce(
+        (sum, seg) => sum + seg.inactiveDuration + seg.warningDuration + seg.activeDuration,
+        0
+      );
       this.state = 'inactive'; // 'inactive' | 'warning' | 'active'
       this.stateProgress = 0; // 0..1 within current state
       this.timeUntilActive = this.inactiveDuration + this.warningDuration;
+      this.stateTimeRemaining = this.inactiveDuration;
 
       this.steamParticles = [];
       this.heatEmbers = [];
@@ -2788,20 +2878,37 @@
       const cycleTime = (localElapsed + this.initialOffset) % this.cycleDuration;
       const prevState = this.state;
 
-      if (cycleTime < this.inactiveDuration) {
+      let cursor = 0;
+      let activeSegment = this.phasePattern[0];
+      let segLocalTime = cycleTime;
+      for (let i = 0; i < this.phasePattern.length; i += 1) {
+        const seg = this.phasePattern[i];
+        const segDur = seg.inactiveDuration + seg.warningDuration + seg.activeDuration;
+        if (cycleTime < cursor + segDur || i === this.phasePattern.length - 1) {
+          activeSegment = seg;
+          segLocalTime = cycleTime - cursor;
+          break;
+        }
+        cursor += segDur;
+      }
+
+      if (segLocalTime < activeSegment.inactiveDuration) {
         this.state = 'inactive';
-        this.stateProgress = cycleTime / Math.max(0.01, this.inactiveDuration);
-        this.timeUntilActive = (this.inactiveDuration - cycleTime) + this.warningDuration;
-      } else if (cycleTime < this.inactiveDuration + this.warningDuration) {
+        this.stateProgress = segLocalTime / Math.max(0.01, activeSegment.inactiveDuration);
+        this.timeUntilActive = (activeSegment.inactiveDuration - segLocalTime) + activeSegment.warningDuration;
+        this.stateTimeRemaining = activeSegment.inactiveDuration - segLocalTime;
+      } else if (segLocalTime < activeSegment.inactiveDuration + activeSegment.warningDuration) {
         this.state = 'warning';
-        const t = cycleTime - this.inactiveDuration;
-        this.stateProgress = t / Math.max(0.01, this.warningDuration);
-        this.timeUntilActive = this.warningDuration - t;
+        const t = segLocalTime - activeSegment.inactiveDuration;
+        this.stateProgress = t / Math.max(0.01, activeSegment.warningDuration);
+        this.timeUntilActive = activeSegment.warningDuration - t;
+        this.stateTimeRemaining = activeSegment.warningDuration - t;
       } else {
         this.state = 'active';
-        const t = cycleTime - (this.inactiveDuration + this.warningDuration);
-        this.stateProgress = t / Math.max(0.01, this.activeDuration);
+        const t = segLocalTime - (activeSegment.inactiveDuration + activeSegment.warningDuration);
+        this.stateProgress = t / Math.max(0.01, activeSegment.activeDuration);
         this.timeUntilActive = 0;
+        this.stateTimeRemaining = Math.max(0, activeSegment.activeDuration - t);
       }
 
       if (sfx) {
@@ -2919,30 +3026,64 @@
       ctx.fillStyle = `rgba(255, 110, 32, ${glowAlpha.toFixed(2)})`;
       ctx.fillRect(this.x - halfW + 8, this.y - 9, this.width - 16, 4);
 
-      // Warning state telegraph: clear hazard column outline + pulsing countdown badge
+      // Warning state telegraph: rising pressure fill + hazard column outline + countdown badge
       if (this.state === 'warning') {
-        const pulse = 0.25 + Math.sin(elapsedTime * 14) * 0.14;
-        ctx.fillStyle = `rgba(255, 152, 42, ${(pulse * 0.45).toFixed(3)})`;
+        const pulse = 0.28 + Math.sin(elapsedTime * 14) * 0.16;
+        const colH = this.plumeHeight - 10;
+        const colY = this.y - this.plumeHeight;
+        const fillH = colH * this.stateProgress;
+
+        ctx.fillStyle = `rgba(255, 152, 42, ${(pulse * 0.35).toFixed(3)})`;
+        ctx.fillRect(this.x - halfW + 3, colY, this.width - 6, colH);
+        ctx.fillStyle = 'rgba(255, 110, 32, 0.34)';
+        ctx.fillRect(this.x - halfW + 3, (this.y - 10) - fillH, this.width - 6, fillH);
+
         ctx.strokeStyle = `rgba(255, 183, 77, ${(0.55 + this.stateProgress * 0.4).toFixed(2)})`;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.6;
         ctx.setLineDash([6, 5]);
-        ctx.fillRect(this.x - halfW + 3, this.y - this.plumeHeight, this.width - 6, this.plumeHeight - 10);
-        ctx.strokeRect(this.x - halfW + 3, this.y - this.plumeHeight, this.width - 6, this.plumeHeight - 10);
+        ctx.strokeRect(this.x - halfW + 3, colY, this.width - 6, colH);
         ctx.setLineDash([]);
+
+        if (this.pumpInterruptRadius > 0) {
+          ctx.strokeStyle = `rgba(255, 183, 77, ${(0.28 + Math.sin(elapsedTime * 12) * 0.14).toFixed(2)})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y - 4, this.pumpInterruptRadius, Math.PI, 0);
+          ctx.stroke();
+        }
 
         // Countdown pill above fissure
         const badgeY = this.y - 26;
-        ctx.fillStyle = 'rgba(22, 11, 10, 0.92)';
+        ctx.fillStyle = 'rgba(22, 11, 10, 0.94)';
         ctx.strokeStyle = '#ffb74d';
-        ctx.lineWidth = 1.4;
-        ctx.fillRect(this.x - 30, badgeY - 10, 60, 20);
-        ctx.strokeRect(this.x - 30, badgeY - 10, 60, 20);
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(this.x - 32, badgeY - 10, 64, 20);
+        ctx.strokeRect(this.x - 32, badgeY - 10, 64, 20);
 
         ctx.fillStyle = '#ffd166';
         ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(`⚠ ${this.timeUntilActive.toFixed(1)}s`, this.x, badgeY);
+      } else if (this.pumpInterruptRadius > 0 && !this.tutorialLocked) {
+        // Show safe transfer window / active lock countdown for timing vents
+        const badgeY = this.y - 26;
+        const isHot = this.state === 'active';
+        ctx.fillStyle = isHot ? 'rgba(52, 14, 14, 0.94)' : 'rgba(14, 22, 26, 0.88)';
+        ctx.strokeStyle = isHot ? '#ff5c5c' : 'rgba(125, 211, 252, 0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.fillRect(this.x - 36, badgeY - 10, 72, 19);
+        ctx.strokeRect(this.x - 36, badgeY - 10, 72, 19);
+
+        ctx.fillStyle = isHot ? '#ff9a9a' : '#bae6fd';
+        ctx.font = '700 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          isHot ? `LOCK ${this.stateTimeRemaining.toFixed(1)}s` : `SAFE ${this.stateTimeRemaining.toFixed(1)}s`,
+          this.x,
+          badgeY - 0.5
+        );
       }
 
       ctx.restore();
@@ -5746,7 +5887,58 @@
           }
         }
 
-        // Vent hazard warning HUD indicator
+        if (this.ui.hudPumpLanes) {
+          const pumpEntries = this.scene.pumps.map((p, idx) => {
+            let cls = '';
+            let statusText = 'IDLE';
+            if (p.isInterrupted) {
+              cls = 'is-locked';
+              statusText = 'STEAM LOCK';
+            } else if (p.isWrongDirection) {
+              cls = 'is-locked';
+              statusText = 'WRONG DIR';
+            } else if (p.canTransferWater) {
+              cls = 'is-transfer';
+              statusText = `${Math.round(p.rpm)} RPM LIFT`;
+            } else if (!p.isPositionAligned) {
+              cls = 'is-warn';
+              statusText = 'ADJUST';
+            } else if (p.direction !== 'IDLE') {
+              cls = 'is-warn';
+              statusText = `${Math.round(p.rpm)} RPM`;
+            } else {
+              statusText = 'READY';
+            }
+            if (p.isSelected) {
+              cls = `${cls} is-selected`.trim();
+            }
+            const shortPumpName = p.label.replace(' Screw', '');
+            return {
+              index: idx,
+              cls,
+              text: `${shortPumpName} [${p.requiredDirection}] • ${statusText}`
+            };
+          });
+          const pumpKey = pumpEntries.map((e) => `${e.index}:${e.cls}:${e.text}`).join('|');
+          if (pumpKey !== this._lastPumpLanesKey) {
+            this._lastPumpLanesKey = pumpKey;
+            this.ui.hudPumpLanes.innerHTML = '';
+            for (let i = 0; i < pumpEntries.length; i += 1) {
+              const entry = pumpEntries[i];
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = `pump-lane-pill ${entry.cls}`.trim();
+              btn.textContent = entry.text;
+              btn.addEventListener('click', () => {
+                if (this.scene && this.scene.pumps[entry.index]) {
+                  this.scene._selectPump(this.scene.pumps[entry.index]);
+                  this.sfx.playClick();
+                }
+              });
+              this.ui.hudPumpLanes.appendChild(btn);
+            }
+          }
+        }
         if (this.ui.hudVents) {
           const vStat = this.scene.getVentHazardStatus();
           if (vStat.activeCount > 0) {
@@ -5928,6 +6120,7 @@
         hudAlign: document.getElementById('hud-align'),
         hudVents: document.getElementById('hud-vents'),
         hudFog: document.getElementById('hud-fog'),
+        hudPumpLanes: document.getElementById('hud-pump-lanes'),
         hudStatus: document.getElementById('hud-status'),
         hudFps: document.getElementById('hud-fps'),
         fpsPill: document.getElementById('fps-pill'),
