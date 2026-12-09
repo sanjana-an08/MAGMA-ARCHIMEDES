@@ -967,6 +967,140 @@ body.mode-menu .canvas-frame {
   gap: 0.6rem;
 }
 
+/* Non-blocking Level 1 Tutorial Card */
+.tutorial-banner {
+  position: absolute;
+  top: 48px;
+  left: 16px;
+  z-index: 12;
+  width: min(390px, calc(100% - 32px));
+  padding: 0.65rem 0.85rem;
+  background: rgba(14, 10, 12, 0.88);
+  border: 1px solid rgba(255, 190, 88, 0.52);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.tutorial-banner.hidden,
+body.mode-menu .tutorial-banner {
+  display: none;
+}
+
+.tutorial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.tutorial-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--magma-core);
+  text-transform: uppercase;
+}
+
+.tutorial-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tutorial-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.tutorial-dot.is-done {
+  background: var(--status-ok);
+}
+
+.tutorial-dot.is-current {
+  background: var(--magma-core);
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.75);
+}
+
+.tutorial-text {
+  font-size: 0.82rem;
+  line-height: 1.38;
+  color: var(--text-primary);
+}
+
+.tutorial-text strong {
+  color: var(--magma-core);
+}
+
+/* Level Completion Modal */
+.complete-card {
+  width: min(460px, 100%);
+  border-color: rgba(82, 214, 129, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 36px rgba(82, 214, 129, 0.18);
+}
+
+.complete-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--status-ok);
+  margin-bottom: 0.35rem;
+}
+
+.complete-card h2 {
+  color: #e9fff0;
+  font-size: 1.35rem;
+}
+
+.complete-subtitle {
+  margin-bottom: 1rem;
+}
+
+.complete-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.2rem;
+}
+
+.complete-stat {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(12, 10, 11, 0.8);
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+
+.stat-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1rem;
+  color: #7eeaa4;
+}
+
+.complete-actions {
+  flex-direction: column;
+}
+
+.complete-actions .btn {
+  width: 100%;
+  padding: 0.6rem 1rem;
+}
+
 .error-overlay {
   z-index: 35;
   background: rgba(20, 6, 6, 0.9);

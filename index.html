@@ -23,7 +23,7 @@
           />
           <div class="brand-text">
             <span class="brand-title">Magma Archimedes</span>
-            <span id="hud-level-name" class="subtitle">Basalt Threshold</span>
+            <span id="hud-level-name" class="subtitle">The First Rotation</span>
           </div>
         </div>
 
@@ -348,6 +348,15 @@
           </section>
         </div>
 
+        <!-- Tutorial Instruction Banner (non-blocking HUD card for Level 1) -->
+        <aside id="tutorial-banner" class="tutorial-banner hidden" aria-live="polite" aria-label="Level 1 Tutorial Instructions">
+          <div class="tutorial-header">
+            <span id="tutorial-step-badge" class="tutorial-badge">TUTORIAL • STEP 1 / 5</span>
+            <div id="tutorial-dots" class="tutorial-dots" aria-hidden="true"></div>
+          </div>
+          <p id="tutorial-text" class="tutorial-text"></p>
+        </aside>
+
         <!-- In-Game Pause Overlay -->
         <div id="pause-overlay" class="viewport-overlay hidden" role="status" aria-live="polite">
           <div class="overlay-card">
@@ -356,6 +365,38 @@
             <div class="overlay-actions">
               <button id="btn-resume" type="button" class="btn btn-primary">Resume Simulation</button>
               <button id="btn-pause-menu" type="button" class="btn btn-secondary">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Completion Screen -->
+        <div id="level-complete-overlay" class="viewport-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+          <div class="overlay-card complete-card">
+            <span class="complete-kicker">Chamber Equilibrium Achieved</span>
+            <h2 id="complete-title">The First Rotation Complete!</h2>
+            <p id="complete-subtitle" class="complete-subtitle">All target cisterns filled. Deeper chambers are now unsealed.</p>
+
+            <div class="complete-stats">
+              <div class="complete-stat">
+                <span class="stat-label">Water Delivered</span>
+                <strong id="complete-water" class="stat-value">60 / 60 L</strong>
+              </div>
+              <div class="complete-stat">
+                <span class="stat-label">Time</span>
+                <strong id="complete-time" class="stat-value">00:00</strong>
+              </div>
+            </div>
+
+            <div class="overlay-actions complete-actions">
+              <button id="btn-next-level" type="button" class="btn btn-primary">
+                Continue to Level 2 &rarr;
+              </button>
+              <button id="btn-complete-restart" type="button" class="btn btn-secondary">
+                Restart Level
+              </button>
+              <button id="btn-complete-menu" type="button" class="btn btn-secondary">
+                Main Menu
+              </button>
             </div>
           </div>
         </div>

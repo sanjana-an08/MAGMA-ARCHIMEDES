@@ -51,56 +51,56 @@
   const LEVEL_MANIFEST = Object.freeze([
     {
       id: 1,
-      name: 'Basalt Threshold',
-      subtitle: 'Introduction to Magma Displacement',
+      name: 'The First Rotation',
+      subtitle: 'Tutorial: Alignment, Rotation & Vent Timing',
+      isTutorial: true,
       magmaDensity: 2.6,
       magmaBaseHeight: 0.80,
       ambientTempC: 940,
       tint: '#ff6d24',
       waterPhysics: {
-        gravity: 580,
+        gravity: 560,
         parcelVolume: 10,
-        parcelRadius: 8.5,
-        reservoirParcels: 13,
-        spiralCarryFactor: 1.0,
+        parcelRadius: 9,
+        reservoirParcels: 10,
+        spiralCarryFactor: 1.05,
         parcelRestitution: 0.24,
         buoyancyDrag: 6.0
       },
       fogConfig: {
-        maxDensity: 0.36,
-        driftSpeed: 28,
-        clearDuration: 8.5,
+        maxDensity: 0.16,
+        driftSpeed: 24,
+        clearDuration: 16.0,
         warningDuration: 2.5,
         fadeDuration: 2.0,
-        thickDuration: 4.5,
-        initialOffset: 1.5
+        thickDuration: 3.0,
+        initialOffset: 0
       },
       resources: {
         maxEnergy: 100,
         initialEnergy: 100,
-        energyDrainRate: 12,
-        energyRegenRate: 18,
+        energyDrainRate: 8,
+        energyRegenRate: 24,
         lowEnergyThreshold: 25,
         maxPressure: 100,
-        initialPressure: 85,
-        pressureDrainWrong: 14,
-        pressureDrainVent: 7,
-        pressureRegenRate: 12,
+        initialPressure: 90,
+        pressureDrainWrong: 10,
+        pressureDrainVent: 4,
+        pressureRegenRate: 16,
         lowPressureThreshold: 25
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 540 },
-        spawn: { x: 640, y: 540 },
+        spawn: { x: 645, y: 540 },
         platforms: [
           { x: 136, y: 540, w: 1008, h: 40, oneWay: false },
-          { x: 350, y: 472, w: 100, h: 68, oneWay: false },
-          { x: 510, y: 396, w: 260, h: 20, oneWay: true }
+          { x: 240, y: 410, w: 210, h: 20, oneWay: true }
         ],
         ladders: [
-          { x: 530, y: 396, w: 42, h: 144 }
+          { x: 324, y: 410, w: 42, h: 130 }
         ],
         cisterns: [
-          { id: 'c1-a', label: 'Cistern A', x: 951, bottomY: 540, w: 66, h: 72, targetVolume: 100 }
+          { id: 'c1-a', label: 'Cistern A', x: 951, bottomY: 540, w: 66, h: 72, targetVolume: 60 }
         ],
         pumps: [
           {
@@ -108,36 +108,37 @@
             label: 'Intake Screw A',
             x: 800,
             y: 540,
-            initialAngleDeg: -56,
+            initialAngleDeg: -50,
             minAngleDeg: -68,
             maxAngleDeg: -18,
-            tiltSpeedDeg: 44,
+            tiltSpeedDeg: 46,
             length: 195,
             requiredDirection: 'CW',
-            minLiftRpm: 22,
-            optimalRpmMin: 40,
+            minLiftRpm: 18,
+            optimalRpmMin: 35,
             optimalRpmMax: 72,
             maxRpm: 95,
-            torqueAccel: 13,
-            damping: 2.8,
+            torqueAccel: 14,
+            damping: 2.6,
             pitchTurns: 4.5,
             alignmentTargets: [
-              { cisternId: 'c1-a', targetAngleDeg: -32, toleranceDeg: 6 }
+              { cisternId: 'c1-a', targetAngleDeg: -32, toleranceDeg: 7.5 }
             ]
           }
         ],
         vents: [
           {
             id: 'v1-a',
-            x: 492,
+            x: 475,
             y: 540,
             width: 46,
-            plumeHeight: 118,
+            plumeHeight: 112,
             inactiveDuration: 5.5,
-            warningDuration: 2.2,
-            activeDuration: 2.1,
-            initialOffset: 1.5,
-            pumpInterruptRadius: 0
+            warningDuration: 2.4,
+            activeDuration: 1.8,
+            initialOffset: 0,
+            pumpInterruptRadius: 0,
+            tutorialGated: true
           }
         ]
       }
@@ -2708,6 +2709,8 @@
       this.activeDuration = config.activeDuration ?? 2.1;
       this.initialOffset = config.initialOffset ?? 0;
       this.pumpInterruptRadius = config.pumpInterruptRadius ?? 0;
+      this.tutorialLocked = Boolean(config.tutorialGated);
+      this._unlockedAt = null;
 
       this.cycleDuration = this.inactiveDuration + this.warningDuration + this.activeDuration;
       this.state = 'inactive'; // 'inactive' | 'warning' | 'active'
@@ -2737,7 +2740,17 @@
     }
 
     update(dt, elapsedTime, sfx) {
-      const cycleTime = (elapsedTime + this.initialOffset) % this.cycleDuration;
+      if (this.tutorialLocked) {
+        this.state = 'inactive';
+        this.stateProgress = 0;
+        this.timeUntilActive = this.inactiveDuration + this.warningDuration;
+        return;
+      }
+      if (this._unlockedAt === null) {
+        this._unlockedAt = elapsedTime;
+      }
+      const localElapsed = Math.max(0, elapsedTime - this._unlockedAt);
+      const cycleTime = (localElapsed + this.initialOffset) % this.cycleDuration;
       const prevState = this.state;
 
       if (cycleTime < this.inactiveDuration) {
@@ -4318,6 +4331,138 @@
   }
 
   /**
+   * Step-by-step interactive tutorial director for Level 1 (The First Rotation).
+   * Guides new players through movement, pump alignment, rotation, water lifting, and basalt vents,
+   * while highlighting the relevant interactive controls on the canvas.
+   */
+  class TutorialDirector {
+    constructor() {
+      this.stepIndex = 0; // 0..4
+      this.totalSteps = 5;
+      this.completed = false;
+      this.steps = [
+        {
+          id: 'move',
+          html: 'Walk right to the pump with <strong>A / D</strong> (or &larr;/&rarr;) and press <strong>E</strong> to grip it — or click <strong>GRIP [E]</strong>.'
+        },
+        {
+          id: 'align',
+          html: 'Hold <strong>W / S</strong> (&uarr;/&darr;) or drag the glowing <strong>Spout</strong> onto the target reticle until it turns <strong>green</strong>.'
+        },
+        {
+          id: 'rotate',
+          html: 'Aligned! Hold <strong>D / &rarr;</strong> (or drag the <strong>Flywheel Crank</strong> / hold <strong>CW &#8635;</strong>) to spin Clockwise.'
+        },
+        {
+          id: 'lift',
+          html: 'Keep spinning <strong>CW &#8635;</strong> to lift water parcels into <strong>Cistern A</strong> (deliver <strong>20 L</strong>).'
+        },
+        {
+          id: 'vent',
+          html: 'Watch the <strong>Basalt Vent</strong> cycling on the left! Mind its <strong>&#9888; warning</strong> before steam erupts, and fill <strong>60 L</strong> to finish.'
+        }
+      ];
+    }
+
+    getCurrentStep() {
+      return this.steps[Math.min(this.stepIndex, this.steps.length - 1)];
+    }
+
+    update(scene) {
+      if (!scene || !scene.pumps.length || !scene.cisterns.length) return;
+      const pump = scene.pumps[0];
+      const cistern = scene.cisterns[0];
+
+      if (this.stepIndex === 0) {
+        if (pump.isEngaged || pump.isPositionAligned || pump.rpm > 5 || pump.isDraggingSpout || pump.isDraggingCrank) {
+          this.stepIndex = 1;
+        }
+      }
+      if (this.stepIndex === 1 && pump.isPositionAligned) {
+        this.stepIndex = 2;
+      }
+      if (this.stepIndex === 2 && (pump.canTransferWater || scene.parcels.some((p) => p.state === 'screw'))) {
+        this.stepIndex = 3;
+      }
+      if (this.stepIndex === 3 && cistern.deliveredVolume >= 20) {
+        this.stepIndex = 4;
+        // Unlock basalt vent cycling only after player understands pump & lifting
+        scene.vents.forEach((v) => {
+          v.tutorialLocked = false;
+        });
+      }
+      if (this.stepIndex === 4 && cistern.isComplete) {
+        this.completed = true;
+      }
+    }
+
+    renderHighlights(ctx, scene, elapsedTime) {
+      if (this.completed || !scene.pumps.length) return;
+      const pump = scene.pumps[0];
+      const cistern = scene.cisterns[0];
+      const vent = scene.vents[0];
+      const pulse = 0.55 + Math.sin(elapsedTime * 6) * 0.35;
+
+      const drawHighlightRing = (x, y, r, label) => {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 209, 102, ${pulse.toFixed(2)})`;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.lineDashOffset = -elapsedTime * 24;
+        ctx.beginPath();
+        ctx.arc(x, y, r + Math.sin(elapsedTime * 5) * 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (label) {
+          ctx.fillStyle = '#ffe6a3';
+          ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x, y - r - 9);
+        }
+        ctx.restore();
+      };
+
+      const drawHighlightBox = (rect, label) => {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 209, 102, ${pulse.toFixed(2)})`;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(rect.x - 3, rect.y - 3, rect.w + 6, rect.h + 6);
+        if (label) {
+          ctx.fillStyle = '#ffe6a3';
+          ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, rect.x + rect.w * 0.5, rect.y + rect.h + 13);
+        }
+        ctx.restore();
+      };
+
+      const rects = pump.getControlRects();
+      if (this.stepIndex === 0) {
+        drawHighlightRing(pump.x, pump.y - 34, 34, 'APPROACH & GRIP [E]');
+        drawHighlightBox(rects.grip, 'OR CLICK');
+      } else if (this.stepIndex === 1) {
+        const spout = pump.getSpoutExit();
+        drawHighlightRing(spout.x, spout.y, 18, 'DRAG SPOUT');
+        drawHighlightBox(rects.tiltRight, 'AIM ▶');
+      } else if (this.stepIndex === 2) {
+        const crank = pump.getCrankCenter();
+        drawHighlightRing(crank.x, crank.y, 30, 'ROTATE CW ↻');
+        drawHighlightBox(rects.cw, 'HOLD CW');
+      } else if (this.stepIndex === 3 && cistern) {
+        drawHighlightRing(cistern.getCenterX(), cistern.y + cistern.h * 0.5, 44, 'DELIVER 20L');
+      } else if (this.stepIndex === 4) {
+        if (vent) {
+          drawHighlightRing(vent.x, vent.y - 24, 34, 'WATCH VENT');
+        }
+        if (cistern && !cistern.isComplete) {
+          drawHighlightRing(cistern.getCenterX(), cistern.y + cistern.h * 0.5, 42, 'FILL 60L');
+        }
+      }
+    }
+  }
+
+  /**
    * Reusable level scene managing platforms, ladders, collisions, player operator,
    * alignment points, multiple pumps, reservoirs, parcels, and multiple target cisterns.
    */
@@ -4338,6 +4483,7 @@
       this.vents = (this.layout.vents || []).map((cfg) => new BasaltVent(cfg));
       this.fog = new VolcanicFogSystem(levelData.fogConfig, this.layout.bounds);
       this.resources = new ResourceManager(levelData.resources);
+      this.tutorial = levelData.isTutorial ? new TutorialDirector() : null;
       this.chamberTimer = 0;
       this.reservoirs = [];
       this.parcels = [];
@@ -4663,6 +4809,10 @@
         this.fog.update(dt, elapsedTime);
       }
 
+      if (this.tutorial) {
+        this.tutorial.update(this);
+      }
+
       for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
         const s = this.sparks[i];
         s.vy += 320 * dt;
@@ -4768,6 +4918,11 @@
       }
 
       this.player.render(ctx, elapsedTime);
+
+      if (this.tutorial) {
+        this.tutorial.renderHighlights(ctx, this, elapsedTime);
+      }
+
       this._renderSplashes(ctx);
       this._renderSparks(ctx);
     }
@@ -4908,6 +5063,8 @@
       this._boundResize = this._handleResize.bind(this);
       this._resizeObserver = null;
       this._screenTransitionTimer = null;
+      this._completionModalTimer = null;
+      this._lastTutorialStepRendered = -1;
     }
 
     init() {
@@ -4982,6 +5139,8 @@
       if (playSound) this.sfx.playClick();
       this.mode = 'menu';
       this.setPaused(false);
+      this._hideCompletionModal();
+      this._hideTutorialBanner();
       if (this.canvas) this.canvas.style.cursor = 'default';
       document.body.classList.remove('mode-playing');
       document.body.classList.add('mode-menu');
@@ -5051,6 +5210,7 @@
       document.body.classList.add('mode-playing');
 
       if (this.ui.pauseOverlay) this.ui.pauseOverlay.classList.add('hidden');
+      this._hideCompletionModal();
       if (this.ui.btnPause) {
         this.ui.btnPause.textContent = 'Pause';
         this.ui.btnPause.setAttribute('aria-pressed', 'false');
@@ -5067,6 +5227,65 @@
       this.storage.markCompleted(levelId);
       this.sfx.playComplete();
       this._refreshProgressDisplays();
+
+      if (this._completionModalTimer !== null) {
+        clearTimeout(this._completionModalTimer);
+      }
+      this._completionModalTimer = setTimeout(() => {
+        this._completionModalTimer = null;
+        if (this.mode === 'playing' && this.scene && this.scene.levelData.id === levelId) {
+          this._showCompletionModal(levelId);
+        }
+      }, 550);
+    }
+
+    _showCompletionModal(levelId) {
+      const overlay = this.ui.levelCompleteOverlay;
+      if (!overlay) return;
+      const level = this.levels[levelId - 1];
+      const progress = this.scene ? this.scene.getTotalWaterProgress() : { delivered: 0, target: 0 };
+      const totalSec = this.scene ? Math.floor(this.scene.chamberTimer) : 0;
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+
+      if (this.ui.completeTitle && level) {
+        this.ui.completeTitle.textContent = `Level ${level.id}: ${level.name} Complete!`;
+      }
+      if (this.ui.completeSubtitle) {
+        this.ui.completeSubtitle.textContent = levelId < this.config.totalLevels
+          ? `Chamber ${levelId + 1} (${this.levels[levelId].name}) is now unlocked!`
+          : 'All eight volcanic chambers have reached equilibrium!';
+      }
+      if (this.ui.completeWater) {
+        this.ui.completeWater.textContent = `${progress.delivered} / ${progress.target} L`;
+      }
+      if (this.ui.completeTime) {
+        this.ui.completeTime.textContent = `${mins}:${secs}`;
+      }
+      if (this.ui.btnNextLevel) {
+        this.ui.btnNextLevel.textContent = levelId < this.config.totalLevels
+          ? `Continue to Level ${levelId + 1} →`
+          : 'Return to Main Menu';
+      }
+
+      overlay.classList.remove('hidden');
+    }
+
+    _hideCompletionModal() {
+      if (this._completionModalTimer !== null) {
+        clearTimeout(this._completionModalTimer);
+        this._completionModalTimer = null;
+      }
+      if (this.ui.levelCompleteOverlay) {
+        this.ui.levelCompleteOverlay.classList.add('hidden');
+      }
+    }
+
+    _hideTutorialBanner() {
+      this._lastTutorialStepRendered = -1;
+      if (this.ui.tutorialBanner) {
+        this.ui.tutorialBanner.classList.add('hidden');
+      }
     }
 
     selectLevel(levelNumber) {
@@ -5080,6 +5299,8 @@
         return false;
       }
       this.currentLevelIndex = index;
+      this._hideCompletionModal();
+      this._lastTutorialStepRendered = -1;
       this.scene = new LevelScene(
         this.levels[index],
         this.sfx,
@@ -5108,6 +5329,8 @@
       if (this.hasFatalError) return;
       this.sfx.playClick();
       this.elapsedTime = 0;
+      this._hideCompletionModal();
+      this._lastTutorialStepRendered = -1;
       if (this.environment) {
         this.environment = new VolcanicEnvironment(
           this.config.logicalWidth,
@@ -5410,6 +5633,41 @@
             this.ui.hudFog.className = 'telemetry-value status-ready';
           }
         }
+
+        // Level 1 Tutorial Banner updates
+        this._updateTutorialBanner();
+      }
+    }
+
+    _updateTutorialBanner() {
+      const banner = this.ui.tutorialBanner;
+      if (!banner) return;
+
+      const tut = this.scene ? this.scene.tutorial : null;
+      if (!tut || this.mode !== 'playing' || this.scene.chamberWaterComplete) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      if (this._lastTutorialStepRendered === tut.stepIndex) {
+        return;
+      }
+      this._lastTutorialStepRendered = tut.stepIndex;
+
+      if (this.ui.tutorialStepBadge) {
+        this.ui.tutorialStepBadge.textContent = `TUTORIAL • STEP ${tut.stepIndex + 1} / ${tut.totalSteps}`;
+      }
+      if (this.ui.tutorialDots) {
+        let dotsHtml = '';
+        for (let i = 0; i < tut.totalSteps; i += 1) {
+          const cls = i < tut.stepIndex ? 'is-done' : i === tut.stepIndex ? 'is-current' : '';
+          dotsHtml += `<span class="tutorial-dot ${cls}"></span>`;
+        }
+        this.ui.tutorialDots.innerHTML = dotsHtml;
+      }
+      if (this.ui.tutorialText) {
+        this.ui.tutorialText.innerHTML = tut.getCurrentStep().html;
       }
     }
 
@@ -5536,6 +5794,18 @@
         btnReset: document.getElementById('btn-reset'),
         btnReload: document.getElementById('btn-reload'),
         btnCompleteLevel: document.getElementById('btn-complete-level'),
+        tutorialBanner: document.getElementById('tutorial-banner'),
+        tutorialStepBadge: document.getElementById('tutorial-step-badge'),
+        tutorialDots: document.getElementById('tutorial-dots'),
+        tutorialText: document.getElementById('tutorial-text'),
+        levelCompleteOverlay: document.getElementById('level-complete-overlay'),
+        completeTitle: document.getElementById('complete-title'),
+        completeSubtitle: document.getElementById('complete-subtitle'),
+        completeWater: document.getElementById('complete-water'),
+        completeTime: document.getElementById('complete-time'),
+        btnNextLevel: document.getElementById('btn-next-level'),
+        btnCompleteRestart: document.getElementById('btn-complete-restart'),
+        btnCompleteMenu: document.getElementById('btn-complete-menu'),
         pauseOverlay: document.getElementById('pause-overlay'),
         errorBanner: document.getElementById('error-banner'),
         errorMessage: document.getElementById('error-message'),
@@ -5760,6 +6030,22 @@
       if (this.ui.btnPauseMenu) this.ui.btnPauseMenu.addEventListener('click', () => this.enterMenu('main-menu'));
       if (this.ui.btnReset) this.ui.btnReset.addEventListener('click', () => this.reset());
       if (this.ui.btnCompleteLevel) this.ui.btnCompleteLevel.addEventListener('click', () => this.completeCurrentLevel());
+      if (this.ui.btnNextLevel) {
+        this.ui.btnNextLevel.addEventListener('click', () => {
+          const currentId = this.levels[this.currentLevelIndex].id;
+          if (currentId < this.config.totalLevels) {
+            this.startLevel(currentId + 1);
+          } else {
+            this.enterMenu('main-menu');
+          }
+        });
+      }
+      if (this.ui.btnCompleteRestart) {
+        this.ui.btnCompleteRestart.addEventListener('click', () => this.reset());
+      }
+      if (this.ui.btnCompleteMenu) {
+        this.ui.btnCompleteMenu.addEventListener('click', () => this.enterMenu('main-menu'));
+      }
       if (this.ui.btnReload) this.ui.btnReload.addEventListener('click', () => window.location.reload());
 
       window.addEventListener('keydown', (event) => {
@@ -5801,6 +6087,7 @@
     BasaltVent,
     VolcanicFogSystem,
     ResourceManager,
+    TutorialDirector,
     WaterParcel,
     WaterReservoir,
     UpperCistern,
