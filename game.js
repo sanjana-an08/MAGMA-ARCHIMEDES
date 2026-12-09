@@ -1510,6 +1510,8 @@
       this.storageKey = storageKey;
       this.totalLevels = totalLevels;
       this.completedLevels = new Set();
+      this.bestScores = {};
+      this.bestTimes = {};
       this.settings = Object.assign({}, DEFAULT_SETTINGS);
       this.load();
     }
@@ -1525,6 +1527,18 @@
             if (Number.isInteger(num) && num >= 1 && num <= this.totalLevels) {
               this.completedLevels.add(num);
             }
+          });
+        }
+        if (parsed && parsed.bestScores && typeof parsed.bestScores === 'object') {
+          Object.keys(parsed.bestScores).forEach((k) => {
+            const val = Number(parsed.bestScores[k]);
+            if (Number.isFinite(val) && val > 0) this.bestScores[k] = Math.round(val);
+          });
+        }
+        if (parsed && parsed.bestTimes && typeof parsed.bestTimes === 'object') {
+          Object.keys(parsed.bestTimes).forEach((k) => {
+            const val = Number(parsed.bestTimes[k]);
+            if (Number.isFinite(val) && val > 0) this.bestTimes[k] = Math.round(val);
           });
         }
         if (parsed && parsed.settings && typeof parsed.settings === 'object') {
@@ -1544,6 +1558,8 @@
         if (!global.localStorage) return;
         const payload = {
           completedLevels: Array.from(this.completedLevels).sort((a, b) => a - b),
+          bestScores: this.bestScores,
+          bestTimes: this.bestTimes,
           settings: this.settings
         };
         global.localStorage.setItem(this.storageKey, JSON.stringify(payload));
@@ -1568,6 +1584,33 @@
       }
     }
 
+    recordLevelResult(levelId, score, clearSeconds) {
+      if (levelId < 1 || levelId > this.totalLevels) return;
+      const key = String(levelId);
+      const prevBest = this.bestScores[key] || 0;
+      if (score > prevBest) {
+        this.bestScores[key] = Math.round(score);
+      }
+      const prevTime = this.bestTimes[key];
+      if (!prevTime || clearSeconds < prevTime) {
+        this.bestTimes[key] = Math.max(1, Math.round(clearSeconds));
+      }
+      this.completedLevels.add(levelId);
+      this.save();
+    }
+
+    getBestScore(levelId) {
+      return this.bestScores[String(levelId)] || 0;
+    }
+
+    getTotalHighScore() {
+      let sum = 0;
+      for (let id = 1; id <= this.totalLevels; id += 1) {
+        sum += this.bestScores[String(id)] || 0;
+      }
+      return sum;
+    }
+
     getHighestUnlockedLevel() {
       let highest = 1;
       for (let id = 2; id <= this.totalLevels; id += 1) {
@@ -1579,6 +1622,8 @@
 
     resetProgress() {
       this.completedLevels.clear();
+      this.bestScores = {};
+      this.bestTimes = {};
       this.save();
     }
   }
@@ -1987,6 +2032,9 @@
       this.reducedMotion = false;
       this.embers = [];
       this.ash = [];
+      this.lavaBubbles = [];
+      this._backdropCache = null;
+      this._backdropKey = '';
       this._initParticles(emberCount, ashCount);
     }
 
@@ -2050,18 +2098,41 @@
       }
     }
 
+    _ensureBackdropCache(levelData, showGrid) {
+      const key = `${levelData.id}:${showGrid ? 1 : 0}`;
+      if (this._backdropCache && this._backdropKey === key) {
+        return this._backdropCache;
+      }
+      const { width, height } = this;
+      const palette = GAME_CONFIG.palette;
+      const off = document.createElement('canvas');
+      off.width = width;
+      off.height = height;
+      const octx = off.getContext('2d');
+
+      const bgGrad = octx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, palette.skyTop);
+      bgGrad.addColorStop(0.55, '#190d0e');
+      bgGrad.addColorStop(1, palette.skyBottom);
+      octx.fillStyle = bgGrad;
+      octx.fillRect(0, 0, width, height);
+
+      if (showGrid) this._renderCalibrationGrid(octx, width, height, palette.gridLine);
+      this._renderCavernSilhouettes(octx, width, height, palette, levelData);
+
+      this._backdropCache = off;
+      this._backdropKey = key;
+      return off;
+    }
+
     render(ctx, elapsedTime, levelData, options = {}) {
       const { width, height } = this;
       const palette = GAME_CONFIG.palette;
       const showGrid = options.showGrid !== false;
       const waveTime = this.reducedMotion ? elapsedTime * 0.35 : elapsedTime;
 
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-      bgGrad.addColorStop(0, palette.skyTop);
-      bgGrad.addColorStop(0.55, '#190d0e');
-      bgGrad.addColorStop(1, palette.skyBottom);
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, width, height);
+      const backdrop = this._ensureBackdropCache(levelData, showGrid);
+      ctx.drawImage(backdrop, 0, 0);
 
       const magmaY = height * levelData.magmaBaseHeight;
       const pulse = 0.25 + Math.sin(waveTime * 1.6) * 0.04;
@@ -2082,30 +2153,24 @@
         ctx.fillRect(0, 0, width, height);
       }
 
-      if (showGrid) this._renderCalibrationGrid(ctx, width, height, palette.gridLine);
-      this._renderCavernSilhouettes(ctx, width, height, palette, levelData);
-
       if (this.particlesEnabled) {
+        ctx.fillStyle = '#bca59b';
         for (let i = 0; i < this.ash.length; i += 1) {
           const f = this.ash[i];
-          ctx.save();
           ctx.globalAlpha = f.alpha;
-          ctx.fillStyle = '#bca59b';
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
         }
         for (let i = 0; i < this.embers.length; i += 1) {
           const e = this.embers[i];
-          ctx.save();
           ctx.globalAlpha = e.alpha;
           ctx.fillStyle = i % 3 === 0 ? palette.magmaCore : palette.magmaSurface;
           ctx.beginPath();
           ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
         }
+        ctx.globalAlpha = 1;
       }
 
       this._renderMagmaReservoir(ctx, width, height, magmaY, waveTime, levelData);
@@ -3075,7 +3140,24 @@
       this.isTargetsInvisible = false;
 
       this.clouds = [];
+      this._fogSprite = this._createFogSprite();
       this._initClouds();
+    }
+
+    _createFogSprite() {
+      const size = 128;
+      const half = size * 0.5;
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext('2d');
+      const g = octx.createRadialGradient(half, half, half * 0.15, half, half, half);
+      g.addColorStop(0, 'rgba(38, 22, 22, 1)');
+      g.addColorStop(0.55, 'rgba(24, 15, 17, 0.65)');
+      g.addColorStop(1, 'rgba(18, 12, 13, 0)');
+      octx.fillStyle = g;
+      octx.fillRect(0, 0, size, size);
+      return off;
     }
 
     _initClouds() {
@@ -3217,7 +3299,7 @@
         ctx.fillRect(b.left - 12, b.top, (b.right - b.left) + 24, (b.bottom - b.top) + 46);
       }
 
-      // 2. Animated multi-layer drifting fog billows
+      // 2. Animated multi-layer drifting fog billows (pre-baked sprite blit for 60 FPS performance)
       for (let i = 0; i < this.clouds.length; i += 1) {
         const c = this.clouds[i];
         const bobY = Math.sin(elapsedTime * 0.9 + c.bobPhase) * 8;
@@ -3226,15 +3308,10 @@
         const alpha = Math.min(0.82, this.currentDensity * c.alpha * zoneWeight);
         if (alpha <= 0.01) continue;
 
-        const radGrad = ctx.createRadialGradient(c.x, py, c.radius * 0.15, c.x, py, c.radius);
-        radGrad.addColorStop(0, `rgba(38, 22, 22, ${alpha.toFixed(3)})`);
-        radGrad.addColorStop(0.55, `rgba(24, 15, 17, ${(alpha * 0.65).toFixed(3)})`);
-        radGrad.addColorStop(1, 'rgba(18, 12, 13, 0)');
-        ctx.fillStyle = radGrad;
-        ctx.beginPath();
-        ctx.arc(c.x, py, c.radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(this._fogSprite, c.x - c.radius, py - c.radius, c.radius * 2, c.radius * 2);
       }
+      ctx.globalAlpha = 1;
 
       // 3. Subtle operator visor lantern glow so player remains readable in dense fog
       if (player && this.currentDensity > 0.15) {
@@ -3408,11 +3485,12 @@
         this.justErupted = true;
       }
 
-      // Spawn steam particles and heat sparks based on state
-      const spawnRate = this.state === 'active' ? 52 : this.state === 'warning' ? 12 : 1.5;
+      // Spawn capped steam particles and heat sparks based on state
+      const spawnRate = this.state === 'active' ? 46 : this.state === 'warning' ? 11 : 1.5;
       this._spawnAccum += dt * spawnRate;
       while (this._spawnAccum >= 1) {
         this._spawnAccum -= 1;
+        if (this.steamParticles.length >= 44) break;
         if (this.state === 'active') {
           this.steamParticles.push({
             x: this.x + (Math.random() - 0.5) * (this.width * 0.55),
@@ -3425,7 +3503,7 @@
             maxLife: 1.0,
             hot: Math.random() < 0.35
           });
-          if (Math.random() < 0.4) {
+          if (Math.random() < 0.4 && this.heatEmbers.length < 24) {
             this.heatEmbers.push({
               x: this.x + (Math.random() - 0.5) * (this.width * 0.5),
               y: this.y - 6,
@@ -3469,7 +3547,10 @@
         sp.y += sp.vy * dt;
         sp.radius += sp.grow * dt;
         sp.life -= dt;
-        if (sp.life <= 0) this.steamParticles.splice(i, 1);
+        if (sp.life <= 0) {
+          this.steamParticles[i] = this.steamParticles[this.steamParticles.length - 1];
+          this.steamParticles.pop();
+        }
       }
 
       for (let i = this.heatEmbers.length - 1; i >= 0; i -= 1) {
@@ -3477,7 +3558,10 @@
         he.x += he.vx * dt;
         he.y += he.vy * dt;
         he.life -= dt;
-        if (he.life <= 0) this.heatEmbers.splice(i, 1);
+        if (he.life <= 0) {
+          this.heatEmbers[i] = this.heatEmbers[this.heatEmbers.length - 1];
+          this.heatEmbers.pop();
+        }
       }
     }
 
@@ -5330,6 +5414,7 @@
 
     _spawnInteractionSparks(x, y) {
       for (let i = 0; i < 10; i += 1) {
+        if (this.sparks.length >= 52) break;
         const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
         const speed = 40 + Math.random() * 85;
         this.sparks.push({
@@ -5353,6 +5438,7 @@
 
     spawnWaterSplash(x, y, count = 6, color = '#bae6fd') {
       for (let i = 0; i < count; i += 1) {
+        if (this.splashes.length >= 52) break;
         const angle = -Math.PI * (0.15 + Math.random() * 0.7);
         const speed = 38 + Math.random() * 75;
         this.splashes.push({
@@ -5664,7 +5750,10 @@
         s.x += s.vx * dt;
         s.y += s.vy * dt;
         s.life -= dt;
-        if (s.life <= 0) this.sparks.splice(i, 1);
+        if (s.life <= 0) {
+          this.sparks[i] = this.sparks[this.sparks.length - 1];
+          this.sparks.pop();
+        }
       }
 
       for (let i = this.splashes.length - 1; i >= 0; i -= 1) {
@@ -5673,7 +5762,10 @@
         sp.x += sp.vx * dt;
         sp.y += sp.vy * dt;
         sp.life -= dt;
-        if (sp.life <= 0) this.splashes.splice(i, 1);
+        if (sp.life <= 0) {
+          this.splashes[i] = this.splashes[this.splashes.length - 1];
+          this.splashes.pop();
+        }
       }
     }
 
@@ -6159,6 +6251,8 @@
     init() {
       try {
         this._cacheUIElements();
+        if (this.ui.loadingBar) this.ui.loadingBar.style.width = '40%';
+        if (this.ui.loadingStatus) this.ui.loadingStatus.textContent = 'Building 8 volcanic chambers...';
 
         this.canvas = document.getElementById(this.canvasId);
         if (!(this.canvas instanceof HTMLCanvasElement)) {
@@ -6187,6 +6281,8 @@
         );
 
         this.assets.loadImage('emblem', 'assets/images/volcano-emblem.svg');
+        if (this.ui.loadingBar) this.ui.loadingBar.style.width = '78%';
+        if (this.ui.loadingStatus) this.ui.loadingStatus.textContent = 'Initializing fluid & vent telemetry...';
 
         this._buildLevelSelector();
         this._buildLevelGrid();
@@ -6203,7 +6299,17 @@
         this.selectLevel(this.storage.getHighestUnlockedLevel());
         this.enterMenu('main-menu', false);
         this.isInitialized = true;
+
+        if (this.ui.loadingBar) this.ui.loadingBar.style.width = '100%';
+        if (this.ui.loadingStatus) this.ui.loadingStatus.textContent = 'Chambers Ready!';
+        if (this.ui.loadingOverlay) {
+          const fadeMs = this.storage.settings.reducedMotion ? 0 : 280;
+          setTimeout(() => {
+            if (this.ui.loadingOverlay) this.ui.loadingOverlay.classList.add('is-hidden');
+          }, fadeMs);
+        }
       } catch (error) {
+        if (this.ui.loadingOverlay) this.ui.loadingOverlay.classList.add('is-hidden');
         this.handleError(error, 'Initialization');
       }
     }
@@ -6317,7 +6423,9 @@
     }
 
     _handleChamberWaterComplete(levelId) {
-      this.storage.markCompleted(levelId);
+      const perf = this._calculateLevelScore(levelId);
+      const elapsedSec = this.scene ? this.scene.chamberTimer : 60;
+      this.storage.recordLevelResult(levelId, perf.score, elapsedSec);
       const isGrandFinale = Boolean(this.levels[levelId - 1] && this.levels[levelId - 1].isGrandFinale);
       this.sfx.playComplete(isGrandFinale);
       this._refreshProgressDisplays();
@@ -6334,21 +6442,28 @@
       }, delayMs);
     }
 
-    _calculateFinalePerformance() {
-      const progress = this.scene ? this.scene.getTotalWaterProgress() : { delivered: 520 };
+    _calculateLevelScore(levelId) {
+      const level = this.levels[levelId - 1];
+      const progress = this.scene ? this.scene.getTotalWaterProgress() : { delivered: 100 };
       const res = this.scene ? this.scene.resources : null;
       const timeLeft = this.scene && this.scene.timeRemaining !== null
         ? Math.max(0, Math.round(this.scene.timeRemaining))
-        : 0;
-      const pressurePts = res ? res.getPressurePercent() * 15 : 800;
-      const energyPts = res ? res.getEnergyPercent() * 15 : 800;
-      const campaignBonus = 2000;
-      const totalScore = Math.round(progress.delivered * 10 + timeLeft * 45 + pressurePts + energyPts + campaignBonus);
+        : 30;
+      const pressurePts = res ? res.getPressurePercent() * 12 : 600;
+      const energyPts = res ? res.getEnergyPercent() * 12 : 600;
+      const finaleBonus = level && level.isGrandFinale ? 2000 : levelId * 150;
+      const score = Math.round(progress.delivered * 10 + timeLeft * 40 + pressurePts + energyPts + finaleBonus);
+      return { score };
+    }
+
+    _calculateFinalePerformance() {
+      const perf = this._calculateLevelScore(this.config.totalLevels);
+      const totalScore = perf.score;
 
       let rating = 'C • VOLCANO SURVIVOR';
-      if (totalScore >= 10500) rating = 'S • GRAND ARCHIMEDES';
-      else if (totalScore >= 9000) rating = 'A • MASTER ENGINEER';
-      else if (totalScore >= 7500) rating = 'B • CHAMBER ADEPT';
+      if (totalScore >= 10000) rating = 'S • GRAND ARCHIMEDES';
+      else if (totalScore >= 8500) rating = 'A • MASTER ENGINEER';
+      else if (totalScore >= 7000) rating = 'B • CHAMBER ADEPT';
 
       return { totalScore, rating };
     }
@@ -7174,6 +7289,9 @@
         levelSelector: document.getElementById('level-selector'),
         levelGrid: document.getElementById('level-grid'),
         menuProgressSummary: document.getElementById('menu-progress-summary'),
+        loadingOverlay: document.getElementById('loading-overlay'),
+        loadingBar: document.getElementById('loading-bar'),
+        loadingStatus: document.getElementById('loading-status'),
         btnPlayGame: document.getElementById('btn-play-game'),
         btnLevelSelect: document.getElementById('btn-level-select'),
         btnHowToPlay: document.getElementById('btn-how-to-play'),
@@ -7247,11 +7365,12 @@
         card.classList.remove('state-completed', 'state-unlocked', 'state-locked');
 
         if (completed) {
+          const bestScore = this.storage.getBestScore(levelId);
           card.classList.add('state-completed');
           card.disabled = false;
           card.setAttribute('aria-disabled', 'false');
-          card.title = `Chamber ${levelId}: Completed — Click to replay`;
-          if (badge) badge.textContent = '✓ Completed';
+          card.title = `Chamber ${levelId}: Completed (${bestScore ? bestScore.toLocaleString() + ' PTS' : 'Cleared'}) — Click to replay`;
+          if (badge) badge.textContent = bestScore > 0 ? `✓ ${bestScore.toLocaleString()} PTS` : '✓ Completed';
         } else if (unlocked) {
           card.classList.add('state-unlocked');
           card.disabled = false;
@@ -7270,8 +7389,10 @@
 
     _refreshProgressDisplays() {
       const completedCount = this.storage.completedLevels.size;
+      const totalBestScore = this.storage.getTotalHighScore();
       if (this.ui.menuProgressSummary) {
-        this.ui.menuProgressSummary.textContent = `${completedCount} of ${this.config.totalLevels} Chambers Completed`;
+        const scoreSuffix = totalBestScore > 0 ? ` • Best Total: ${totalBestScore.toLocaleString()} PTS` : '';
+        this.ui.menuProgressSummary.textContent = `${completedCount} of ${this.config.totalLevels} Chambers Completed${scoreSuffix}`;
       }
       if (this.ui.btnPlayGame) {
         const label = completedCount > 0 && completedCount < this.config.totalLevels

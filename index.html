@@ -150,6 +150,25 @@
           Your browser does not support the HTML5 Canvas element required to play Magma Archimedes.
         </canvas>
 
+        <!-- Release Loading Screen Overlay -->
+        <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Loading Magma Archimedes">
+          <div class="loading-card">
+            <img
+              src="assets/images/volcano-emblem.svg"
+              alt=""
+              class="loading-emblem"
+              width="62"
+              height="62"
+            />
+            <span class="hero-kicker">Initializing Volcanic Chambers</span>
+            <h2 class="loading-title">MAGMA ARCHIMEDES</h2>
+            <div class="loading-track">
+              <div id="loading-bar" class="loading-fill" style="width: 15%;"></div>
+            </div>
+            <p id="loading-status" class="loading-status">Calibrating Archimedes screw geometry...</p>
+          </div>
+        </div>
+
         <!-- Menu System Overlay (Rendered above animated canvas backdrop) -->
         <div id="menu-overlay" class="menu-overlay" aria-label="Main Menu and Screens">
           <!-- Screen 1: Main Menu -->
@@ -239,22 +258,29 @@
                 <article class="guide-step">
                   <span class="step-num">01</span>
                   <div>
-                    <h3>Move &amp; Climb Across Chambers</h3>
-                    <p>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to walk, jump across basalt ledges, climb iron ladders, and drop through catwalks.</p>
+                    <h3>Move, Climb &amp; Quick-Select Pumps</h3>
+                    <p>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to run, jump, climb iron ladders, and drop through catwalks. Press <strong>1–4</strong> or <strong>Tab</strong> (or click HUD pump pills) to switch pump telemetry.</p>
                   </div>
                 </article>
                 <article class="guide-step">
                   <span class="step-num">02</span>
                   <div>
                     <h3>Align &amp; Rotate Archimedes Pumps</h3>
-                    <p>Press <strong>E</strong> near a pump (or click it) to grip it. Use <strong>W/S</strong> (&uarr;/&darr;) or drag the spout to align it with the green target point, then hold <strong>A/D</strong> (&larr;/&rarr;) or <strong>&#8634; / &#8635;</strong> to rotate.</p>
+                    <p>Press <strong>E</strong> near a pump (or click it) to grip it. Use <strong>W/S</strong> (&uarr;/&darr;) or drag the spout to align it with the green target point, then hold <strong>A/D</strong> (&larr;/&rarr;) or <strong>&#8634; / &#8635;</strong> to spin and lift water.</p>
                   </div>
                 </article>
                 <article class="guide-step">
                   <span class="step-num">03</span>
                   <div>
-                    <h3>Watch Vents &amp; Drifting Volcanic Fog</h3>
-                    <p>Active <strong>Basalt Vents</strong> push you back and lock nearby pumps. Periodic <strong>Volcanic Fog</strong> warns before obscuring target cisterns—your controls stay accessible until the air clears!</p>
+                    <h3>Vents, Drifting Fog &amp; Stage Sequences</h3>
+                    <p>Active <strong>Basalt Vents</strong> interrupt pumps and knock you back. Periodic <strong>Volcanic Fog</strong> dims targets (follow directional hints while waiting for clear air). In multi-stage chambers, fill upstream cisterns in order before routing downstream.</p>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-num">04</span>
+                  <div>
+                    <h3>Pressure Balance &amp; Safe Charge Pads</h3>
+                    <p>Keep chamber thermal pressure inside the safe equilibrium band—avoid over-revving pumps into critical overpressure. Stand on glowing cyan <strong>Safe Charge Pads</strong> to recharge capped energy and vent excess pressure.</p>
                   </div>
                 </article>
               </div>
@@ -285,8 +311,8 @@
 
                 <label class="setting-row" for="setting-sound">
                   <span class="setting-info">
-                    <strong>UI &amp; Ember Audio</strong>
-                    <small>Synthesized volcanic chimes for menu &amp; chamber actions</small>
+                    <strong>Volcanic Audio &amp; SFX</strong>
+                    <small>Underground ambience, pump gear ratchets, water splashes &amp; chimes</small>
                   </span>
                   <input id="setting-sound" type="checkbox" class="toggle-input" checked />
                 </label>
@@ -332,8 +358,8 @@
 
               <div class="credits-body">
                 <div class="credit-block">
-                  <h3>Magma Archimedes</h3>
-                  <p>2D HTML5 Canvas Volcanic Buoyancy &amp; Fluid Equilibrium Game</p>
+                  <h3>Magma Archimedes • v1.0 Release</h3>
+                  <p>Eight-Chamber 2D HTML5 Canvas Volcanic Hydro-Engineering &amp; Fluid Simulation</p>
                 </div>
                 <div class="credit-grid">
                   <div class="credit-item">
