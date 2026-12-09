@@ -1240,170 +1240,255 @@
     },
     {
       id: 8,
-      name: 'Archimedes Core',
-      subtitle: 'Grand Mantle Equilibrium',
+      name: 'The Grand Archimedes',
+      subtitle: 'Final Sovereign Chamber • Quad-Pump Network & Master Cistern',
+      isGrandFinale: true,
+      isPressureChamber: true,
+      timeLimitSeconds: 185,
       magmaDensity: 3.5,
       magmaBaseHeight: 0.77,
       ambientTempC: 1265,
       tint: '#ffb300',
       waterPhysics: {
-        gravity: 700,
-        parcelVolume: 15,
+        gravity: 670,
+        parcelVolume: 10,
         parcelRadius: 8.5,
-        reservoirParcels: 16,
-        spiralCarryFactor: 0.88,
-        parcelRestitution: 0.18,
-        buoyancyDrag: 7.2
+        reservoirParcels: 12,
+        totalWaterReserve: 620,
+        spiralCarryFactor: 1.04,
+        parcelRestitution: 0.2,
+        buoyancyDrag: 6.8
       },
       fogConfig: {
-        maxDensity: 0.88,
-        driftSpeed: 84,
-        clearDuration: 4.5,
-        warningDuration: 2.0,
-        fadeDuration: 1.5,
-        thickDuration: 8.0,
-        initialOffset: 3.2
+        maxDensity: 0.80,
+        driftSpeed: 68,
+        clearDuration: 5.4,
+        warningDuration: 2.1,
+        fadeDuration: 1.6,
+        thickDuration: 5.8,
+        initialOffset: 2.6,
+        vanishThreshold: 0.86
       },
       resources: {
-        maxEnergy: 100,
-        initialEnergy: 100,
-        energyDrainRate: 19.5,
-        energyRegenRate: 14,
-        lowEnergyThreshold: 25,
+        maxEnergy: 95,
+        initialEnergy: 95,
+        energyDrainRate: 15,
+        energyRegenRate: 0,
+        requireSafeRechargeZone: true,
+        lowEnergyThreshold: 24,
         maxPressure: 100,
-        initialPressure: 74,
-        pressureDrainWrong: 20,
-        pressureDrainVent: 10.5,
-        pressureRegenRate: 9.2,
-        lowPressureThreshold: 25
+        initialPressure: 55,
+        enableHighPressure: true,
+        pressureEquilibrium: 55,
+        pressureRecoveryRate: 7.5,
+        pressureBuildupExcess: 16.0,
+        pressureDrainWrong: 16.0,
+        pressureDrainVent: 8.0,
+        pressureRegenRate: 9.0,
+        lowPressureThreshold: 26,
+        highPressureThreshold: 78,
+        overpressureCritical: 97,
+        overpressureTimeout: 3.0
       },
       layout: {
-        bounds: { left: 136, right: 1144, top: 72, bottom: 526 },
-        spawn: { x: 640, y: 526 },
+        bounds: { left: 48, right: 1232, top: 60, bottom: 552 },
+        spawn: { x: 640, y: 552 },
+        laneLabels: [
+          { x: 215, y: 92, text: 'STAGE 1W • FEEDER [1]' },
+          { x: 640, y: 92, text: 'MASTER CROWN [4] • SPLIT [3]' },
+          { x: 1065, y: 92, text: 'STAGE 1E • FEEDER [2]' }
+        ],
+        channelPipes: [
+          { fromId: 'c8-lw', toId: 'c8-mw', points: [[299, 480], [299, 444], [484, 444], [484, 418]] },
+          { fromId: 'c8-le', toId: 'c8-me', points: [[981, 480], [981, 444], [796, 444], [796, 418]] },
+          { fromId: 'c8-mw', toId: 'c8-master', points: [[484, 350], [484, 304], [688, 304], [688, 262]] },
+          { fromId: 'c8-me', toId: 'c8-master', points: [[796, 350], [796, 304], [688, 304], [688, 262]] }
+        ],
         platforms: [
-          { x: 136, y: 526, w: 1008, h: 44, oneWay: false },
-          { x: 185, y: 392, w: 265, h: 20, oneWay: true },
-          { x: 820, y: 392, w: 275, h: 20, oneWay: true },
-          { x: 455, y: 298, w: 410, h: 22, oneWay: true },
-          { x: 430, y: 462, w: 74, h: 64, oneWay: false },
-          { x: 776, y: 462, w: 74, h: 64, oneWay: false }
+          { x: 48, y: 552, w: 1184, h: 42, oneWay: false },
+          { x: 425, y: 418, w: 430, h: 20, oneWay: true },
+          { x: 455, y: 262, w: 370, h: 20, oneWay: true },
+          { x: 375, y: 472, w: 46, h: 80, oneWay: false },
+          { x: 859, y: 472, w: 46, h: 80, oneWay: false }
         ],
         ladders: [
-          { x: 345, y: 392, w: 42, h: 134 },
-          { x: 545, y: 298, w: 42, h: 228 },
-          { x: 890, y: 392, w: 42, h: 134 }
+          { x: 530, y: 418, w: 42, h: 134 },
+          { x: 708, y: 418, w: 42, h: 134 },
+          { x: 575, y: 262, w: 42, h: 156 }
+        ],
+        rechargeZones: [
+          { id: 'rz-grand-floor', x: 590, y: 552, w: 100, label: 'SAFE CHARGE PAD', energyRegenRate: 30, pressureReliefRate: 22 }
         ],
         cisterns: [
-          { id: 'c8-w', label: 'Core West', x: 373, bottomY: 392, w: 66, h: 72, targetVolume: 135 },
-          { id: 'c8-al', label: 'Apex Left', x: 472, bottomY: 298, w: 64, h: 68, targetVolume: 105 },
-          { id: 'c8-ar', label: 'Apex Right', x: 784, bottomY: 298, w: 64, h: 68, targetVolume: 105 },
-          { id: 'c8-e', label: 'Core East', x: 826, bottomY: 392, w: 66, h: 72, targetVolume: 135 }
+          { id: 'c8-lw', label: 'S1 West', x: 266, bottomY: 552, w: 66, h: 72, targetVolume: 100, stageOrder: 1 },
+          { id: 'c8-le', label: 'S1 East', x: 948, bottomY: 552, w: 66, h: 72, targetVolume: 100, stageOrder: 1 },
+          { id: 'c8-mw', label: 'S2 Split W', x: 451, bottomY: 418, w: 66, h: 68, targetVolume: 90, stageOrder: 2, requiresCisternIds: ['c8-lw'] },
+          { id: 'c8-me', label: 'S2 Split E', x: 763, bottomY: 418, w: 66, h: 68, targetVolume: 90, stageOrder: 2, requiresCisternIds: ['c8-le'] },
+          { id: 'c8-master', label: 'Grand Master', x: 646, bottomY: 262, w: 84, h: 82, targetVolume: 140, stageOrder: 3, isMaster: true, requiresCisternIds: ['c8-mw', 'c8-me'] }
         ],
         pumps: [
           {
             id: 'p8-west',
-            label: 'Core West Screw',
-            x: 245,
-            y: 392,
-            initialAngleDeg: -60,
+            label: 'Feeder W',
+            x: 135,
+            y: 552,
+            initialAngleDeg: -58,
             minAngleDeg: -70,
             maxAngleDeg: -18,
-            tiltSpeedDeg: 40,
+            tiltSpeedDeg: 44,
             length: 175,
             requiredDirection: 'CW',
-            minLiftRpm: 38,
-            optimalRpmMin: 60,
-            optimalRpmMax: 95,
-            maxRpm: 122,
-            torqueAccel: 16,
-            damping: 3.7,
-            pitchTurns: 6,
+            minLiftRpm: 36,
+            optimalRpmMin: 56,
+            optimalRpmMax: 84,
+            maxRpm: 114,
+            torqueAccel: 15.5,
+            damping: 3.3,
+            pitchTurns: 5.5,
             alignmentTargets: [
-              { cisternId: 'c8-w', targetAngleDeg: -36, toleranceDeg: 4 }
-            ]
-          },
-          {
-            id: 'p8-apex',
-            label: 'Archimedes Apex',
-            x: 660,
-            y: 298,
-            initialAngleDeg: -90,
-            minAngleDeg: -158,
-            maxAngleDeg: -22,
-            tiltSpeedDeg: 64,
-            length: 165,
-            requiredDirection: 'CCW',
-            minLiftRpm: 40,
-            optimalRpmMin: 64,
-            optimalRpmMax: 98,
-            maxRpm: 125,
-            torqueAccel: 16,
-            damping: 3.8,
-            pitchTurns: 6.5,
-            alignmentTargets: [
-              { cisternId: 'c8-al', targetAngleDeg: -146, toleranceDeg: 4 },
-              { cisternId: 'c8-ar', targetAngleDeg: -34, toleranceDeg: 4 }
+              { cisternId: 'c8-lw', targetAngleDeg: -34, toleranceDeg: 4.0 }
             ]
           },
           {
             id: 'p8-east',
-            label: 'Core East Screw',
-            x: 1020,
-            y: 392,
-            initialAngleDeg: -118,
-            minAngleDeg: -162,
+            label: 'Feeder E',
+            x: 1145,
+            y: 552,
+            initialAngleDeg: -120,
+            minAngleDeg: -164,
             maxAngleDeg: -110,
-            tiltSpeedDeg: 40,
+            tiltSpeedDeg: 44,
             length: 175,
+            requiredDirection: 'CCW',
+            minLiftRpm: 36,
+            optimalRpmMin: 56,
+            optimalRpmMax: 84,
+            maxRpm: 114,
+            torqueAccel: 15.5,
+            damping: 3.3,
+            pitchTurns: 5.5,
+            alignmentTargets: [
+              { cisternId: 'c8-le', targetAngleDeg: -146, toleranceDeg: 4.0 }
+            ]
+          },
+          {
+            id: 'p8-split',
+            label: 'Twin Split',
+            x: 640,
+            y: 418,
+            initialAngleDeg: -90,
+            minAngleDeg: -160,
+            maxAngleDeg: -20,
+            tiltSpeedDeg: 64,
+            length: 165,
             requiredDirection: 'CCW',
             minLiftRpm: 38,
             optimalRpmMin: 60,
-            optimalRpmMax: 95,
-            maxRpm: 122,
+            optimalRpmMax: 88,
+            maxRpm: 118,
             torqueAccel: 16,
-            damping: 3.7,
+            damping: 3.4,
             pitchTurns: 6,
             alignmentTargets: [
-              { cisternId: 'c8-e', targetAngleDeg: -144, toleranceDeg: 4 }
+              { cisternId: 'c8-mw', targetAngleDeg: -146, toleranceDeg: 4.0 },
+              { cisternId: 'c8-me', targetAngleDeg: -34, toleranceDeg: 4.0 }
+            ]
+          },
+          {
+            id: 'p8-master',
+            label: 'Grand Master',
+            x: 525,
+            y: 262,
+            initialAngleDeg: -58,
+            minAngleDeg: -70,
+            maxAngleDeg: -16,
+            tiltSpeedDeg: 44,
+            length: 170,
+            requiredDirection: 'CW',
+            minLiftRpm: 42,
+            optimalRpmMin: 64,
+            optimalRpmMax: 92,
+            maxRpm: 122,
+            torqueAccel: 16.5,
+            damping: 3.4,
+            pitchTurns: 6.5,
+            alignmentTargets: [
+              { cisternId: 'c8-master', targetAngleDeg: -32, toleranceDeg: 3.8 }
             ]
           }
         ],
         vents: [
           {
-            id: 'v8-a',
-            x: 315,
-            y: 392,
+            id: 'v8-w',
+            x: 210,
+            y: 552,
             width: 44,
-            plumeHeight: 114,
-            inactiveDuration: 5.6,
-            warningDuration: 2.1,
-            activeDuration: 2.1,
-            initialOffset: 0.8,
-            pumpInterruptRadius: 96
+            plumeHeight: 116,
+            inactiveDuration: 4.8,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 0.6,
+            pumpInterruptRadius: 94,
+            phasePattern: [
+              { inactiveDuration: 4.8, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 5.5, warningDuration: 2.1, activeDuration: 1.9 }
+            ]
           },
           {
-            id: 'v8-b',
-            x: 732,
-            y: 298,
+            id: 'v8-e',
+            x: 1070,
+            y: 552,
             width: 44,
-            plumeHeight: 110,
-            inactiveDuration: 6.0,
-            warningDuration: 2.1,
-            activeDuration: 2.1,
-            initialOffset: 3.6,
-            pumpInterruptRadius: 96
+            plumeHeight: 116,
+            inactiveDuration: 4.8,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 3.2,
+            pumpInterruptRadius: 94,
+            phasePattern: [
+              { inactiveDuration: 4.8, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 5.4, warningDuration: 2.1, activeDuration: 2.0 }
+            ]
           },
           {
-            id: 'v8-c',
-            x: 948,
-            y: 392,
+            id: 'v8-mid',
+            x: 722,
+            y: 418,
+            width: 42,
+            plumeHeight: 108,
+            inactiveDuration: 5.2,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 5.0,
+            pumpInterruptRadius: 94,
+            phasePattern: [
+              { inactiveDuration: 5.2, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 4.2, warningDuration: 2.2, activeDuration: 2.0 }
+            ]
+          },
+          {
+            id: 'v8-apex',
+            x: 472,
+            y: 262,
+            width: 42,
+            plumeHeight: 104,
+            inactiveDuration: 5.4,
+            warningDuration: 2.2,
+            activeDuration: 1.9,
+            initialOffset: 1.8,
+            pumpInterruptRadius: 86
+          },
+          {
+            id: 'v8-center',
+            x: 768,
+            y: 552,
             width: 44,
-            plumeHeight: 114,
-            inactiveDuration: 5.6,
+            plumeHeight: 118,
+            inactiveDuration: 5.0,
             warningDuration: 2.1,
-            activeDuration: 2.1,
-            initialOffset: 6.4,
-            pumpInterruptRadius: 96
+            activeDuration: 1.9,
+            initialOffset: 4.1,
+            pumpInterruptRadius: 0
           }
         ]
       }
@@ -1877,6 +1962,16 @@
       ctx.fillStyle = glowGrad;
       ctx.fillRect(0, 0, width, height);
 
+      if (levelData.isGrandFinale) {
+        const apexPulse = 0.14 + Math.sin(waveTime * 2.4) * 0.05;
+        const apexAura = ctx.createRadialGradient(width * 0.5, 220, 20, width * 0.5, 240, 460);
+        apexAura.addColorStop(0, `rgba(255, 209, 102, ${apexPulse.toFixed(3)})`);
+        apexAura.addColorStop(0.5, 'rgba(255, 110, 32, 0.08)');
+        apexAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = apexAura;
+        ctx.fillRect(0, 0, width, height);
+      }
+
       if (showGrid) this._renderCalibrationGrid(ctx, width, height, palette.gridLine);
       this._renderCavernSilhouettes(ctx, width, height, palette, levelData);
 
@@ -2153,6 +2248,7 @@
       this.isTargeted = false;
       this.isComplete = false;
       this.stageOrder = config.stageOrder || 1;
+      this.isMaster = Boolean(config.isMaster);
       this.requiresCisternIds = Array.isArray(config.requiresCisternIds) ? config.requiresCisternIds : [];
       this.isSequenceLocked = this.requiresCisternIds.length > 0;
     }
@@ -2253,18 +2349,26 @@
 
       ctx.save();
 
-      // 1. Cistern stone/iron body with green success or warning outline
-      ctx.fillStyle = 'rgba(13, 15, 22, 0.92)';
+      // 1. Cistern stone/iron body with green success, master gold trim, or warning outline
+      ctx.fillStyle = this.isMaster ? 'rgba(24, 16, 12, 0.96)' : 'rgba(13, 15, 22, 0.92)';
       ctx.strokeStyle = this.warningFlashTimer > 0
         ? p.errorRed
         : this.successFlashTimer > 0 || this.isComplete
           ? p.successGreen
-          : this.isTargeted
-            ? '#38bdf8'
-            : '#604b47';
-      ctx.lineWidth = this.isComplete || this.successFlashTimer > 0 || this.warningFlashTimer > 0 ? 2.4 : 1.75;
+          : this.isMaster && !this.isSequenceLocked
+            ? '#ffd166'
+            : this.isTargeted
+              ? '#38bdf8'
+              : '#604b47';
+      ctx.lineWidth = this.isMaster || this.isComplete || this.successFlashTimer > 0 || this.warningFlashTimer > 0 ? 2.6 : 1.75;
       ctx.fillRect(this.x, this.y, this.w, this.h);
       ctx.strokeRect(this.x, this.y, this.w, this.h);
+
+      if (this.isMaster) {
+        ctx.strokeStyle = this.isComplete ? '#52d681' : 'rgba(255, 209, 102, 0.5)';
+        ctx.lineWidth = 1.25;
+        ctx.strokeRect(this.x - 4, this.y - 4, this.w + 8, this.h + 8);
+      }
 
       // Green success highlight inside cistern on delivery
       if (this.successFlashTimer > 0) {
@@ -4951,6 +5055,8 @@
       this.parcels = [];
       this._parcelIdSeq = 1;
       this.chamberWaterComplete = false;
+      this.victoryAnimTimer = 0;
+      this._victoryBurstAccum = 0;
 
       this.pumps.forEach((pump) => {
         const reservoir = new WaterReservoir(pump, this.waterPhysics.reservoirParcels);
@@ -5096,6 +5202,18 @@
 
     update(dt, input, canvasEl, elapsedTime) {
       if (this.chamberFailed) return;
+      if (this.chamberWaterComplete && this.levelData.isGrandFinale) {
+        this.victoryAnimTimer += dt;
+        this._victoryBurstAccum += dt;
+        if (this._victoryBurstAccum >= 0.18) {
+          this._victoryBurstAccum = 0;
+          const master = this.cisterns.find((c) => c.isMaster) || this.cisterns[this.cisterns.length - 1];
+          if (master) {
+            this.spawnWaterSplash(master.getCenterX(), master.getMouthY() + 10, 8, '#ffd166');
+            this._spawnInteractionSparks(master.getCenterX() + (Math.random() - 0.5) * 70, master.getMouthY() - 10);
+          }
+        }
+      }
       if (!this.chamberWaterComplete) {
         this.chamberTimer += dt;
         if (this.timeRemaining !== null) {
@@ -5138,6 +5256,7 @@
         if (input.wasKeyJustPressed('Digit1')) nextSlotIndex = 0;
         else if (input.wasKeyJustPressed('Digit2')) nextSlotIndex = 1;
         else if (input.wasKeyJustPressed('Digit3')) nextSlotIndex = 2;
+        else if (input.wasKeyJustPressed('Digit4')) nextSlotIndex = 3;
         else if (input.wasKeyJustPressed('Tab')) {
           const curIdx = this.pumps.indexOf(this.selectedPump);
           nextSlotIndex = (curIdx + 1) % this.pumps.length;
@@ -5541,6 +5660,10 @@
       }
 
       this._renderSplashes(ctx);
+
+      if (this.chamberWaterComplete && this.levelData.isGrandFinale) {
+        this._renderGrandVictoryOverlay(ctx, elapsedTime);
+      }
       this._renderSparks(ctx);
     }
 
@@ -5656,6 +5779,47 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(`⚠ OVERPRESSURE RUPTURE IN ${rem.toFixed(1)}s! STOP OVER-REV!`, 640, b.top + 22);
       }
+      ctx.restore();
+    }
+
+    _renderGrandVictoryOverlay(ctx, elapsedTime) {
+      const master = this.cisterns.find((c) => c.isMaster) || this.cisterns[this.cisterns.length - 1];
+      if (!master) return;
+
+      const cx = master.getCenterX();
+      const cy = master.getMouthY() + master.h * 0.5;
+      const t = this.victoryAnimTimer;
+      const ringRadius = (t * 240) % 420;
+      const ringAlpha = Math.max(0, 1 - ringRadius / 420) * 0.72;
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 209, 102, ${ringAlpha.toFixed(2)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const secondRing = ((t + 0.8) * 240) % 420;
+      const secondAlpha = Math.max(0, 1 - secondRing / 420) * 0.55;
+      ctx.strokeStyle = `rgba(82, 214, 129, ${secondAlpha.toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, secondRing, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const bannerAlpha = Math.min(1, t * 2.2);
+      ctx.globalAlpha = bannerAlpha;
+      ctx.fillStyle = 'rgba(18, 12, 8, 0.90)';
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.fillRect(640 - 245, 58, 490, 36);
+      ctx.strokeRect(640 - 245, 58, 490, 36);
+
+      ctx.fillStyle = Math.floor(elapsedTime * 6) % 2 === 0 ? '#ffd166' : '#7eeaa4';
+      ctx.font = '800 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('★ GRAND ARCHIMEDES MASTER CISTERN EQUILIBRIUM ★', 640, 76);
       ctx.restore();
     }
 
@@ -5965,30 +6129,56 @@
       if (this._completionModalTimer !== null) {
         clearTimeout(this._completionModalTimer);
       }
+      const delayMs = this.levels[levelId - 1] && this.levels[levelId - 1].isGrandFinale ? 2200 : 550;
       this._completionModalTimer = setTimeout(() => {
         this._completionModalTimer = null;
         if (this.mode === 'playing' && this.scene && this.scene.levelData.id === levelId) {
           this._showCompletionModal(levelId);
         }
-      }, 550);
+      }, delayMs);
+    }
+
+    _calculateFinalePerformance() {
+      const progress = this.scene ? this.scene.getTotalWaterProgress() : { delivered: 520 };
+      const res = this.scene ? this.scene.resources : null;
+      const timeLeft = this.scene && this.scene.timeRemaining !== null
+        ? Math.max(0, Math.round(this.scene.timeRemaining))
+        : 0;
+      const pressurePts = res ? res.getPressurePercent() * 15 : 800;
+      const energyPts = res ? res.getEnergyPercent() * 15 : 800;
+      const campaignBonus = 2000;
+      const totalScore = Math.round(progress.delivered * 10 + timeLeft * 45 + pressurePts + energyPts + campaignBonus);
+
+      let rating = 'C • VOLCANO SURVIVOR';
+      if (totalScore >= 10500) rating = 'S • GRAND ARCHIMEDES';
+      else if (totalScore >= 9000) rating = 'A • MASTER ENGINEER';
+      else if (totalScore >= 7500) rating = 'B • CHAMBER ADEPT';
+
+      return { totalScore, rating };
     }
 
     _showCompletionModal(levelId) {
       const overlay = this.ui.levelCompleteOverlay;
       if (!overlay) return;
       const level = this.levels[levelId - 1];
+      const isFinale = levelId === this.config.totalLevels;
       const progress = this.scene ? this.scene.getTotalWaterProgress() : { delivered: 0, target: 0 };
       const totalSec = this.scene ? Math.floor(this.scene.chamberTimer) : 0;
       const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
       const secs = String(totalSec % 60).padStart(2, '0');
 
+      if (this.ui.completeCard) {
+        this.ui.completeCard.classList.toggle('is-grand-finale', isFinale);
+      }
       if (this.ui.completeTitle && level) {
-        this.ui.completeTitle.textContent = `Level ${level.id}: ${level.name} Complete!`;
+        this.ui.completeTitle.textContent = isFinale
+          ? 'MAGMA ARCHIMEDES CONQUERED!'
+          : `Level ${level.id}: ${level.name} Complete!`;
       }
       if (this.ui.completeSubtitle) {
-        this.ui.completeSubtitle.textContent = levelId < this.config.totalLevels
-          ? `Chamber ${levelId + 1} (${this.levels[levelId].name}) is now unlocked!`
-          : 'All eight volcanic chambers have reached equilibrium!';
+        this.ui.completeSubtitle.textContent = isFinale
+          ? 'You mastered every screw pump, vent surge, fog shroud, pressure vessel, and the Grand Master Cistern!'
+          : `Chamber ${levelId + 1} (${this.levels[levelId].name}) is now unlocked!`;
       }
       if (this.ui.completeWater) {
         this.ui.completeWater.textContent = `${progress.delivered} / ${progress.target} L`;
@@ -5996,10 +6186,29 @@
       if (this.ui.completeTime) {
         this.ui.completeTime.textContent = `${mins}:${secs}`;
       }
+      if (this.ui.completeFinaleStats) {
+        this.ui.completeFinaleStats.classList.toggle('hidden', !isFinale);
+        if (isFinale) {
+          const perf = this._calculateFinalePerformance();
+          if (this.ui.completeScore) {
+            this.ui.completeScore.textContent = `${perf.totalScore.toLocaleString()} PTS`;
+          }
+          if (this.ui.completeRating) {
+            this.ui.completeRating.textContent = perf.rating;
+          }
+        }
+      }
       if (this.ui.btnNextLevel) {
-        this.ui.btnNextLevel.textContent = levelId < this.config.totalLevels
-          ? `Continue to Level ${levelId + 1} →`
-          : 'Return to Main Menu';
+        this.ui.btnNextLevel.classList.toggle('hidden', isFinale);
+        if (!isFinale) {
+          this.ui.btnNextLevel.textContent = `Continue to Level ${levelId + 1} →`;
+        }
+      }
+      if (this.ui.btnCompleteReplayAll) {
+        this.ui.btnCompleteReplayAll.classList.toggle('hidden', !isFinale);
+      }
+      if (this.ui.btnCompleteRestart) {
+        this.ui.btnCompleteRestart.textContent = isFinale ? 'Replay Level 8' : 'Restart Level';
       }
 
       overlay.classList.remove('hidden');
@@ -6718,11 +6927,16 @@
         tutorialDots: document.getElementById('tutorial-dots'),
         tutorialText: document.getElementById('tutorial-text'),
         levelCompleteOverlay: document.getElementById('level-complete-overlay'),
+        completeCard: document.querySelector('#level-complete-overlay .complete-card'),
         completeTitle: document.getElementById('complete-title'),
         completeSubtitle: document.getElementById('complete-subtitle'),
         completeWater: document.getElementById('complete-water'),
         completeTime: document.getElementById('complete-time'),
+        completeFinaleStats: document.getElementById('complete-finale-stats'),
+        completeScore: document.getElementById('complete-score'),
+        completeRating: document.getElementById('complete-rating'),
         btnNextLevel: document.getElementById('btn-next-level'),
+        btnCompleteReplayAll: document.getElementById('btn-complete-replay-all'),
         btnCompleteRestart: document.getElementById('btn-complete-restart'),
         btnCompleteMenu: document.getElementById('btn-complete-menu'),
         levelFailedOverlay: document.getElementById('level-failed-overlay'),
@@ -6963,6 +7177,9 @@
             this.enterMenu('main-menu');
           }
         });
+      }
+      if (this.ui.btnCompleteReplayAll) {
+        this.ui.btnCompleteReplayAll.addEventListener('click', () => this.startLevel(1));
       }
       if (this.ui.btnCompleteRestart) {
         this.ui.btnCompleteRestart.addEventListener('click', () => this.reset());

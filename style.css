@@ -1199,6 +1199,25 @@ body.mode-menu .tutorial-banner {
   color: #7eeaa4;
 }
 
+.complete-card.is-grand-finale {
+  width: min(500px, 100%);
+  border-color: rgba(255, 209, 102, 0.72);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.86), 0 0 44px rgba(255, 183, 77, 0.28);
+}
+
+.complete-card.is-grand-finale .complete-kicker {
+  color: #ffd166;
+}
+
+.complete-stat-gold {
+  border-color: rgba(255, 209, 102, 0.42);
+  background: rgba(34, 24, 12, 0.85);
+}
+
+.complete-stat-gold .stat-value {
+  color: #ffd166;
+}
+
 .complete-actions {
   flex-direction: column;
 }
