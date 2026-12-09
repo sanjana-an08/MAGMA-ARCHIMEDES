@@ -191,6 +191,37 @@ body.mode-playing .menu-overlay {
   gap: 0.45rem;
 }
 
+.cistern-lanes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.12rem;
+}
+
+.cistern-lanes:empty {
+  display: none;
+}
+
+.cistern-lane-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.4rem;
+  border-radius: 4px;
+  background: rgba(18, 22, 32, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #bae6fd;
+}
+
+.cistern-lane-pill.is-done {
+  border-color: rgba(82, 214, 129, 0.55);
+  background: rgba(20, 44, 30, 0.85);
+  color: #7eeaa4;
+}
+
 @keyframes hudPulseWarn {
   0%, 100% {
     box-shadow: 0 0 8px rgba(255, 92, 92, 0.22);
@@ -1112,6 +1143,16 @@ body.mode-menu .tutorial-banner {
 
 .error-card h2 {
   color: var(--status-error);
+}
+
+.failed-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--status-error);
+  margin-bottom: 0.35rem;
 }
 
 /* 8-Level In-Game Strip */

@@ -54,6 +54,7 @@
       name: 'The First Rotation',
       subtitle: 'Tutorial: Alignment, Rotation & Vent Timing',
       isTutorial: true,
+      timeLimitSeconds: 180,
       magmaDensity: 2.6,
       magmaBaseHeight: 0.80,
       ambientTempC: 940,
@@ -145,8 +146,9 @@
     },
     {
       id: 2,
-      name: 'Obsidian Locks',
-      subtitle: 'Counterweight & Equilibrium',
+      name: 'Split Waterways',
+      subtitle: 'Two Independent Water Lanes & Far-Side Fog',
+      timeLimitSeconds: 110,
       magmaDensity: 2.75,
       magmaBaseHeight: 0.79,
       ambientTempC: 985,
@@ -161,13 +163,14 @@
         buoyancyDrag: 6.2
       },
       fogConfig: {
-        maxDensity: 0.48,
-        driftSpeed: 36,
-        clearDuration: 7.5,
-        warningDuration: 2.4,
-        fadeDuration: 2.0,
-        thickDuration: 5.0,
-        initialOffset: 2.0
+        maxDensity: 0.56,
+        driftSpeed: 38,
+        clearDuration: 6.5,
+        warningDuration: 2.2,
+        fadeDuration: 1.8,
+        thickDuration: 5.5,
+        initialOffset: 1.5,
+        focusZone: { xMin: 665, xMax: 1144 }
       },
       resources: {
         maxEnergy: 100,
@@ -184,20 +187,25 @@
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 534 },
-        spawn: { x: 640, y: 534 },
+        spawn: { x: 205, y: 408 },
+        laneLabels: [
+          { x: 345, y: 104, text: 'LANE 1 • WEST CHANNEL' },
+          { x: 920, y: 104, text: 'LANE 2 • EAST CHANNEL' }
+        ],
         platforms: [
           { x: 136, y: 534, w: 1008, h: 42, oneWay: false },
-          { x: 200, y: 408, w: 285, h: 20, oneWay: true },
-          { x: 790, y: 408, w: 280, h: 20, oneWay: true },
-          { x: 575, y: 472, w: 130, h: 62, oneWay: false }
+          { x: 185, y: 408, w: 295, h: 20, oneWay: true },
+          { x: 604, y: 446, w: 72, h: 88, oneWay: false },
+          { x: 495, y: 382, w: 290, h: 20, oneWay: true }
         ],
         ladders: [
-          { x: 410, y: 408, w: 42, h: 126 },
-          { x: 810, y: 408, w: 42, h: 126 }
+          { x: 420, y: 408, w: 42, h: 126 },
+          { x: 505, y: 382, w: 42, h: 152 },
+          { x: 740, y: 382, w: 42, h: 152 }
         ],
         cisterns: [
           { id: 'c2-w', label: 'West Cistern', x: 409, bottomY: 408, w: 66, h: 72, targetVolume: 100 },
-          { id: 'c2-e', label: 'East Cistern', x: 781, bottomY: 534, w: 66, h: 72, targetVolume: 100 }
+          { id: 'c2-e', label: 'East Cistern', x: 791, bottomY: 534, w: 66, h: 72, targetVolume: 100 }
         ],
         pumps: [
           {
@@ -205,16 +213,16 @@
             label: 'West Lock Screw',
             x: 270,
             y: 408,
-            initialAngleDeg: -56,
+            initialAngleDeg: -58,
             minAngleDeg: -68,
             maxAngleDeg: -18,
             tiltSpeedDeg: 44,
             length: 180,
             requiredDirection: 'CW',
-            minLiftRpm: 24,
-            optimalRpmMin: 42,
-            optimalRpmMax: 74,
-            maxRpm: 95,
+            minLiftRpm: 28,
+            optimalRpmMin: 46,
+            optimalRpmMax: 78,
+            maxRpm: 98,
             torqueAccel: 13,
             damping: 2.9,
             pitchTurns: 4.5,
@@ -225,37 +233,37 @@
           {
             id: 'p2-east',
             label: 'East Lock Screw',
-            x: 990,
+            x: 1000,
             y: 534,
-            initialAngleDeg: -124,
+            initialAngleDeg: -122,
             minAngleDeg: -162,
             maxAngleDeg: -112,
             tiltSpeedDeg: 44,
             length: 185,
             requiredDirection: 'CCW',
-            minLiftRpm: 26,
-            optimalRpmMin: 45,
-            optimalRpmMax: 78,
-            maxRpm: 100,
+            minLiftRpm: 32,
+            optimalRpmMin: 50,
+            optimalRpmMax: 84,
+            maxRpm: 104,
             torqueAccel: 13,
-            damping: 3.0,
+            damping: 3.1,
             pitchTurns: 5,
             alignmentTargets: [
-              { cisternId: 'c2-e', targetAngleDeg: -148, toleranceDeg: 5.5 }
+              { cisternId: 'c2-e', targetAngleDeg: -148, toleranceDeg: 5.0 }
             ]
           }
         ],
         vents: [
           {
             id: 'v2-a',
-            x: 525,
+            x: 545,
             y: 534,
             width: 46,
             plumeHeight: 118,
-            inactiveDuration: 5.5,
-            warningDuration: 2.2,
+            inactiveDuration: 5.2,
+            warningDuration: 2.1,
             activeDuration: 2.1,
-            initialOffset: 0.8,
+            initialOffset: 0.6,
             pumpInterruptRadius: 0
           },
           {
@@ -264,10 +272,10 @@
             y: 534,
             width: 46,
             plumeHeight: 122,
-            inactiveDuration: 6.2,
-            warningDuration: 2.3,
+            inactiveDuration: 5.8,
+            warningDuration: 2.2,
             activeDuration: 2.0,
-            initialOffset: 4.0,
+            initialOffset: 3.6,
             pumpInterruptRadius: 105
           }
         ]
@@ -2504,6 +2512,7 @@
       this.fadeDuration = cfg.fadeDuration ?? 1.8;
       this.thickDuration = cfg.thickDuration ?? 5.5;
       this.initialOffset = cfg.initialOffset ?? 0;
+      this.focusZone = cfg.focusZone || null;
 
       this.cycleDuration =
         this.clearDuration +
@@ -2546,9 +2555,21 @@
       });
     }
 
-    getTargetVisibility() {
+    _getZoneMultiplier(x) {
+      if (!this.focusZone || typeof x !== 'number') return 1;
+      const { xMin, xMax } = this.focusZone;
+      const feather = 90;
+      if (x >= xMin && x <= xMax) return 1;
+      if (x < xMin - feather || x > xMax + feather) return 0.18;
+      const dist = x < xMin ? (xMin - x) : (x - xMax);
+      const t = 1 - Math.min(1, dist / feather);
+      return 0.18 + t * 0.82;
+    }
+
+    getTargetVisibility(targetX = null) {
+      const effectiveDensity = this.currentDensity * this._getZoneMultiplier(targetX);
       // As density nears ~0.88, target indicators become heavily obscured (~0.10 alpha)
-      return Math.max(0.08, 1 - this.currentDensity * 0.98);
+      return Math.max(0.08, 1 - effectiveDensity * 0.98);
     }
 
     update(dt, elapsedTime) {
@@ -2617,11 +2638,24 @@
       // 1. Gradual ambient visibility veil
       if (this.currentDensity > 0.01) {
         const veilAlpha = this.currentDensity * 0.68;
-        const veilGrad = ctx.createLinearGradient(0, b.top, 0, b.bottom);
-        veilGrad.addColorStop(0, `rgba(14, 10, 12, ${veilAlpha.toFixed(3)})`);
-        veilGrad.addColorStop(0.65, `rgba(26, 15, 16, ${(veilAlpha * 0.92).toFixed(3)})`);
-        veilGrad.addColorStop(1, `rgba(52, 22, 16, ${(veilAlpha * 0.72).toFixed(3)})`);
-        ctx.fillStyle = veilGrad;
+        if (this.focusZone) {
+          const arenaW = (b.right - b.left) + 24;
+          const xStart = b.left - 12;
+          const veilGrad = ctx.createLinearGradient(xStart, 0, xStart + arenaW, 0);
+          const normMin = Math.max(0.05, Math.min(0.95, (this.focusZone.xMin - xStart) / arenaW));
+          const normSoft = Math.max(0.02, normMin - 0.10);
+          veilGrad.addColorStop(0, `rgba(18, 11, 13, ${(veilAlpha * 0.16).toFixed(3)})`);
+          veilGrad.addColorStop(normSoft, `rgba(18, 11, 13, ${(veilAlpha * 0.22).toFixed(3)})`);
+          veilGrad.addColorStop(normMin, `rgba(24, 14, 15, ${veilAlpha.toFixed(3)})`);
+          veilGrad.addColorStop(1, `rgba(38, 18, 16, ${(veilAlpha * 1.05).toFixed(3)})`);
+          ctx.fillStyle = veilGrad;
+        } else {
+          const veilGrad = ctx.createLinearGradient(0, b.top, 0, b.bottom);
+          veilGrad.addColorStop(0, `rgba(14, 10, 12, ${veilAlpha.toFixed(3)})`);
+          veilGrad.addColorStop(0.65, `rgba(26, 15, 16, ${(veilAlpha * 0.92).toFixed(3)})`);
+          veilGrad.addColorStop(1, `rgba(52, 22, 16, ${(veilAlpha * 0.72).toFixed(3)})`);
+          ctx.fillStyle = veilGrad;
+        }
         ctx.fillRect(b.left - 12, b.top, (b.right - b.left) + 24, (b.bottom - b.top) + 46);
       }
 
@@ -2630,7 +2664,8 @@
         const c = this.clouds[i];
         const bobY = Math.sin(elapsedTime * 0.9 + c.bobPhase) * 8;
         const py = c.y + bobY;
-        const alpha = Math.min(0.82, this.currentDensity * c.alpha);
+        const zoneWeight = this._getZoneMultiplier(c.x);
+        const alpha = Math.min(0.82, this.currentDensity * c.alpha * zoneWeight);
         if (alpha <= 0.01) continue;
 
         const radGrad = ctx.createRadialGradient(c.x, py, c.radius * 0.15, c.x, py, c.radius);
@@ -4467,10 +4502,11 @@
    * alignment points, multiple pumps, reservoirs, parcels, and multiple target cisterns.
    */
   class LevelScene {
-    constructor(levelData, sfx, onAllCisternsFilled) {
+    constructor(levelData, sfx, onAllCisternsFilled, onTimeExpired) {
       this.levelData = levelData;
       this.sfx = sfx;
       this.onAllCisternsFilled = onAllCisternsFilled;
+      this.onTimeExpired = onTimeExpired || null;
       this.layout = levelData.layout;
       this.waterPhysics = levelData.waterPhysics;
       this.player = new Player(this.layout.spawn.x, this.layout.spawn.y);
@@ -4485,6 +4521,9 @@
       this.resources = new ResourceManager(levelData.resources);
       this.tutorial = levelData.isTutorial ? new TutorialDirector() : null;
       this.chamberTimer = 0;
+      this.timeLimitSeconds = levelData.timeLimitSeconds || null;
+      this.timeRemaining = this.timeLimitSeconds;
+      this.chamberFailed = false;
       this.reservoirs = [];
       this.parcels = [];
       this._parcelIdSeq = 1;
@@ -4620,8 +4659,19 @@
     }
 
     update(dt, input, canvasEl, elapsedTime) {
+      if (this.chamberFailed) return;
       if (!this.chamberWaterComplete) {
         this.chamberTimer += dt;
+        if (this.timeRemaining !== null) {
+          this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+          if (this.timeRemaining <= 0) {
+            this.chamberFailed = true;
+            if (this.onTimeExpired) {
+              this.onTimeExpired(this.levelData.id);
+            }
+            return;
+          }
+        }
       }
       this.player.update(dt, input, this.layout);
 
@@ -4873,8 +4923,27 @@
     }
 
     render(ctx, elapsedTime) {
-      const targetVisibility = this.fog ? this.fog.getTargetVisibility() : 1;
       const fogWarning = this.fog ? this.fog.isWarning : false;
+
+      if (this.layout.laneLabels && this.layout.laneLabels.length > 0) {
+        ctx.save();
+        ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < this.layout.laneLabels.length; i += 1) {
+          const tag = this.layout.laneLabels[i];
+          ctx.fillStyle = 'rgba(20, 12, 10, 0.72)';
+          ctx.strokeStyle = 'rgba(255, 138, 61, 0.28)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(tag.x - 98, tag.y - 12, 196, 24, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffbe82';
+          ctx.fillText(tag.text, tag.x, tag.y);
+        }
+        ctx.restore();
+      }
 
       this._renderPlatforms(ctx);
       this._renderLadders(ctx);
@@ -4884,10 +4953,14 @@
       }
 
       for (let i = 0; i < this.pumps.length; i += 1) {
-        this.pumps[i].renderBack(ctx, elapsedTime, this.cisternsById, targetVisibility, fogWarning);
+        const p = this.pumps[i];
+        const pumpVis = this.fog ? this.fog.getTargetVisibility(p.x) : 1;
+        p.renderBack(ctx, elapsedTime, this.cisternsById, pumpVis, fogWarning);
       }
       for (let i = 0; i < this.cisterns.length; i += 1) {
-        this.cisterns[i].render(ctx, elapsedTime, targetVisibility, fogWarning);
+        const c = this.cisterns[i];
+        const cisternVis = this.fog ? this.fog.getTargetVisibility(c.x + c.w * 0.5) : 1;
+        c.render(ctx, elapsedTime, cisternVis, fogWarning);
       }
 
       for (let i = 0; i < this.reservoirs.length; i += 1) {
@@ -5140,6 +5213,7 @@
       this.mode = 'menu';
       this.setPaused(false);
       this._hideCompletionModal();
+      this._hideFailedModal();
       this._hideTutorialBanner();
       if (this.canvas) this.canvas.style.cursor = 'default';
       document.body.classList.remove('mode-playing');
@@ -5211,6 +5285,7 @@
 
       if (this.ui.pauseOverlay) this.ui.pauseOverlay.classList.add('hidden');
       this._hideCompletionModal();
+      this._hideFailedModal();
       if (this.ui.btnPause) {
         this.ui.btnPause.textContent = 'Pause';
         this.ui.btnPause.setAttribute('aria-pressed', 'false');
@@ -5281,6 +5356,29 @@
       }
     }
 
+    _handleChamberTimeExpired(levelId) {
+      this.sfx.playLocked();
+      this._setStatus('Time Expired', 'dir-wrong');
+      const level = this.levels[levelId - 1];
+      if (this.ui.failedTitle && level) {
+        this.ui.failedTitle.textContent = `Level ${level.id}: Time Expired`;
+      }
+      if (this.ui.failedSubtitle && this.scene) {
+        const progress = this.scene.getTotalWaterProgress();
+        this.ui.failedSubtitle.textContent =
+          `Delivered ${progress.delivered}/${progress.target} L (${progress.completedCisterns}/${progress.totalCisterns} cisterns). Balance both pumps before pressure collapses!`;
+      }
+      if (this.ui.levelFailedOverlay) {
+        this.ui.levelFailedOverlay.classList.remove('hidden');
+      }
+    }
+
+    _hideFailedModal() {
+      if (this.ui.levelFailedOverlay) {
+        this.ui.levelFailedOverlay.classList.add('hidden');
+      }
+    }
+
     _hideTutorialBanner() {
       this._lastTutorialStepRendered = -1;
       if (this.ui.tutorialBanner) {
@@ -5300,11 +5398,13 @@
       }
       this.currentLevelIndex = index;
       this._hideCompletionModal();
+      this._hideFailedModal();
       this._lastTutorialStepRendered = -1;
       this.scene = new LevelScene(
         this.levels[index],
         this.sfx,
-        (completedId) => this._handleChamberWaterComplete(completedId)
+        (completedId) => this._handleChamberWaterComplete(completedId),
+        (failedId) => this._handleChamberTimeExpired(failedId)
       );
       this._updateLevelUI();
       this._updatePumpAndWaterHud();
@@ -5330,6 +5430,7 @@
       this.sfx.playClick();
       this.elapsedTime = 0;
       this._hideCompletionModal();
+      this._hideFailedModal();
       this._lastTutorialStepRendered = -1;
       if (this.environment) {
         this.environment = new VolcanicEnvironment(
@@ -5344,7 +5445,8 @@
       this.scene = new LevelScene(
         this.levels[this.currentLevelIndex],
         this.sfx,
-        (completedId) => this._handleChamberWaterComplete(completedId)
+        (completedId) => this._handleChamberWaterComplete(completedId),
+        (failedId) => this._handleChamberTimeExpired(failedId)
       );
       this._updatePumpAndWaterHud();
       if (this.isPaused) this.setPaused(false);
@@ -5491,10 +5593,23 @@
       }
 
       if (this.ui.hudTimer && this.scene) {
-        const totalSec = Math.floor(this.scene.chamberTimer);
-        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-        const secs = String(totalSec % 60).padStart(2, '0');
+        const displaySec = this.scene.timeRemaining !== null
+          ? Math.ceil(this.scene.timeRemaining)
+          : Math.floor(this.scene.chamberTimer);
+        const mins = String(Math.floor(displaySec / 60)).padStart(2, '0');
+        const secs = String(displaySec % 60).padStart(2, '0');
         this.ui.hudTimer.textContent = `${mins}:${secs}`;
+        if (this.scene.timeRemaining !== null) {
+          this.ui.hudTimer.className = `telemetry-value ${
+            this.scene.timeRemaining <= 15
+              ? 'dir-wrong'
+              : this.scene.timeRemaining <= 30
+                ? 'dir-low'
+                : ''
+          }`;
+        } else {
+          this.ui.hudTimer.className = 'telemetry-value';
+        }
       }
 
       const pump = this.scene ? (this.scene.engagedPump || this.scene.selectedPump) : null;
@@ -5555,6 +5670,34 @@
         if (this.ui.hudWaterBar) {
           this.ui.hudWaterBar.style.width = `${waterPct.toFixed(1)}%`;
           this.ui.hudWaterBar.classList.toggle('is-complete', this.scene.chamberWaterComplete);
+        }
+
+        if (this.ui.hudCisternLanes) {
+          if (this.scene.cisterns.length > 1) {
+            const laneEntries = this.scene.cisterns.map((c) => {
+              const shortLabel = c.label.replace(' Cistern', '');
+              const vol = Math.round(c.deliveredVolume);
+              return {
+                done: c.isComplete,
+                text: `${shortLabel}: ${vol}/${c.targetVolume}L${c.isComplete ? ' ✓' : ''}`
+              };
+            });
+            const lanesKey = laneEntries.map((e) => `${e.done ? 1 : 0}:${e.text}`).join('|');
+            if (lanesKey !== this._lastCisternLanesKey) {
+              this._lastCisternLanesKey = lanesKey;
+              this.ui.hudCisternLanes.innerHTML = '';
+              for (let i = 0; i < laneEntries.length; i += 1) {
+                const entry = laneEntries[i];
+                const pill = document.createElement('span');
+                pill.className = `cistern-lane-pill${entry.done ? ' is-done' : ''}`;
+                pill.textContent = entry.text;
+                this.ui.hudCisternLanes.appendChild(pill);
+              }
+            }
+          } else if (this._lastCisternLanesKey !== '') {
+            this._lastCisternLanesKey = '';
+            this.ui.hudCisternLanes.innerHTML = '';
+          }
         }
 
         if (this.ui.hudObjective) {
@@ -5772,6 +5915,7 @@
         hudWaterDelivered: document.getElementById('hud-water-delivered'),
         hudWaterTarget: document.getElementById('hud-water-target'),
         hudWaterBar: document.getElementById('hud-water-bar'),
+        hudCisternLanes: document.getElementById('hud-cistern-lanes'),
         hudPressure: document.getElementById('hud-pressure'),
         hudPressureBar: document.getElementById('hud-pressure-bar'),
         hudPressureCard: document.getElementById('hud-pressure-card'),
@@ -5806,6 +5950,11 @@
         btnNextLevel: document.getElementById('btn-next-level'),
         btnCompleteRestart: document.getElementById('btn-complete-restart'),
         btnCompleteMenu: document.getElementById('btn-complete-menu'),
+        levelFailedOverlay: document.getElementById('level-failed-overlay'),
+        failedTitle: document.getElementById('failed-title'),
+        failedSubtitle: document.getElementById('failed-subtitle'),
+        btnFailedRestart: document.getElementById('btn-failed-restart'),
+        btnFailedMenu: document.getElementById('btn-failed-menu'),
         pauseOverlay: document.getElementById('pause-overlay'),
         errorBanner: document.getElementById('error-banner'),
         errorMessage: document.getElementById('error-message'),
@@ -6045,6 +6194,12 @@
       }
       if (this.ui.btnCompleteMenu) {
         this.ui.btnCompleteMenu.addEventListener('click', () => this.enterMenu('main-menu'));
+      }
+      if (this.ui.btnFailedRestart) {
+        this.ui.btnFailedRestart.addEventListener('click', () => this.reset());
+      }
+      if (this.ui.btnFailedMenu) {
+        this.ui.btnFailedMenu.addEventListener('click', () => this.enterMenu('main-menu'));
       }
       if (this.ui.btnReload) this.ui.btnReload.addEventListener('click', () => window.location.reload());
 

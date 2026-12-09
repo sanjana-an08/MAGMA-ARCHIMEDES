@@ -68,7 +68,7 @@
       </div>
 
       <div class="hud-telemetry-grid" aria-label="Live Simulation Telemetry and Resources">
-        <!-- Water Delivery Progress Bar -->
+        <!-- Water Delivery Progress Bar + Per-Cistern Breakdown -->
         <div id="hud-water-card" class="hud-meter-card" aria-live="polite">
           <div class="meter-header">
             <span class="telemetry-label">Water</span>
@@ -79,6 +79,7 @@
           <div class="meter-track">
             <div id="hud-water-bar" class="meter-fill meter-water" style="width: 0%;"></div>
           </div>
+          <div id="hud-cistern-lanes" class="cistern-lanes"></div>
         </div>
 
         <!-- Thermal Pressure Gauge Bar -->
@@ -395,6 +396,23 @@
                 Restart Level
               </button>
               <button id="btn-complete-menu" type="button" class="btn btn-secondary">
+                Main Menu
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Failed / Timeout Overlay -->
+        <div id="level-failed-overlay" class="viewport-overlay error-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="failed-title">
+          <div class="overlay-card error-card">
+            <span class="failed-kicker">Time Limit Reached</span>
+            <h2 id="failed-title">Chamber Overheated!</h2>
+            <p id="failed-subtitle">You ran out of time before filling all target cisterns. Reset and try again!</p>
+            <div class="overlay-actions complete-actions">
+              <button id="btn-failed-restart" type="button" class="btn btn-primary">
+                Restart Level
+              </button>
+              <button id="btn-failed-menu" type="button" class="btn btn-secondary">
                 Main Menu
               </button>
             </div>
