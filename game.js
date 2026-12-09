@@ -1591,10 +1591,16 @@
       this.enabled = true;
       this.ctx = null;
       this._lastWaterSoundAt = 0;
+      this._ambientNodes = null;
     }
 
     setEnabled(enabled) {
       this.enabled = Boolean(enabled);
+      if (!this.enabled) {
+        this.stopAmbient();
+      } else if (this.ctx) {
+        this.startAmbient();
+      }
     }
 
     _ensureContext() {
@@ -1603,7 +1609,74 @@
       if (!AudioCtx) return null;
       if (!this.ctx) this.ctx = new AudioCtx();
       if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (!this._ambientNodes) this.startAmbient();
       return this.ctx;
+    }
+
+    startAmbient() {
+      try {
+        if (!this.enabled || !this.ctx || this._ambientNodes) return;
+        const ctx = this.ctx;
+
+        // Low underground volcanic obsidian rumble oscillator + slow breathing LFO
+        const rumbleOsc = ctx.createOscillator();
+        const lfoOsc = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const rumbleGain = ctx.createGain();
+
+        rumbleOsc.type = 'triangle';
+        rumbleOsc.frequency.setValueAtTime(46, ctx.currentTime);
+        rumbleGain.gain.setValueAtTime(0.016, ctx.currentTime);
+
+        lfoOsc.type = 'sine';
+        lfoOsc.frequency.setValueAtTime(0.16, ctx.currentTime);
+        lfoGain.gain.setValueAtTime(0.007, ctx.currentTime);
+        lfoOsc.connect(lfoGain);
+        lfoGain.connect(rumbleGain.gain);
+
+        rumbleOsc.connect(rumbleGain);
+        rumbleGain.connect(ctx.destination);
+        rumbleOsc.start();
+        lfoOsc.start();
+
+        // Filtered subterranean thermal draft loop (2s reusable noise buffer)
+        const noiseLen = Math.floor(ctx.sampleRate * 2.0);
+        const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < noiseLen; i += 1) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.04 * white) / 1.04;
+          ch[i] = lastOut * 2.5;
+        }
+        const noiseSrc = ctx.createBufferSource();
+        noiseSrc.buffer = noiseBuf;
+        noiseSrc.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(165, ctx.currentTime);
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.018, ctx.currentTime);
+
+        noiseSrc.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noiseSrc.start();
+
+        this._ambientNodes = { rumbleOsc, lfoOsc, noiseSrc };
+      } catch (_) {}
+    }
+
+    stopAmbient() {
+      if (!this._ambientNodes) return;
+      try {
+        this._ambientNodes.rumbleOsc.stop();
+        this._ambientNodes.lfoOsc.stop();
+        this._ambientNodes.noiseSrc.stop();
+      } catch (_) {}
+      this._ambientNodes = null;
     }
 
     playTone(frequency, duration = 0.08, type = 'triangle', volume = 0.06) {
@@ -1685,10 +1758,25 @@
       this.playTone(130, 0.11, 'sawtooth', 0.04);
     }
 
-    playComplete() {
-      this.playTone(440, 0.12, 'triangle', 0.06);
-      setTimeout(() => this.playTone(587.33, 0.18, 'triangle', 0.06), 75);
-      setTimeout(() => this.playTone(783.99, 0.22, 'sine', 0.05), 160);
+    playComplete(isGrandFinale = false) {
+      if (isGrandFinale) {
+        this.playTone(392.0, 0.14, 'triangle', 0.06);
+        setTimeout(() => this.playTone(523.25, 0.14, 'triangle', 0.06), 85);
+        setTimeout(() => this.playTone(659.25, 0.16, 'triangle', 0.06), 170);
+        setTimeout(() => this.playTone(783.99, 0.22, 'sine', 0.06), 260);
+        setTimeout(() => this.playTone(1046.5, 0.34, 'sine', 0.055), 360);
+      } else {
+        this.playTone(440, 0.12, 'triangle', 0.06);
+        setTimeout(() => this.playTone(587.33, 0.18, 'triangle', 0.06), 75);
+        setTimeout(() => this.playTone(783.99, 0.22, 'sine', 0.05), 160);
+      }
+    }
+
+    playFailure() {
+      this.playTone(220, 0.14, 'sawtooth', 0.05);
+      setTimeout(() => this.playTone(164.8, 0.16, 'sawtooth', 0.05), 100);
+      setTimeout(() => this.playTone(110.0, 0.24, 'triangle', 0.055), 210);
+      setTimeout(() => this.playTone(68.0, 0.32, 'triangle', 0.05), 330);
     }
 
     playVentWarning() {
@@ -1892,8 +1980,17 @@
     _initParticles(emberCount, ashCount) {
       this.embers = [];
       this.ash = [];
+      this.lavaBubbles = [];
       for (let i = 0; i < emberCount; i += 1) this.embers.push(this._createEmber(true));
       for (let i = 0; i < ashCount; i += 1) this.ash.push(this._createAsh(true));
+      for (let i = 0; i < 12; i += 1) {
+        this.lavaBubbles.push({
+          x: 70 + ((i + 0.5) / 12) * (this.width - 140) + (Math.random() - 0.5) * 36,
+          duration: 2.2 + Math.random() * 1.8,
+          cycleOffset: Math.random() * 4.0,
+          maxRadius: 5.5 + Math.random() * 5.5
+        });
+      }
     }
 
     _createEmber(randomY) {
@@ -2128,6 +2225,48 @@
       ctx.shadowColor = GAME_CONFIG.palette.magmaGlow;
       ctx.shadowBlur = 14;
       ctx.stroke();
+
+      // Animated lava bubbling & molten pop rings along magma surface
+      if (this.lavaBubbles && this.lavaBubbles.length > 0) {
+        ctx.shadowBlur = 0;
+        for (let i = 0; i < this.lavaBubbles.length; i += 1) {
+          const b = this.lavaBubbles[i];
+          const phase = ((elapsedTime + b.cycleOffset) % b.duration) / b.duration;
+          const surfWave =
+            Math.sin(b.x * 0.012 + elapsedTime * 1.8) * 9 +
+            Math.cos(b.x * 0.025 - elapsedTime * 1.2) * 4.05;
+          const by = baseLineY + surfWave + 4;
+
+          if (phase < 0.72) {
+            const grow = phase / 0.72;
+            const r = b.maxRadius * (0.35 + grow * 0.65);
+            const rise = grow * 5;
+            ctx.fillStyle = `rgba(255, 198, 88, ${(0.52 + grow * 0.35).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(b.x, by - rise, r, Math.PI, 0);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 240, 180, 0.75)';
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+          } else {
+            const popFrac = (phase - 0.72) / 0.28;
+            const ringR = b.maxRadius * (1 + popFrac * 0.9);
+            ctx.globalAlpha = 1 - popFrac;
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(b.x, by - 5 - popFrac * 10, ringR, Math.PI * 1.1, -0.1);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fff1b8';
+            ctx.beginPath();
+            ctx.arc(b.x - popFrac * 7, by - 7 - popFrac * 14, 1.6, 0, Math.PI * 2);
+            ctx.arc(b.x + popFrac * 7, by - 8 - popFrac * 16, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
       ctx.restore();
 
       if (this.scorchFlashTimer > 0.05) {
@@ -3169,6 +3308,7 @@
       this.stateProgress = 0; // 0..1 within current state
       this.timeUntilActive = this.inactiveDuration + this.warningDuration;
       this.stateTimeRemaining = this.inactiveDuration;
+      this.justErupted = false;
 
       this.steamParticles = [];
       this.heatEmbers = [];
@@ -3205,6 +3345,7 @@
       const localElapsed = Math.max(0, elapsedTime - this._unlockedAt);
       const cycleTime = (localElapsed + this.initialOffset) % this.cycleDuration;
       const prevState = this.state;
+      this.justErupted = false;
 
       let cursor = 0;
       let activeSegment = this.phasePattern[0];
@@ -3247,8 +3388,11 @@
           this._warningPulseAt = elapsedTime;
           sfx.playVentWarning();
         } else if (this.state === 'active' && prevState !== 'active') {
+          this.justErupted = true;
           sfx.playVentErupt();
         }
+      } else if (this.state === 'active' && prevState !== 'active') {
+        this.justErupted = true;
       }
 
       // Spawn steam particles and heat sparks based on state
@@ -5057,6 +5201,9 @@
       this.chamberWaterComplete = false;
       this.victoryAnimTimer = 0;
       this._victoryBurstAccum = 0;
+      this.shakeTime = 0;
+      this.shakeDuration = 0;
+      this.shakeMagnitude = 0;
 
       this.pumps.forEach((pump) => {
         const reservoir = new WaterReservoir(pump, this.waterPhysics.reservoirParcels);
@@ -5183,6 +5330,14 @@
       }
     }
 
+    triggerScreenShake(magnitude = 5, duration = 0.25) {
+      if (magnitude >= this.shakeMagnitude || this.shakeTime <= 0) {
+        this.shakeMagnitude = magnitude;
+        this.shakeDuration = duration;
+        this.shakeTime = duration;
+      }
+    }
+
     spawnWaterSplash(x, y, count = 6, color = '#bae6fd') {
       for (let i = 0; i < count; i += 1) {
         const angle = -Math.PI * (0.15 + Math.random() * 0.7);
@@ -5201,6 +5356,10 @@
     }
 
     update(dt, input, canvasEl, elapsedTime) {
+      if (this.shakeTime > 0) {
+        this.shakeTime = Math.max(0, this.shakeTime - dt);
+        if (this.shakeTime === 0) this.shakeMagnitude = 0;
+      }
       if (this.chamberFailed) return;
       if (this.chamberWaterComplete && this.levelData.isGrandFinale) {
         this.victoryAnimTimer += dt;
@@ -5354,6 +5513,7 @@
       this.resources.update(dt, this.pumps, activeVentCount, activeRechargeZone);
       if (!this.chamberWaterComplete && this.resources.isOverpressureRuptured) {
         this.chamberFailed = true;
+        this.triggerScreenShake(9, 0.55);
         if (this.onTimeExpired) {
           this.onTimeExpired(this.levelData.id, 'overpressure');
         }
@@ -5399,6 +5559,9 @@
       for (let i = 0; i < this.vents.length; i += 1) {
         const vent = this.vents[i];
         vent.update(dt, elapsedTime, this.sfx);
+        if (vent.justErupted) {
+          this.triggerScreenShake(3.8, 0.24);
+        }
 
         const hazardBox = vent.getHazardBounds();
         if (!hazardBox) continue;
@@ -5413,6 +5576,7 @@
           if (this.engagedPump) {
             this._setEngagedPump(null);
           }
+          this.triggerScreenShake(6.5, 0.34);
           this.spawnWaterSplash(this.player.x, this.player.y - 24, 6, '#ffb74d');
           if (this.sfx) this.sfx.playPlayerScorch();
         }
@@ -5445,6 +5609,9 @@
 
       if (!this.chamberWaterComplete && this.cisterns.length > 0 && this.cisterns.every((c) => c.isComplete)) {
         this.chamberWaterComplete = true;
+        if (this.levelData.isGrandFinale) {
+          this.triggerScreenShake(7.5, 0.65);
+        }
         if (this.onAllCisternsFilled) {
           this.onAllCisternsFilled(this.levelData.id);
         }
@@ -5961,6 +6128,15 @@
       this._screenTransitionTimer = null;
       this._completionModalTimer = null;
       this._lastTutorialStepRendered = -1;
+      this.transitionAlpha = 0;
+    }
+
+    _triggerSceneTransition() {
+      if (this.storage && this.storage.settings.reducedMotion) {
+        this.transitionAlpha = 0;
+      } else {
+        this.transitionAlpha = 0.72;
+      }
     }
 
     init() {
@@ -6034,6 +6210,7 @@
       if (this.hasFatalError) return;
       if (playSound) this.sfx.playClick();
       this.mode = 'menu';
+      this._triggerSceneTransition();
       this.setPaused(false);
       this._hideCompletionModal();
       this._hideFailedModal();
@@ -6099,6 +6276,7 @@
       this.sfx.playClick();
       this.selectLevel(levelNumber);
       this.mode = 'playing';
+      this._triggerSceneTransition();
       this.isPaused = false;
       this.elapsedTime = 0;
       this.lastTimestamp = performance.now();
@@ -6123,13 +6301,14 @@
 
     _handleChamberWaterComplete(levelId) {
       this.storage.markCompleted(levelId);
-      this.sfx.playComplete();
+      const isGrandFinale = Boolean(this.levels[levelId - 1] && this.levels[levelId - 1].isGrandFinale);
+      this.sfx.playComplete(isGrandFinale);
       this._refreshProgressDisplays();
 
       if (this._completionModalTimer !== null) {
         clearTimeout(this._completionModalTimer);
       }
-      const delayMs = this.levels[levelId - 1] && this.levels[levelId - 1].isGrandFinale ? 2200 : 550;
+      const delayMs = isGrandFinale ? 2200 : 550;
       this._completionModalTimer = setTimeout(() => {
         this._completionModalTimer = null;
         if (this.mode === 'playing' && this.scene && this.scene.levelData.id === levelId) {
@@ -6225,7 +6404,8 @@
     }
 
     _handleChamberTimeExpired(levelId, reason = 'timeout') {
-      this.sfx.playLocked();
+      this.sfx.playFailure();
+      if (this.scene) this.scene.triggerScreenShake(7.5, 0.45);
       this._setStatus(
         reason === 'reserve_exhausted'
           ? 'No Water'
@@ -6290,6 +6470,7 @@
       );
       this._updateLevelUI();
       this._updatePumpAndWaterHud();
+      this._triggerSceneTransition();
       return true;
     }
 
@@ -6331,6 +6512,7 @@
         (failedId, reason) => this._handleChamberTimeExpired(failedId, reason)
       );
       this._updatePumpAndWaterHud();
+      this._triggerSceneTransition();
       if (this.isPaused) this.setPaused(false);
     }
 
@@ -6338,7 +6520,11 @@
       if (this.hasFatalError) return;
       if (this.mode !== 'playing' && paused !== false) return;
 
+      const prevPaused = this.isPaused;
       this.isPaused = typeof paused === 'boolean' ? paused : !this.isPaused;
+      if (this.isPaused !== prevPaused && this.mode === 'playing') {
+        this.sfx.playClick();
+      }
       if (!this.isPaused) this.lastTimestamp = performance.now();
 
       if (this.ui.pauseOverlay) this.ui.pauseOverlay.classList.toggle('hidden', !this.isPaused);
@@ -6363,6 +6549,9 @@
       }
 
       this.elapsedTime += deltaTime;
+      if (this.transitionAlpha > 0) {
+        this.transitionAlpha = Math.max(0, this.transitionAlpha - deltaTime * 2.8);
+      }
       if (this.environment) this.environment.update(deltaTime, this.elapsedTime);
 
       if (this.mode === 'playing' && this.scene && this.input) {
@@ -6397,7 +6586,19 @@
       } else {
         const scaleX = this.canvas.width / logicalWidth;
         const scaleY = this.canvas.height / logicalHeight;
-        ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+        let shakeX = 0;
+        let shakeY = 0;
+        if (
+          this.scene &&
+          this.scene.shakeTime > 0 &&
+          (!this.storage || !this.storage.settings.reducedMotion)
+        ) {
+          const decay = this.scene.shakeTime / Math.max(0.01, this.scene.shakeDuration);
+          const mag = this.scene.shakeMagnitude * decay;
+          shakeX = (Math.random() - 0.5) * 2 * mag;
+          shakeY = (Math.random() - 0.5) * 2 * mag;
+        }
+        ctx.setTransform(scaleX, 0, 0, scaleY, shakeX * scaleX, shakeY * scaleY);
 
         if (this.environment) {
           this.environment.render(ctx, this.elapsedTime, levelData, { showGrid: true });
@@ -6408,6 +6609,12 @@
 
         this._renderChamberBanner(ctx, logicalWidth, levelData);
         this._renderPointerReticle(ctx);
+      }
+
+      if (this.transitionAlpha > 0.005) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = `rgba(11, 7, 8, ${this.transitionAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
       }
 
       ctx.restore();

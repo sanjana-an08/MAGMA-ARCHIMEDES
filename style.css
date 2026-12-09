@@ -592,6 +592,11 @@ body.mode-menu .canvas-frame {
   padding: 2rem 2rem 1.65rem;
 }
 
+.hud-bar,
+.level-strip {
+  transition: opacity 220ms ease;
+}
+
 .hero-badge {
   display: inline-flex;
   flex-direction: column;
