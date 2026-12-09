@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Magma Archimedes — A 2D HTML5 Canvas volcanic physics & buoyancy puzzle game." />
+  <title>Magma Archimedes</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/volcano-emblem.svg" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar" aria-label="Game Controls and Status">
+      <div class="brand">
+        <img
+          src="assets/images/volcano-emblem.svg"
+          alt=""
+          class="brand-emblem"
+          width="32"
+          height="32"
+        />
+        <div class="brand-text">
+          <h1>Magma Archimedes</h1>
+          <span class="subtitle">Volcanic Buoyancy Engine</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <div class="telemetry-pill" aria-live="polite">
+          <span class="telemetry-label">Chamber</span>
+          <span id="hud-level" class="telemetry-value">1 / 8</span>
+        </div>
+
+        <div class="telemetry-pill">
+          <span class="telemetry-label">Status</span>
+          <span id="hud-status" class="telemetry-value status-ready">Initializing</span>
+        </div>
+
+        <div class="telemetry-pill telemetry-fps">
+          <span class="telemetry-label">FPS</span>
+          <span id="hud-fps" class="telemetry-value">--</span>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btn-pause" type="button" class="btn btn-secondary" aria-pressed="false">
+            Pause
+          </button>
+          <button id="btn-reset" type="button" class="btn btn-primary">
+            Reset
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-area">
+      <section
+        id="game-container"
+        class="canvas-frame"
+        aria-label="Magma Archimedes Game Viewport"
+      >
+        <canvas id="game-canvas" width="1280" height="720">
+          Your browser does not support the HTML5 Canvas element required to play Magma Archimedes.
+        </canvas>
+
+        <div id="pause-overlay" class="viewport-overlay hidden" role="status" aria-live="polite">
+          <div class="overlay-card">
+            <h2>Chamber Paused</h2>
+            <p>Thermal simulation suspended. Resume to continue monitoring the magma chamber.</p>
+            <button id="btn-resume" type="button" class="btn btn-primary">Resume Simulation</button>
+          </div>
+        </div>
+
+        <div id="error-banner" class="viewport-overlay error-overlay hidden" role="alert">
+          <div class="overlay-card error-card">
+            <h2>Engine Error</h2>
+            <p id="error-message">An unexpected error occurred while running Magma Archimedes.</p>
+            <button id="btn-reload" type="button" class="btn btn-secondary">Reload Page</button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="level-strip" aria-label="Eight Chamber Progression">
+        <span class="strip-label">Chambers</span>
+        <div id="level-selector" class="level-buttons"></div>
+      </nav>
+    </main>
+
+    <noscript>
+      <div class="noscript-banner">
+        JavaScript is required to run Magma Archimedes. Please enable JavaScript in your browser.
+      </div>
+    </noscript>
+  </div>
+</body>
+</html>
