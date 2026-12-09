@@ -1022,170 +1022,218 @@
     },
     {
       id: 7,
-      name: 'Tectonic Crucible',
-      subtitle: 'Quad-Cistern Mantle Network',
+      name: 'The Molten Labyrinth',
+      subtitle: 'Interconnected Channels • Multi-Stage Sequence & Split Routing',
+      isPressureChamber: true,
+      timeLimitSeconds: 155,
       magmaDensity: 3.3,
       magmaBaseHeight: 0.77,
       ambientTempC: 1210,
       tint: '#ff3d1f',
       waterPhysics: {
-        gravity: 680,
-        parcelVolume: 15,
+        gravity: 660,
+        parcelVolume: 10,
         parcelRadius: 8.5,
-        reservoirParcels: 15,
-        spiralCarryFactor: 0.9,
+        reservoirParcels: 13,
+        spiralCarryFactor: 1.02,
         parcelRestitution: 0.2,
-        buoyancyDrag: 7.0
+        buoyancyDrag: 6.8
       },
       fogConfig: {
-        maxDensity: 0.85,
-        driftSpeed: 76,
-        clearDuration: 4.8,
-        warningDuration: 2.0,
-        fadeDuration: 1.5,
-        thickDuration: 7.5,
-        initialOffset: 2.8
+        maxDensity: 0.76,
+        driftSpeed: 64,
+        clearDuration: 5.4,
+        warningDuration: 2.1,
+        fadeDuration: 1.6,
+        thickDuration: 5.5,
+        initialOffset: 2.4,
+        vanishThreshold: 0.85
       },
       resources: {
-        maxEnergy: 100,
-        initialEnergy: 100,
-        energyDrainRate: 18.5,
-        energyRegenRate: 14.5,
-        lowEnergyThreshold: 25,
+        maxEnergy: 95,
+        initialEnergy: 95,
+        energyDrainRate: 15,
+        energyRegenRate: 0,
+        requireSafeRechargeZone: true,
+        lowEnergyThreshold: 24,
         maxPressure: 100,
-        initialPressure: 75,
-        pressureDrainWrong: 19,
-        pressureDrainVent: 10,
-        pressureRegenRate: 9.5,
-        lowPressureThreshold: 25
+        initialPressure: 55,
+        enableHighPressure: true,
+        pressureEquilibrium: 55,
+        pressureRecoveryRate: 7.2,
+        pressureBuildupExcess: 15.5,
+        pressureDrainWrong: 15.5,
+        pressureDrainVent: 8.0,
+        pressureRegenRate: 9.0,
+        lowPressureThreshold: 26,
+        highPressureThreshold: 78,
+        overpressureCritical: 97,
+        overpressureTimeout: 3.0
       },
       layout: {
-        bounds: { left: 136, right: 1144, top: 72, bottom: 526 },
-        spawn: { x: 640, y: 366 },
+        bounds: { left: 48, right: 1232, top: 60, bottom: 552 },
+        spawn: { x: 640, y: 344 },
+        laneLabels: [
+          { x: 225, y: 92, text: 'STAGE 1W • WEST RELAY' },
+          { x: 640, y: 92, text: 'STAGE 2→3 • SWIVEL HUB' },
+          { x: 1055, y: 92, text: 'STAGE 1E • EAST RELAY' }
+        ],
+        channelPipes: [
+          { fromId: 'c7-l', toId: 'c7-ml', points: [[319, 480], [319, 392], [484, 392], [484, 344]] },
+          { fromId: 'c7-r', toId: 'c7-mr', points: [[961, 480], [961, 392], [796, 392], [796, 344]] },
+          { fromId: 'c7-ml', toId: 'c7-mr', points: [[484, 276], [484, 248], [796, 248], [796, 276]] }
+        ],
         platforms: [
-          { x: 136, y: 526, w: 1008, h: 44, oneWay: false },
-          { x: 175, y: 404, w: 240, h: 20, oneWay: true },
-          { x: 450, y: 366, w: 430, h: 20, oneWay: true },
-          { x: 890, y: 404, w: 215, h: 20, oneWay: true },
-          { x: 450, y: 466, w: 72, h: 60, oneWay: false },
-          { x: 740, y: 466, w: 72, h: 60, oneWay: false }
+          { x: 48, y: 552, w: 1184, h: 42, oneWay: false },
+          { x: 110, y: 432, w: 280, h: 20, oneWay: true },
+          { x: 400, y: 344, w: 480, h: 20, oneWay: true },
+          { x: 890, y: 432, w: 280, h: 20, oneWay: true },
+          { x: 410, y: 454, w: 68, h: 98, oneWay: false },
+          { x: 802, y: 454, w: 68, h: 98, oneWay: false }
         ],
         ladders: [
-          { x: 240, y: 404, w: 42, h: 122 },
-          { x: 604, y: 366, w: 44, h: 160 },
-          { x: 995, y: 404, w: 42, h: 122 }
+          { x: 195, y: 432, w: 42, h: 120 },
+          { x: 560, y: 344, w: 42, h: 208 },
+          { x: 1045, y: 432, w: 42, h: 120 }
+        ],
+        rechargeZones: [
+          { id: 'rz-lab-center', x: 605, y: 552, w: 96, label: 'SAFE CHARGE PAD', energyRegenRate: 28, pressureReliefRate: 18 }
         ],
         cisterns: [
-          { id: 'c7-l', label: 'Crucible W', x: 373, bottomY: 526, w: 66, h: 72, targetVolume: 135 },
-          { id: 'c7-ml', label: 'Mantle NW', x: 476, bottomY: 366, w: 64, h: 68, targetVolume: 90 },
-          { id: 'c7-mr', label: 'Mantle NE', x: 789, bottomY: 366, w: 64, h: 68, targetVolume: 90 },
-          { id: 'c7-r', label: 'Crucible E', x: 821, bottomY: 526, w: 66, h: 72, targetVolume: 135 }
+          { id: 'c7-l', label: 'S1 West', x: 286, bottomY: 552, w: 66, h: 72, targetVolume: 100, stageOrder: 1 },
+          { id: 'c7-ml', label: 'S2 Vault NW', x: 451, bottomY: 344, w: 66, h: 68, targetVolume: 100, stageOrder: 2, requiresCisternIds: ['c7-l'] },
+          { id: 'c7-mr', label: 'S3 Crown NE', x: 763, bottomY: 344, w: 66, h: 68, targetVolume: 110, stageOrder: 3, requiresCisternIds: ['c7-r', 'c7-ml'] },
+          { id: 'c7-r', label: 'S1 East', x: 928, bottomY: 552, w: 66, h: 72, targetVolume: 100, stageOrder: 1 }
         ],
         pumps: [
           {
             id: 'p7-left',
-            label: 'Crucible Left',
-            x: 240,
-            y: 526,
+            label: 'West Main',
+            x: 155,
+            y: 552,
             initialAngleDeg: -58,
             minAngleDeg: -70,
             maxAngleDeg: -18,
-            tiltSpeedDeg: 40,
-            length: 180,
+            tiltSpeedDeg: 42,
+            length: 175,
             requiredDirection: 'CCW',
             minLiftRpm: 36,
-            optimalRpmMin: 58,
-            optimalRpmMax: 90,
-            maxRpm: 118,
+            optimalRpmMin: 56,
+            optimalRpmMax: 84,
+            maxRpm: 114,
             torqueAccel: 15,
-            damping: 3.6,
+            damping: 3.3,
             pitchTurns: 5.5,
             alignmentTargets: [
-              { cisternId: 'c7-l', targetAngleDeg: -35, toleranceDeg: 4.5 }
+              { cisternId: 'c7-l', targetAngleDeg: -34, toleranceDeg: 4.5 }
             ]
           },
           {
             id: 'p7-mid',
-            label: 'Mantle Swivel',
-            x: 665,
-            y: 366,
+            label: 'Labyrinth Swivel',
+            x: 640,
+            y: 344,
             initialAngleDeg: -90,
-            minAngleDeg: -158,
-            maxAngleDeg: -22,
-            tiltSpeedDeg: 62,
+            minAngleDeg: -160,
+            maxAngleDeg: -20,
+            tiltSpeedDeg: 64,
             length: 165,
             requiredDirection: 'CW',
-            minLiftRpm: 36,
-            optimalRpmMin: 58,
-            optimalRpmMax: 90,
+            minLiftRpm: 38,
+            optimalRpmMin: 60,
+            optimalRpmMax: 88,
             maxRpm: 118,
-            torqueAccel: 15,
-            damping: 3.6,
+            torqueAccel: 15.5,
+            damping: 3.3,
             pitchTurns: 6,
             alignmentTargets: [
-              { cisternId: 'c7-ml', targetAngleDeg: -146, toleranceDeg: 4.5 },
-              { cisternId: 'c7-mr', targetAngleDeg: -34, toleranceDeg: 4.5 }
+              { cisternId: 'c7-ml', targetAngleDeg: -146, toleranceDeg: 4.2 },
+              { cisternId: 'c7-mr', targetAngleDeg: -34, toleranceDeg: 4.2 }
             ]
           },
           {
             id: 'p7-right',
-            label: 'Crucible Right',
-            x: 1020,
-            y: 526,
+            label: 'East Main',
+            x: 1125,
+            y: 552,
             initialAngleDeg: -120,
             minAngleDeg: -162,
             maxAngleDeg: -110,
-            tiltSpeedDeg: 40,
-            length: 180,
+            tiltSpeedDeg: 42,
+            length: 175,
             requiredDirection: 'CW',
             minLiftRpm: 36,
-            optimalRpmMin: 58,
-            optimalRpmMax: 90,
-            maxRpm: 118,
+            optimalRpmMin: 56,
+            optimalRpmMax: 84,
+            maxRpm: 114,
             torqueAccel: 15,
-            damping: 3.6,
+            damping: 3.3,
             pitchTurns: 5.5,
             alignmentTargets: [
-              { cisternId: 'c7-r', targetAngleDeg: -145, toleranceDeg: 4.5 }
+              { cisternId: 'c7-r', targetAngleDeg: -146, toleranceDeg: 4.5 }
             ]
           }
         ],
         vents: [
           {
             id: 'v7-a',
-            x: 312,
-            y: 526,
+            x: 230,
+            y: 552,
             width: 44,
             plumeHeight: 118,
-            inactiveDuration: 5.8,
+            inactiveDuration: 4.6,
             warningDuration: 2.2,
-            activeDuration: 2.1,
+            activeDuration: 2.0,
             initialOffset: 0.6,
-            pumpInterruptRadius: 98
+            pumpInterruptRadius: 94,
+            phasePattern: [
+              { inactiveDuration: 4.6, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 5.4, warningDuration: 2.1, activeDuration: 1.9 }
+            ]
           },
           {
             id: 'v7-b',
-            x: 735,
-            y: 366,
+            x: 560,
+            y: 344,
             width: 44,
             plumeHeight: 112,
-            inactiveDuration: 6.2,
+            inactiveDuration: 5.0,
             warningDuration: 2.2,
-            activeDuration: 2.1,
+            activeDuration: 2.0,
             initialOffset: 3.4,
-            pumpInterruptRadius: 96
+            pumpInterruptRadius: 96,
+            phasePattern: [
+              { inactiveDuration: 5.0, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 4.2, warningDuration: 2.2, activeDuration: 2.1 }
+            ]
           },
           {
             id: 'v7-c',
-            x: 945,
-            y: 526,
+            x: 1050,
+            y: 552,
             width: 44,
             plumeHeight: 118,
-            inactiveDuration: 5.8,
+            inactiveDuration: 4.6,
             warningDuration: 2.2,
-            activeDuration: 2.1,
-            initialOffset: 6.0,
-            pumpInterruptRadius: 98
+            activeDuration: 2.0,
+            initialOffset: 5.8,
+            pumpInterruptRadius: 94,
+            phasePattern: [
+              { inactiveDuration: 4.6, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 5.2, warningDuration: 2.2, activeDuration: 2.0 }
+            ]
+          },
+          {
+            id: 'v7-floor',
+            x: 745,
+            y: 552,
+            width: 44,
+            plumeHeight: 118,
+            inactiveDuration: 4.8,
+            warningDuration: 2.1,
+            activeDuration: 1.9,
+            initialOffset: 2.0,
+            pumpInterruptRadius: 0
           }
         ]
       }
@@ -2104,6 +2152,20 @@
       this.lastGainVolume = 0;
       this.isTargeted = false;
       this.isComplete = false;
+      this.stageOrder = config.stageOrder || 1;
+      this.requiresCisternIds = Array.isArray(config.requiresCisternIds) ? config.requiresCisternIds : [];
+      this.isSequenceLocked = this.requiresCisternIds.length > 0;
+    }
+
+    evaluateSequenceLock(cisternsById) {
+      if (this.requiresCisternIds.length === 0) {
+        this.isSequenceLocked = false;
+        return;
+      }
+      this.isSequenceLocked = this.requiresCisternIds.some((reqId) => {
+        const prereq = cisternsById.get(reqId);
+        return !prereq || !prereq.isComplete;
+      });
     }
 
     getCenterX() {
@@ -2163,9 +2225,9 @@
 
         const surfaceY = Math.min(innerBottom, this.getWaterSurfaceY());
         if (parcel.y + r >= surfaceY) {
-          // Verify water parcel reached its intended aligned target cistern
+          // Verify water parcel reached its intended aligned target cistern & unlocked sequence stage
           const isValidDestination = !parcel.targetCistern || parcel.targetCistern === this;
-          if (!isValidDestination) {
+          if (!isValidDestination || this.isSequenceLocked) {
             this.warningFlashTimer = 1;
             return { delivered: false, rejected: true, splashX: parcel.x, splashY: surfaceY };
           }
@@ -2287,10 +2349,12 @@
         // Volume / Target progress readout
         ctx.textAlign = 'center';
         ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-        ctx.fillStyle = this.isComplete ? '#7eeaa4' : '#bae6fd';
+        ctx.fillStyle = this.isComplete ? '#7eeaa4' : this.isSequenceLocked ? '#ffb74d' : '#bae6fd';
         const statusText = this.isComplete
           ? `TARGET MET ✓`
-          : `${Math.round(this.deliveredVolume)}/${this.targetVolume}L (${Math.round(fillRatio * 100)}%)`;
+          : this.isSequenceLocked
+            ? `STAGE ${this.stageOrder} LOCKED 🔒`
+            : `${Math.round(this.deliveredVolume)}/${this.targetVolume}L (${Math.round(fillRatio * 100)}%)`;
         ctx.fillText(statusText, cx, barY - 6);
 
         // Animated Target Indicator Chevron above incomplete cisterns
@@ -2298,11 +2362,13 @@
         const chevY = barY - 22 + chevronBob;
         ctx.fillStyle = this.isComplete
           ? p.successGreen
-          : fogWarning && !this.isComplete && Math.floor(elapsedTime * 8) % 2 === 0
+          : this.isSequenceLocked
             ? '#ff7a7a'
-            : this.isTargeted
-              ? p.successGreen
-              : p.accentGold;
+            : fogWarning && !this.isComplete && Math.floor(elapsedTime * 8) % 2 === 0
+              ? '#ff7a7a'
+              : this.isTargeted
+                ? p.successGreen
+                : p.accentGold;
 
         if (this.isComplete) {
           ctx.font = '700 10px system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -2316,7 +2382,11 @@
           ctx.fill();
 
           ctx.font = '700 9.5px system-ui, -apple-system, "Segoe UI", sans-serif';
-          ctx.fillText(this.isTargeted ? 'TARGET LOCKED' : 'TARGET', cx, chevY - 10);
+          ctx.fillText(
+            this.isSequenceLocked ? `LOCKED (STG ${this.stageOrder})` : this.isTargeted ? 'TARGET LOCKED' : 'TARGET',
+            cx,
+            chevY - 10
+          );
         }
 
         ctx.restore();
@@ -2616,7 +2686,7 @@
         if (p.direction !== 'IDLE') {
           activeWork += rpmRatio;
           activeCount += 1;
-          if (p.isWrongDirection || p.isMisalignedWarning) {
+          if (p.isWrongDirection || p.isWrongRoute || p.isMisalignedWarning) {
             wrongWork += 0.6 + rpmRatio * 0.6;
           }
           if (p.rpm > p.optimalRpmMax) {
@@ -3352,6 +3422,7 @@
       this.isRotationAligned = false;
       this.canTransferWater = false;
       this.isWrongDirection = false;
+      this.isWrongRoute = false;
       this.isMisalignedWarning = false;
       this.isInterrupted = false;
       this.alignedTarget = null;
@@ -3606,12 +3677,13 @@
       if (Math.abs(this.omega) < 0.15) this.direction = 'IDLE';
       else this.direction = this.omega > 0 ? 'CW' : 'CCW';
 
-      // 5. Require position alignment, rotation alignment, no vent interruption, AND sufficient resources
+      // 5. Require position alignment, unlocked stage route, rotation alignment, no vent interruption, AND sufficient resources
       const directionMatches = this.direction === this.requiredDirection;
+      this.isWrongRoute = Boolean(this.activeTargetCistern && this.activeTargetCistern.isSequenceLocked);
       this.isWrongDirection = !this.isInterrupted && this.direction !== 'IDLE' && !directionMatches;
       this.isRotationAligned = !this.isInterrupted && directionMatches && this.rpm >= this.minLiftRpm;
-      this.canTransferWater = !this.isInterrupted && canLift && this.isPositionAligned && this.isRotationAligned;
-      this.isMisalignedWarning = !this.isInterrupted && this.direction !== 'IDLE' && !this.isPositionAligned;
+      this.canTransferWater = !this.isInterrupted && !this.isWrongRoute && canLift && this.isPositionAligned && this.isRotationAligned;
+      this.isMisalignedWarning = !this.isInterrupted && this.direction !== 'IDLE' && (!this.isPositionAligned || this.isWrongRoute);
 
       if (this._intakeCooldown > 0) {
         this._intakeCooldown = Math.max(0, this._intakeCooldown - dt);
@@ -3746,11 +3818,13 @@
 
         // 1. Visual connection line between Alignment Point and Target Cistern mouth
         if (cistern) {
-          ctx.strokeStyle = isMatched
-            ? 'rgba(82, 214, 129, 0.72)'
-            : isTargetComplete
-              ? 'rgba(82, 214, 129, 0.25)'
-              : 'rgba(255, 183, 77, 0.42)';
+          ctx.strokeStyle = cistern.isSequenceLocked
+            ? 'rgba(255, 92, 92, 0.72)'
+            : isMatched
+              ? 'rgba(82, 214, 129, 0.78)'
+              : isTargetComplete
+                ? 'rgba(82, 214, 129, 0.25)'
+                : 'rgba(255, 183, 77, 0.42)';
           ctx.lineWidth = isMatched ? 2.5 : 1.75;
           ctx.setLineDash([6, 5]);
           ctx.lineDashOffset = dashOffset;
@@ -4166,6 +4240,11 @@
       } else if (this.isPressureBlocked) {
         statusLabel = Math.floor(elapsedTime * 5) % 2 === 0 ? 'LOW PRESS!' : 'RECOVERING';
         statusColor = '#ffb74d';
+      } else if (this.isWrongRoute) {
+        statusLabel = Math.floor(elapsedTime * 5) % 2 === 0
+          ? 'ROUTE LOCKED!'
+          : `DO STAGE ${Math.max(1, (this.activeTargetCistern ? this.activeTargetCistern.stageOrder : 2) - 1)}`;
+        statusColor = '#ff6b6b';
       } else if (this.isMisalignedWarning) {
         statusLabel = Math.floor(elapsedTime * 4) % 2 === 0 ? 'MISALIGNED!' : 'AIM PUMP';
         statusColor = '#ff6b6b';
@@ -5135,6 +5214,7 @@
       const keyboardTilt = (keyTiltPos ? 1 : 0) - (keyTiltNeg ? 1 : 0);
 
       for (let i = 0; i < this.cisterns.length; i += 1) {
+        this.cisterns[i].evaluateSequenceLock(this.cisternsById);
         this.cisterns[i].isTargeted = false;
       }
 
@@ -5361,6 +5441,7 @@
         ctx.restore();
       }
 
+      this._renderChannelPipes(ctx, elapsedTime);
       this._renderPlatforms(ctx);
       this._renderLadders(ctx);
       this._renderRechargeZones(ctx, elapsedTime);
@@ -5461,6 +5542,50 @@
 
       this._renderSplashes(ctx);
       this._renderSparks(ctx);
+    }
+
+    _renderChannelPipes(ctx, elapsedTime) {
+      const pipes = this.layout.channelPipes || [];
+      if (pipes.length === 0) return;
+
+      for (let i = 0; i < pipes.length; i += 1) {
+        const pipe = pipes[i];
+        const fromCistern = this.cisternsById.get(pipe.fromId);
+        const toCistern = this.cisternsById.get(pipe.toId);
+        const isFlowOpen = fromCistern && fromCistern.isComplete;
+        const isAttemptingWrong = toCistern && toCistern.isSequenceLocked && toCistern.isTargeted;
+        const pts = pipe.points || [];
+        if (pts.length < 2) continue;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Outer basalt conduit casing
+        ctx.strokeStyle = 'rgba(28, 22, 22, 0.9)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let p = 1; p < pts.length; p += 1) ctx.lineTo(pts[p][0], pts[p][1]);
+        ctx.stroke();
+
+        // Inner water / route state flow line
+        ctx.strokeStyle = isFlowOpen
+          ? '#38bdf8'
+          : isAttemptingWrong
+            ? '#ff5c5c'
+            : 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = isFlowOpen ? 4 : 3;
+        if (isFlowOpen || isAttemptingWrong) {
+          ctx.setLineDash([8, 6]);
+          ctx.lineDashOffset = -(elapsedTime * (isFlowOpen ? 36 : 22));
+        }
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let p = 1; p < pts.length; p += 1) ctx.lineTo(pts[p][0], pts[p][1]);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     _renderRechargeZones(ctx, elapsedTime) {
@@ -6260,7 +6385,14 @@
             this.ui.hudObjective.textContent = 'Completed ✓';
             this.ui.hudObjective.className = 'telemetry-value status-ready';
           } else {
-            this.ui.hudObjective.textContent = `${progress.completedCisterns}/${progress.totalCisterns} Cisterns`;
+            const hasStages = this.scene.cisterns.some((c) => c.stageOrder > 1);
+            if (hasStages) {
+              const activeStages = this.scene.cisterns.filter((c) => !c.isSequenceLocked && !c.isComplete);
+              const curStage = activeStages.length > 0 ? Math.min(...activeStages.map((c) => c.stageOrder)) : 3;
+              this.ui.hudObjective.textContent = `Stage ${curStage}/3 • ${progress.completedCisterns}/${progress.totalCisterns}`;
+            } else {
+              this.ui.hudObjective.textContent = `${progress.completedCisterns}/${progress.totalCisterns} Cisterns`;
+            }
             this.ui.hudObjective.className = 'telemetry-value dir-aligned';
           }
         }
@@ -6329,6 +6461,9 @@
             if (p.isInterrupted) {
               cls = 'is-locked';
               statusText = 'STEAM LOCK';
+            } else if (p.isWrongRoute) {
+              cls = 'is-locked';
+              statusText = 'ROUTE LOCKED';
             } else if (p.isWrongDirection) {
               cls = 'is-locked';
               statusText = 'WRONG DIR';
