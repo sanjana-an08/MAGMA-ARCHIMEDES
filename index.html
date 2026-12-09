@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css" />
   <script src="game.js" defer></script>
 </head>
-<body>
+<body class="mode-menu">
   <div class="app-shell">
     <header class="top-bar" aria-label="Game Controls and Status">
       <div class="brand">
@@ -21,7 +21,7 @@
           height="32"
         />
         <div class="brand-text">
-          <h1>Magma Archimedes</h1>
+          <span class="brand-title">Magma Archimedes</span>
           <span class="subtitle">Volcanic Buoyancy Engine</span>
         </div>
       </div>
@@ -34,15 +34,18 @@
 
         <div class="telemetry-pill">
           <span class="telemetry-label">Status</span>
-          <span id="hud-status" class="telemetry-value status-ready">Initializing</span>
+          <span id="hud-status" class="telemetry-value status-ready">Menu</span>
         </div>
 
-        <div class="telemetry-pill telemetry-fps">
+        <div id="fps-pill" class="telemetry-pill telemetry-fps">
           <span class="telemetry-label">FPS</span>
           <span id="hud-fps" class="telemetry-value">--</span>
         </div>
 
         <div class="action-buttons">
+          <button id="btn-menu" type="button" class="btn btn-secondary">
+            Menu
+          </button>
           <button id="btn-pause" type="button" class="btn btn-secondary" aria-pressed="false">
             Pause
           </button>
@@ -63,14 +66,227 @@
           Your browser does not support the HTML5 Canvas element required to play Magma Archimedes.
         </canvas>
 
+        <!-- Menu System Overlay (Rendered above animated canvas backdrop) -->
+        <div id="menu-overlay" class="menu-overlay" aria-label="Main Menu and Screens">
+          <!-- Screen 1: Main Menu -->
+          <section id="screen-main-menu" class="menu-screen is-active" aria-labelledby="main-title">
+            <div class="menu-card main-menu-card">
+              <div class="hero-badge">
+                <img
+                  src="assets/images/volcano-emblem.svg"
+                  alt=""
+                  class="hero-emblem"
+                  width="54"
+                  height="54"
+                />
+                <span class="hero-kicker">Eight Volcanic Chambers</span>
+              </div>
+
+              <h1 id="main-title" class="game-title">MAGMA ARCHIMEDES</h1>
+              <p class="game-tagline">
+                Master molten buoyancy, displace liquid stone, and balance the deep mantle locks.
+              </p>
+
+              <div class="menu-actions" role="navigation" aria-label="Main Menu Options">
+                <button id="btn-play-game" type="button" class="btn btn-primary btn-menu-lg">
+                  <span class="btn-icon" aria-hidden="true">&#9654;</span>
+                  <span>Play Game</span>
+                </button>
+                <button id="btn-level-select" type="button" class="btn btn-secondary btn-menu-lg">
+                  <span class="btn-icon" aria-hidden="true">&#9638;</span>
+                  <span>Level Selection</span>
+                </button>
+                <div class="menu-actions-row">
+                  <button id="btn-how-to-play" type="button" class="btn btn-secondary">
+                    How to Play
+                  </button>
+                  <button id="btn-settings" type="button" class="btn btn-secondary">
+                    Settings
+                  </button>
+                  <button id="btn-credits" type="button" class="btn btn-secondary">
+                    Credits
+                  </button>
+                </div>
+              </div>
+
+              <p id="menu-progress-summary" class="progress-summary" aria-live="polite">
+                0 of 8 Chambers Completed
+              </p>
+            </div>
+          </section>
+
+          <!-- Screen 2: Level Selection (8 Slots) -->
+          <section id="screen-level-select" class="menu-screen" aria-labelledby="level-select-title" hidden>
+            <div class="menu-card panel-wide">
+              <header class="panel-header">
+                <div>
+                  <span class="panel-kicker">Volcanic Descent</span>
+                  <h2 id="level-select-title">Level Selection</h2>
+                </div>
+                <button type="button" class="btn btn-secondary btn-back" data-nav-target="main-menu">
+                  &larr; Back
+                </button>
+              </header>
+
+              <div class="level-legend" aria-label="Level Status Legend">
+                <span class="legend-item"><span class="legend-dot dot-unlocked"></span>Unlocked</span>
+                <span class="legend-item"><span class="legend-dot dot-completed"></span>Completed</span>
+                <span class="legend-item"><span class="legend-dot dot-locked"></span>Locked</span>
+              </div>
+
+              <div id="level-grid" class="level-grid" role="list"></div>
+            </div>
+          </section>
+
+          <!-- Screen 3: How to Play -->
+          <section id="screen-how-to-play" class="menu-screen" aria-labelledby="how-to-play-title" hidden>
+            <div class="menu-card panel-medium">
+              <header class="panel-header">
+                <div>
+                  <span class="panel-kicker">Field Manual</span>
+                  <h2 id="how-to-play-title">How to Play</h2>
+                </div>
+                <button type="button" class="btn btn-secondary btn-back" data-nav-target="main-menu">
+                  &larr; Back
+                </button>
+              </header>
+
+              <div class="guide-grid">
+                <article class="guide-step">
+                  <span class="step-num">01</span>
+                  <div>
+                    <h3>Move &amp; Climb Across Chambers</h3>
+                    <p>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to walk, jump across basalt ledges, climb iron ladders, and drop through catwalks.</p>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-num">02</span>
+                  <div>
+                    <h3>Operate Archimedes Screw Pumps</h3>
+                    <p>Walk near a pump and press <strong>E</strong> to toggle its rotating spiral, or click its on-canvas <strong>ON/OFF</strong> and <strong>&minus; / +</strong> speed controls with the mouse.</p>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-num">03</span>
+                  <div>
+                    <h3>Unlock All Eight Chambers</h3>
+                    <p>Complete each chamber to unseal the next deeper mantle lock. Use <strong>P</strong> or <strong>Space</strong> to pause and <strong>R</strong> to reset.</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 4: Settings -->
+          <section id="screen-settings" class="menu-screen" aria-labelledby="settings-title" hidden>
+            <div class="menu-card panel-medium">
+              <header class="panel-header">
+                <div>
+                  <span class="panel-kicker">Engine Preferences</span>
+                  <h2 id="settings-title">Settings</h2>
+                </div>
+                <button type="button" class="btn btn-secondary btn-back" data-nav-target="main-menu">
+                  &larr; Back
+                </button>
+              </header>
+
+              <div class="settings-list">
+                <label class="setting-row" for="setting-particles">
+                  <span class="setting-info">
+                    <strong>Atmospheric Embers</strong>
+                    <small>Render rising volcanic sparks and ash particles</small>
+                  </span>
+                  <input id="setting-particles" type="checkbox" class="toggle-input" checked />
+                </label>
+
+                <label class="setting-row" for="setting-sound">
+                  <span class="setting-info">
+                    <strong>UI &amp; Ember Audio</strong>
+                    <small>Synthesized volcanic chimes for menu &amp; chamber actions</small>
+                  </span>
+                  <input id="setting-sound" type="checkbox" class="toggle-input" checked />
+                </label>
+
+                <label class="setting-row" for="setting-fps">
+                  <span class="setting-info">
+                    <strong>Show FPS Counter</strong>
+                    <small>Display live frame rate telemetry in the chamber HUD</small>
+                  </span>
+                  <input id="setting-fps" type="checkbox" class="toggle-input" checked />
+                </label>
+
+                <label class="setting-row" for="setting-reduced-motion">
+                  <span class="setting-info">
+                    <strong>Reduced Motion</strong>
+                    <small>Soften menu transitions and slow lava wave oscillation</small>
+                  </span>
+                  <input id="setting-reduced-motion" type="checkbox" class="toggle-input" />
+                </label>
+              </div>
+
+              <div class="settings-footer">
+                <button id="btn-reset-progress" type="button" class="btn btn-danger">
+                  Reset Progress
+                </button>
+                <span id="settings-feedback" class="settings-feedback" aria-live="polite"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 5: Credits -->
+          <section id="screen-credits" class="menu-screen" aria-labelledby="credits-title" hidden>
+            <div class="menu-card panel-medium">
+              <header class="panel-header">
+                <div>
+                  <span class="panel-kicker">Project Forging</span>
+                  <h2 id="credits-title">Credits</h2>
+                </div>
+                <button type="button" class="btn btn-secondary btn-back" data-nav-target="main-menu">
+                  &larr; Back
+                </button>
+              </header>
+
+              <div class="credits-body">
+                <div class="credit-block">
+                  <h3>Magma Archimedes</h3>
+                  <p>2D HTML5 Canvas Volcanic Buoyancy &amp; Fluid Equilibrium Game</p>
+                </div>
+                <div class="credit-grid">
+                  <div class="credit-item">
+                    <span class="credit-role">Engine &amp; Physics Architecture</span>
+                    <strong>Vanilla JavaScript &amp; Canvas 2D</strong>
+                  </div>
+                  <div class="credit-item">
+                    <span class="credit-role">Visual Direction</span>
+                    <strong>Obsidian Glass &amp; Molten Ember UI</strong>
+                  </div>
+                  <div class="credit-item">
+                    <span class="credit-role">Audio Feedback</span>
+                    <strong>Web Audio API Synthesizer</strong>
+                  </div>
+                  <div class="credit-item">
+                    <span class="credit-role">Inspiration</span>
+                    <strong>Archimedes of Syracuse</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- In-Game Pause Overlay -->
         <div id="pause-overlay" class="viewport-overlay hidden" role="status" aria-live="polite">
           <div class="overlay-card">
             <h2>Chamber Paused</h2>
             <p>Thermal simulation suspended. Resume to continue monitoring the magma chamber.</p>
-            <button id="btn-resume" type="button" class="btn btn-primary">Resume Simulation</button>
+            <div class="overlay-actions">
+              <button id="btn-resume" type="button" class="btn btn-primary">Resume Simulation</button>
+              <button id="btn-pause-menu" type="button" class="btn btn-secondary">Main Menu</button>
+            </div>
           </div>
         </div>
 
+        <!-- Fatal Error Overlay -->
         <div id="error-banner" class="viewport-overlay error-overlay hidden" role="alert">
           <div class="overlay-card error-card">
             <h2>Engine Error</h2>
@@ -81,8 +297,13 @@
       </section>
 
       <nav class="level-strip" aria-label="Eight Chamber Progression">
-        <span class="strip-label">Chambers</span>
-        <div id="level-selector" class="level-buttons"></div>
+        <div class="strip-left">
+          <span class="strip-label">Chambers</span>
+          <div id="level-selector" class="level-buttons"></div>
+        </div>
+        <button id="btn-complete-level" type="button" class="btn btn-complete">
+          Complete Chamber
+        </button>
       </nav>
     </main>
 
