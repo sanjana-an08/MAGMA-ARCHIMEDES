@@ -641,168 +641,197 @@
     },
     {
       id: 5,
-      name: 'Andesite Vault',
-      subtitle: 'Submerged Lever Mechanics',
+      name: 'Triple Pump Network',
+      subtitle: 'Underground Distribution Hub • Finite Reserve & Multitasking',
+      timeLimitSeconds: 145,
       magmaDensity: 3.05,
       magmaBaseHeight: 0.78,
       ambientTempC: 1125,
       tint: '#ff5722',
       waterPhysics: {
-        gravity: 640,
-        parcelVolume: 15,
-        parcelRadius: 9,
-        reservoirParcels: 12,
-        spiralCarryFactor: 0.96,
-        parcelRestitution: 0.2,
-        buoyancyDrag: 6.5
+        gravity: 620,
+        parcelVolume: 10,
+        parcelRadius: 8.5,
+        reservoirParcels: 10,
+        totalWaterReserve: 460,
+        spiralCarryFactor: 1.05,
+        parcelRestitution: 0.22,
+        buoyancyDrag: 6.2
       },
       fogConfig: {
-        maxDensity: 0.74,
-        driftSpeed: 60,
-        clearDuration: 5.6,
-        warningDuration: 2.1,
-        fadeDuration: 1.6,
-        thickDuration: 6.5,
-        initialOffset: 2.2
+        maxDensity: 0.72,
+        driftSpeed: 54,
+        clearDuration: 6.0,
+        warningDuration: 2.2,
+        fadeDuration: 1.7,
+        thickDuration: 5.0,
+        initialOffset: 2.0,
+        vanishThreshold: 0.85
       },
       resources: {
         maxEnergy: 100,
         initialEnergy: 100,
-        energyDrainRate: 16.5,
-        energyRegenRate: 15.5,
+        energyDrainRate: 15,
+        energyRegenRate: 17,
         lowEnergyThreshold: 25,
         maxPressure: 100,
-        initialPressure: 78,
-        pressureDrainWrong: 18,
-        pressureDrainVent: 9,
-        pressureRegenRate: 10,
+        initialPressure: 84,
+        pressureDrainWrong: 17,
+        pressureDrainVent: 8.5,
+        pressureRegenRate: 11.5,
         lowPressureThreshold: 25
       },
       layout: {
-        bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
-        spawn: { x: 640, y: 530 },
+        bounds: { left: 48, right: 1232, top: 60, bottom: 552 },
+        spawn: { x: 640, y: 552 },
+        laneLabels: [
+          { x: 235, y: 94, text: 'NODE 1 • WEST CONDUIT [1]' },
+          { x: 640, y: 94, text: 'NODE 2 • CROWN RELAY [2]' },
+          { x: 1045, y: 94, text: 'NODE 3 • EAST SIPHON [3]' }
+        ],
         platforms: [
-          { x: 136, y: 530, w: 1008, h: 42, oneWay: false },
-          { x: 170, y: 378, w: 245, h: 20, oneWay: true },
-          { x: 865, y: 378, w: 245, h: 20, oneWay: true },
-          { x: 455, y: 296, w: 395, h: 20, oneWay: true },
-          { x: 430, y: 465, w: 72, h: 65, oneWay: false },
-          { x: 750, y: 465, w: 72, h: 65, oneWay: false }
+          { x: 48, y: 552, w: 1184, h: 42, oneWay: false },
+          { x: 435, y: 318, w: 410, h: 20, oneWay: true },
+          { x: 390, y: 472, w: 74, h: 80, oneWay: false },
+          { x: 816, y: 472, w: 74, h: 80, oneWay: false }
         ],
         ladders: [
-          { x: 255, y: 378, w: 42, h: 152 },
-          { x: 475, y: 296, w: 42, h: 234 },
-          { x: 975, y: 378, w: 42, h: 152 }
+          { x: 455, y: 318, w: 42, h: 234 },
+          { x: 785, y: 318, w: 42, h: 234 }
         ],
         cisterns: [
-          { id: 'c5-w', label: 'Vault West', x: 334, bottomY: 530, w: 66, h: 72, targetVolume: 120 },
-          { id: 'c5-c', label: 'Vault Crown', x: 774, bottomY: 296, w: 66, h: 72, targetVolume: 120 },
-          { id: 'c5-e', label: 'Vault East', x: 850, bottomY: 530, w: 66, h: 72, targetVolume: 120 }
+          { id: 'c5-w', label: 'West Conduit', x: 289, bottomY: 552, w: 66, h: 72, targetVolume: 120 },
+          { id: 'c5-c', label: 'Crown Relay', x: 679, bottomY: 318, w: 66, h: 72, targetVolume: 130 },
+          { id: 'c5-e', label: 'East Siphon', x: 925, bottomY: 552, w: 66, h: 72, targetVolume: 120 }
         ],
         pumps: [
           {
-            id: 'p5-vault-w',
-            label: 'Vault Screw W',
-            x: 205,
-            y: 530,
+            id: 'p5-w',
+            label: 'West Screw',
+            x: 150,
+            y: 552,
             initialAngleDeg: -58,
             minAngleDeg: -70,
             maxAngleDeg: -18,
-            tiltSpeedDeg: 42,
-            length: 175,
+            tiltSpeedDeg: 45,
+            length: 185,
             requiredDirection: 'CW',
             minLiftRpm: 32,
-            optimalRpmMin: 52,
-            optimalRpmMax: 85,
-            maxRpm: 110,
+            optimalRpmMin: 50,
+            optimalRpmMax: 84,
+            maxRpm: 108,
             torqueAccel: 14,
-            damping: 3.3,
+            damping: 3.1,
             pitchTurns: 5,
             alignmentTargets: [
-              { cisternId: 'c5-w', targetAngleDeg: -35, toleranceDeg: 5 }
+              { cisternId: 'c5-w', targetAngleDeg: -34, toleranceDeg: 4.5 }
             ]
           },
           {
-            id: 'p5-vault-c',
+            id: 'p5-c',
             label: 'Crown Screw',
-            x: 645,
-            y: 296,
-            initialAngleDeg: -56,
+            x: 545,
+            y: 318,
+            initialAngleDeg: -58,
             minAngleDeg: -68,
-            maxAngleDeg: -18,
-            tiltSpeedDeg: 42,
-            length: 170,
-            requiredDirection: 'CCW',
-            minLiftRpm: 34,
-            optimalRpmMin: 55,
-            optimalRpmMax: 88,
-            maxRpm: 115,
-            torqueAccel: 14.5,
-            damping: 3.4,
-            pitchTurns: 6,
-            alignmentTargets: [
-              { cisternId: 'c5-c', targetAngleDeg: -33, toleranceDeg: 4.5 }
-            ]
-          },
-          {
-            id: 'p5-vault-e',
-            label: 'Vault Screw E',
-            x: 1045,
-            y: 530,
-            initialAngleDeg: -120,
-            minAngleDeg: -162,
-            maxAngleDeg: -110,
-            tiltSpeedDeg: 42,
+            maxAngleDeg: -16,
+            tiltSpeedDeg: 45,
             length: 175,
             requiredDirection: 'CCW',
-            minLiftRpm: 32,
-            optimalRpmMin: 52,
-            optimalRpmMax: 85,
+            minLiftRpm: 36,
+            optimalRpmMin: 56,
+            optimalRpmMax: 90,
+            maxRpm: 112,
+            torqueAccel: 14.5,
+            damping: 3.2,
+            pitchTurns: 5.5,
+            alignmentTargets: [
+              { cisternId: 'c5-c', targetAngleDeg: -32, toleranceDeg: 4.5 }
+            ]
+          },
+          {
+            id: 'p5-e',
+            label: 'East Screw',
+            x: 1130,
+            y: 552,
+            initialAngleDeg: -120,
+            minAngleDeg: -164,
+            maxAngleDeg: -110,
+            tiltSpeedDeg: 45,
+            length: 185,
+            requiredDirection: 'CCW',
+            minLiftRpm: 34,
+            optimalRpmMin: 54,
+            optimalRpmMax: 88,
             maxRpm: 110,
             torqueAccel: 14,
-            damping: 3.3,
+            damping: 3.1,
             pitchTurns: 5,
             alignmentTargets: [
-              { cisternId: 'c5-e', targetAngleDeg: -145, toleranceDeg: 5 }
+              { cisternId: 'c5-e', targetAngleDeg: -146, toleranceDeg: 4.5 }
             ]
           }
         ],
         vents: [
           {
-            id: 'v5-a',
-            x: 280,
-            y: 530,
+            id: 'v5-west',
+            x: 230,
+            y: 552,
             width: 44,
-            plumeHeight: 120,
-            inactiveDuration: 6.0,
+            plumeHeight: 118,
+            inactiveDuration: 4.4,
             warningDuration: 2.2,
             activeDuration: 2.0,
             initialOffset: 0.4,
-            pumpInterruptRadius: 100
+            pumpInterruptRadius: 100,
+            phasePattern: [
+              { inactiveDuration: 4.4, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 5.5, warningDuration: 2.2, activeDuration: 1.9 }
+            ]
           },
           {
-            id: 'v5-b',
-            x: 575,
-            y: 296,
+            id: 'v5-crown',
+            x: 615,
+            y: 318,
             width: 44,
             plumeHeight: 110,
-            inactiveDuration: 6.2,
+            inactiveDuration: 5.0,
             warningDuration: 2.2,
             activeDuration: 2.0,
-            initialOffset: 3.0,
-            pumpInterruptRadius: 96
+            initialOffset: 3.2,
+            pumpInterruptRadius: 96,
+            phasePattern: [
+              { inactiveDuration: 5.0, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 4.1, warningDuration: 2.2, activeDuration: 2.1 }
+            ]
           },
           {
-            id: 'v5-c',
-            x: 970,
-            y: 530,
+            id: 'v5-east',
+            x: 1050,
+            y: 552,
             width: 44,
-            plumeHeight: 120,
-            inactiveDuration: 6.0,
+            plumeHeight: 118,
+            inactiveDuration: 4.6,
             warningDuration: 2.2,
             activeDuration: 2.0,
-            initialOffset: 5.5,
-            pumpInterruptRadius: 100
+            initialOffset: 5.8,
+            pumpInterruptRadius: 100,
+            phasePattern: [
+              { inactiveDuration: 4.6, warningDuration: 2.2, activeDuration: 2.0 },
+              { inactiveDuration: 5.2, warningDuration: 2.2, activeDuration: 2.1 }
+            ]
+          },
+          {
+            id: 'v5-floor',
+            x: 710,
+            y: 552,
+            width: 44,
+            plumeHeight: 118,
+            inactiveDuration: 4.8,
+            warningDuration: 2.2,
+            activeDuration: 1.9,
+            initialOffset: 1.8,
+            pumpInterruptRadius: 0
           }
         ]
       }
@@ -3558,20 +3587,34 @@
       const geom = this.getBarrelGeometry();
       ctx.save();
 
-      if (this.isEngaged || this.isPlayerNear) {
-        const pulse = (this.isEngaged ? 0.36 : 0.22) + Math.sin(elapsedTime * 5) * 0.08;
+      if (this.isEngaged || this.isPlayerNear || this.isSelected) {
+        const pulse = (this.isEngaged ? 0.38 : this.isSelected ? 0.28 : 0.20) + Math.sin(elapsedTime * 5) * 0.08;
         const haloColor = this.isWrongDirection || this.isMisalignedWarning
           ? `rgba(255, 92, 92, ${pulse.toFixed(3)})`
           : this.canTransferWater
             ? `rgba(82, 214, 129, ${pulse.toFixed(3)})`
-            : `rgba(255, 209, 102, ${pulse.toFixed(3)})`;
-        const halo = ctx.createRadialGradient(this.x, this.y - 30, 8, this.x, this.y - 30, 72);
+            : this.isSelected && !this.isEngaged
+              ? `rgba(56, 189, 248, ${pulse.toFixed(3)})`
+              : `rgba(255, 209, 102, ${pulse.toFixed(3)})`;
+        const halo = ctx.createRadialGradient(this.x, this.y - 30, 8, this.x, this.y - 30, 74);
         halo.addColorStop(0, haloColor);
         halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(this.x, this.y - 30, 72, 0, Math.PI * 2);
+        ctx.arc(this.x, this.y - 30, 74, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      if (this.isSelected) {
+        ctx.save();
+        ctx.strokeStyle = this.isEngaged ? '#7eeaa4' : '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(this.x, this.y - 26, 36 + Math.sin(elapsedTime * 4.5) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
       }
 
       // Render visual connections & alignment points behind barrel (dimmed by fog)
@@ -4160,6 +4203,26 @@
         null
       );
 
+      if (this.isSelected) {
+        const tagW = 86;
+        const tagX = rects.panel.x + rects.panel.w * 0.5 - tagW * 0.5;
+        const tagY = rects.panel.y - 16;
+        ctx.fillStyle = this.isEngaged ? 'rgba(20, 46, 30, 0.94)' : 'rgba(12, 30, 48, 0.94)';
+        ctx.strokeStyle = this.isEngaged ? '#52d681' : '#38bdf8';
+        ctx.lineWidth = 1.25;
+        ctx.fillRect(tagX, tagY, tagW, 14);
+        ctx.strokeRect(tagX, tagY, tagW, 14);
+        ctx.fillStyle = this.isEngaged ? '#7eeaa4' : '#7dd3fc';
+        ctx.font = '700 8.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          this.isEngaged ? '★ ACTIVE PUMP' : `★ SELECTED #${this.slotIndex || 1}`,
+          tagX + tagW * 0.5,
+          tagY + 7.5
+        );
+      }
+
       ctx.restore();
     }
 
@@ -4719,7 +4782,11 @@
       this.cisternsById = new Map();
       this.cisterns.forEach((c) => this.cisternsById.set(c.id, c));
 
-      this.pumps = (this.layout.pumps || []).map((cfg) => new ArchimedesPump(cfg));
+      this.pumps = (this.layout.pumps || []).map((cfg, idx) => {
+        const pump = new ArchimedesPump(cfg);
+        pump.slotIndex = idx + 1;
+        return pump;
+      });
       this.vents = (this.layout.vents || []).map((cfg) => new BasaltVent(cfg));
       this.fog = new VolcanicFogSystem(levelData.fogConfig, this.layout.bounds);
       this.resources = new ResourceManager(levelData.resources);
@@ -4749,6 +4816,12 @@
         }
       });
 
+      const initialStockVolume = this.parcels.length * this.waterPhysics.parcelVolume;
+      this.waterReserveTotal = this.waterPhysics.totalWaterReserve || null;
+      this.waterReserveRemaining = this.waterReserveTotal !== null
+        ? Math.max(0, this.waterReserveTotal - initialStockVolume)
+        : null;
+
       this.selectedPump = this.pumps[0] || null;
       if (this.selectedPump) this.selectedPump.isSelected = true;
       this.engagedPump = null;
@@ -4760,7 +4833,14 @@
       const remaining = this.parcels.filter(
         (p) => p.reservoir === reservoir && p.state === 'reservoir'
       ).length;
-      if (remaining < 4 && (!targetCistern || !targetCistern.isComplete)) {
+      const minBuffer = this.waterReserveRemaining !== null ? 1 : 4;
+      if (remaining < minBuffer && (!targetCistern || !targetCistern.isComplete)) {
+        if (this.waterReserveRemaining !== null) {
+          if (this.waterReserveRemaining < this.waterPhysics.parcelVolume) {
+            return;
+          }
+          this.waterReserveRemaining = Math.max(0, this.waterReserveRemaining - this.waterPhysics.parcelVolume);
+        }
         this.parcels.push(
           new WaterParcel(
             this._parcelIdSeq++,
@@ -4898,6 +4978,25 @@
           this._setEngagedPump(nearestPump);
           this._spawnInteractionSparks(nearestPump.x, nearestPump.y - 34);
           if (this.sfx) this.sfx.playPumpGrip(true);
+        }
+      }
+
+      if (this.pumps.length > 1) {
+        let nextSlotIndex = -1;
+        if (input.wasKeyJustPressed('Digit1')) nextSlotIndex = 0;
+        else if (input.wasKeyJustPressed('Digit2')) nextSlotIndex = 1;
+        else if (input.wasKeyJustPressed('Digit3')) nextSlotIndex = 2;
+        else if (input.wasKeyJustPressed('Tab')) {
+          const curIdx = this.pumps.indexOf(this.selectedPump);
+          nextSlotIndex = (curIdx + 1) % this.pumps.length;
+        }
+        if (nextSlotIndex >= 0 && nextSlotIndex < this.pumps.length) {
+          const chosen = this.pumps[nextSlotIndex];
+          if (this.engagedPump && this.engagedPump !== chosen) {
+            this._setEngagedPump(null);
+          }
+          this._selectPump(chosen);
+          if (this.sfx) this.sfx.playClick();
         }
       }
 
@@ -5056,6 +5155,26 @@
         this.chamberWaterComplete = true;
         if (this.onAllCisternsFilled) {
           this.onAllCisternsFilled(this.levelData.id);
+        }
+      } else if (!this.chamberWaterComplete && this.waterReserveRemaining !== null) {
+        let needed = 0;
+        for (let i = 0; i < this.cisterns.length; i += 1) {
+          if (!this.cisterns[i].isComplete) {
+            needed += Math.max(0, this.cisterns[i].targetVolume - this.cisterns[i].deliveredVolume);
+          }
+        }
+        let inPlay = this.waterReserveRemaining;
+        for (let i = 0; i < this.parcels.length; i += 1) {
+          if (this.parcels[i].state !== 'delivered') {
+            inPlay += this.parcels[i].volume;
+          }
+        }
+        if (needed > 0 && inPlay < needed) {
+          this.chamberFailed = true;
+          if (this.onTimeExpired) {
+            this.onTimeExpired(this.levelData.id, 'reserve_exhausted');
+          }
+          return;
         }
       }
 
@@ -5602,17 +5721,20 @@
       }
     }
 
-    _handleChamberTimeExpired(levelId) {
+    _handleChamberTimeExpired(levelId, reason = 'timeout') {
       this.sfx.playLocked();
-      this._setStatus('Time Expired', 'dir-wrong');
+      this._setStatus(reason === 'reserve_exhausted' ? 'No Water' : 'Time Expired', 'dir-wrong');
       const level = this.levels[levelId - 1];
       if (this.ui.failedTitle && level) {
-        this.ui.failedTitle.textContent = `Level ${level.id}: Time Expired`;
+        this.ui.failedTitle.textContent = reason === 'reserve_exhausted'
+          ? `Level ${level.id}: Water Reserve Exhausted`
+          : `Level ${level.id}: Time Expired`;
       }
       if (this.ui.failedSubtitle && this.scene) {
         const progress = this.scene.getTotalWaterProgress();
-        this.ui.failedSubtitle.textContent =
-          `Delivered ${progress.delivered}/${progress.target} L (${progress.completedCisterns}/${progress.totalCisterns} cisterns). Balance both pumps before pressure collapses!`;
+        this.ui.failedSubtitle.textContent = reason === 'reserve_exhausted'
+          ? `Only ${progress.completedCisterns}/${progress.totalCisterns} cisterns reached their minimum (${progress.delivered}/${progress.target} L) before underground water ran dry. Distribute parcels carefully!`
+          : `Delivered ${progress.delivered}/${progress.target} L (${progress.completedCisterns}/${progress.totalCisterns} cisterns). Balance all pumps before time runs out!`;
       }
       if (this.ui.levelFailedOverlay) {
         this.ui.levelFailedOverlay.classList.remove('hidden');
@@ -5650,7 +5772,7 @@
         this.levels[index],
         this.sfx,
         (completedId) => this._handleChamberWaterComplete(completedId),
-        (failedId) => this._handleChamberTimeExpired(failedId)
+        (failedId, reason) => this._handleChamberTimeExpired(failedId, reason)
       );
       this._updateLevelUI();
       this._updatePumpAndWaterHud();
@@ -5692,7 +5814,7 @@
         this.levels[this.currentLevelIndex],
         this.sfx,
         (completedId) => this._handleChamberWaterComplete(completedId),
-        (failedId) => this._handleChamberTimeExpired(failedId)
+        (failedId, reason) => this._handleChamberTimeExpired(failedId, reason)
       );
       this._updatePumpAndWaterHud();
       if (this.isPaused) this.setPaused(false);
@@ -5919,7 +6041,7 @@
         }
 
         if (this.ui.hudCisternLanes) {
-          if (this.scene.cisterns.length > 1) {
+          if (this.scene.cisterns.length > 1 || this.scene.waterReserveRemaining !== null) {
             const laneEntries = this.scene.cisterns.map((c) => {
               const shortLabel = c.label.replace(' Cistern', '');
               const vol = Math.round(c.deliveredVolume);
@@ -5928,6 +6050,13 @@
                 text: `${shortLabel}: ${vol}/${c.targetVolume}L${c.isComplete ? ' ✓' : ''}`
               };
             });
+            if (this.scene.waterReserveRemaining !== null) {
+              const resRem = Math.round(this.scene.waterReserveRemaining);
+              laneEntries.push({
+                done: false,
+                text: `Reserve: ${resRem}L`
+              });
+            }
             const lanesKey = laneEntries.map((e) => `${e.done ? 1 : 0}:${e.text}`).join('|');
             if (lanesKey !== this._lastCisternLanesKey) {
               this._lastCisternLanesKey = lanesKey;
@@ -6021,7 +6150,7 @@
             return {
               index: idx,
               cls,
-              text: `${shortPumpName} [${p.requiredDirection}] • ${statusText}`
+              text: `#${idx + 1} ${shortPumpName} [${p.requiredDirection}] • ${statusText}`
             };
           });
           const pumpKey = pumpEntries.map((e) => `${e.index}:${e.cls}:${e.text}`).join('|');
