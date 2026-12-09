@@ -1,5 +1,5 @@
 /**
- * Magma Archimedes — Core Engine, Player, Rotate-Driven Archimedes Screw Simulation & UI
+ * Magma Archimedes — Core Engine, Player, Archimedes Screw Pumps & Water Parcel Simulation
  * Pure vanilla JavaScript (ES6+) designed to run locally without external frameworks.
  * Structured to scale cleanly across 8 volcanic physics chambers.
  */
@@ -15,7 +15,7 @@
     logicalWidth: 1280,
     logicalHeight: 720,
     totalLevels: 8,
-    maxDeltaTime: 0.05, // Clamp dt (seconds) to avoid physics spikes on tab switch
+    maxDeltaTime: 0.05,
     maxDevicePixelRatio: 2,
     emberCount: 54,
     ashCount: 28,
@@ -43,7 +43,7 @@
 
   /**
    * Reusable 8-level chamber manifest.
-   * Each level defines volcanic parameters, platforms, ladders, and configurable Archimedes screw pumps.
+   * Includes configurable water physics, platforms, ladders, pumps, and cisterns per level.
    */
   const LEVEL_MANIFEST = Object.freeze([
     {
@@ -54,6 +54,16 @@
       magmaBaseHeight: 0.80,
       ambientTempC: 940,
       tint: '#ff6d24',
+      waterPhysics: {
+        gravity: 580,
+        parcelVolume: 10,
+        parcelRadius: 8.5,
+        reservoirParcels: 13,
+        spiralCarryFactor: 1.0,
+        parcelRestitution: 0.24,
+        buoyancyDrag: 6.0,
+        targetCisternVolume: 100
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 540 },
         spawn: { x: 640, y: 540 },
@@ -81,7 +91,7 @@
             torqueAccel: 13,
             damping: 2.8,
             pitchTurns: 4.5,
-            waterCapacity: 100
+            cisternBottomY: 540
           }
         ]
       }
@@ -94,17 +104,27 @@
       magmaBaseHeight: 0.79,
       ambientTempC: 985,
       tint: '#ff7a29',
+      waterPhysics: {
+        gravity: 600,
+        parcelVolume: 10,
+        parcelRadius: 8.5,
+        reservoirParcels: 13,
+        spiralCarryFactor: 1.0,
+        parcelRestitution: 0.22,
+        buoyancyDrag: 6.2,
+        targetCisternVolume: 100
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 534 },
         spawn: { x: 640, y: 534 },
         platforms: [
           { x: 136, y: 534, w: 1008, h: 42, oneWay: false },
-          { x: 200, y: 408, w: 280, h: 20, oneWay: true },
+          { x: 200, y: 408, w: 285, h: 20, oneWay: true },
           { x: 790, y: 408, w: 280, h: 20, oneWay: true },
           { x: 575, y: 472, w: 130, h: 62, oneWay: false }
         ],
         ladders: [
-          { x: 420, y: 408, w: 42, h: 126 },
+          { x: 410, y: 408, w: 42, h: 126 },
           { x: 810, y: 408, w: 42, h: 126 }
         ],
         pumps: [
@@ -123,7 +143,7 @@
             torqueAccel: 13,
             damping: 2.9,
             pitchTurns: 4.5,
-            waterCapacity: 100
+            cisternBottomY: 408
           },
           {
             id: 'p2-east',
@@ -140,7 +160,7 @@
             torqueAccel: 13,
             damping: 3.0,
             pitchTurns: 5,
-            waterCapacity: 100
+            cisternBottomY: 534
           }
         ]
       }
@@ -153,14 +173,24 @@
       magmaBaseHeight: 0.78,
       ambientTempC: 1020,
       tint: '#ff8a33',
+      waterPhysics: {
+        gravity: 560,
+        parcelVolume: 12,
+        parcelRadius: 9,
+        reservoirParcels: 12,
+        spiralCarryFactor: 1.08,
+        parcelRestitution: 0.28,
+        buoyancyDrag: 5.5,
+        targetCisternVolume: 120
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
-        spawn: { x: 290, y: 530 },
+        spawn: { x: 520, y: 530 },
         platforms: [
           { x: 136, y: 530, w: 1008, h: 42, oneWay: false },
-          { x: 430, y: 390, w: 420, h: 22, oneWay: true },
-          { x: 350, y: 465, w: 72, h: 65, oneWay: false },
-          { x: 860, y: 465, w: 72, h: 65, oneWay: false }
+          { x: 430, y: 390, w: 495, h: 22, oneWay: true },
+          { x: 460, y: 465, w: 72, h: 65, oneWay: false },
+          { x: 890, y: 465, w: 72, h: 65, oneWay: false }
         ],
         ladders: [
           { x: 618, y: 390, w: 44, h: 140 }
@@ -181,7 +211,7 @@
             torqueAccel: 14,
             damping: 3.0,
             pitchTurns: 4,
-            waterCapacity: 100
+            cisternBottomY: 530
           },
           {
             id: 'p3-top',
@@ -198,7 +228,7 @@
             torqueAccel: 14,
             damping: 3.1,
             pitchTurns: 5,
-            waterCapacity: 100
+            cisternBottomY: 390
           }
         ]
       }
@@ -211,14 +241,24 @@
       magmaBaseHeight: 0.79,
       ambientTempC: 1080,
       tint: '#ff9d2e',
+      waterPhysics: {
+        gravity: 620,
+        parcelVolume: 12,
+        parcelRadius: 8.5,
+        reservoirParcels: 13,
+        spiralCarryFactor: 0.98,
+        parcelRestitution: 0.22,
+        buoyancyDrag: 6.4,
+        targetCisternVolume: 120
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 534 },
         spawn: { x: 230, y: 416 },
         platforms: [
           { x: 136, y: 534, w: 1008, h: 42, oneWay: false },
           { x: 165, y: 416, w: 300, h: 20, oneWay: true },
-          { x: 495, y: 332, w: 290, h: 20, oneWay: true },
-          { x: 825, y: 432, w: 280, h: 20, oneWay: true },
+          { x: 495, y: 332, w: 325, h: 20, oneWay: true },
+          { x: 835, y: 432, w: 270, h: 20, oneWay: true },
           { x: 560, y: 472, w: 160, h: 62, oneWay: false }
         ],
         ladders: [
@@ -229,7 +269,7 @@
           {
             id: 'p4-sluice-a',
             label: 'Sulfur Lift A',
-            x: 650,
+            x: 615,
             y: 332,
             angleDeg: -34,
             length: 175,
@@ -241,7 +281,7 @@
             torqueAccel: 13.5,
             damping: 3.2,
             pitchTurns: 5.5,
-            waterCapacity: 100
+            cisternBottomY: 332
           },
           {
             id: 'p4-sluice-b',
@@ -258,7 +298,7 @@
             torqueAccel: 13.5,
             damping: 3.2,
             pitchTurns: 5.5,
-            waterCapacity: 100
+            cisternBottomY: 534
           }
         ]
       }
@@ -271,6 +311,16 @@
       magmaBaseHeight: 0.78,
       ambientTempC: 1125,
       tint: '#ff5722',
+      waterPhysics: {
+        gravity: 640,
+        parcelVolume: 15,
+        parcelRadius: 9,
+        reservoirParcels: 12,
+        spiralCarryFactor: 0.96,
+        parcelRestitution: 0.2,
+        buoyancyDrag: 6.5,
+        targetCisternVolume: 120
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
         spawn: { x: 640, y: 530 },
@@ -278,9 +328,9 @@
           { x: 136, y: 530, w: 1008, h: 42, oneWay: false },
           { x: 170, y: 378, w: 245, h: 20, oneWay: true },
           { x: 865, y: 378, w: 245, h: 20, oneWay: true },
-          { x: 455, y: 296, w: 370, h: 20, oneWay: true },
-          { x: 350, y: 465, w: 80, h: 65, oneWay: false },
-          { x: 850, y: 465, w: 80, h: 65, oneWay: false }
+          { x: 455, y: 296, w: 395, h: 20, oneWay: true },
+          { x: 430, y: 465, w: 72, h: 65, oneWay: false },
+          { x: 750, y: 465, w: 72, h: 65, oneWay: false }
         ],
         ladders: [
           { x: 255, y: 378, w: 42, h: 152 },
@@ -303,7 +353,7 @@
             torqueAccel: 14,
             damping: 3.3,
             pitchTurns: 5,
-            waterCapacity: 100
+            cisternBottomY: 530
           },
           {
             id: 'p5-vault-c',
@@ -320,7 +370,7 @@
             torqueAccel: 14.5,
             damping: 3.4,
             pitchTurns: 6,
-            waterCapacity: 100
+            cisternBottomY: 296
           },
           {
             id: 'p5-vault-e',
@@ -337,7 +387,7 @@
             torqueAccel: 14,
             damping: 3.3,
             pitchTurns: 5,
-            waterCapacity: 100
+            cisternBottomY: 530
           }
         ]
       }
@@ -350,14 +400,24 @@
       magmaBaseHeight: 0.78,
       ambientTempC: 1170,
       tint: '#f4511e',
+      waterPhysics: {
+        gravity: 660,
+        parcelVolume: 15,
+        parcelRadius: 8.5,
+        reservoirParcels: 13,
+        spiralCarryFactor: 0.94,
+        parcelRestitution: 0.22,
+        buoyancyDrag: 6.8,
+        targetCisternVolume: 135
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
         spawn: { x: 220, y: 530 },
         platforms: [
           { x: 136, y: 530, w: 1008, h: 42, oneWay: false },
-          { x: 185, y: 432, w: 230, h: 20, oneWay: true },
-          { x: 485, y: 364, w: 250, h: 20, oneWay: true },
-          { x: 805, y: 296, w: 270, h: 20, oneWay: true },
+          { x: 185, y: 432, w: 270, h: 20, oneWay: true },
+          { x: 485, y: 364, w: 320, h: 20, oneWay: true },
+          { x: 805, y: 296, w: 332, h: 20, oneWay: true },
           { x: 640, y: 472, w: 96, h: 58, oneWay: false }
         ],
         ladders: [
@@ -381,7 +441,7 @@
             torqueAccel: 14.5,
             damping: 3.3,
             pitchTurns: 5,
-            waterCapacity: 100
+            cisternBottomY: 432
           },
           {
             id: 'p6-stage2',
@@ -398,12 +458,12 @@
             torqueAccel: 15,
             damping: 3.4,
             pitchTurns: 5.5,
-            waterCapacity: 100
+            cisternBottomY: 364
           },
           {
             id: 'p6-stage3',
             label: 'Conduit Stage 3',
-            x: 950,
+            x: 940,
             y: 296,
             angleDeg: -34,
             length: 168,
@@ -415,7 +475,7 @@
             torqueAccel: 15.5,
             damping: 3.5,
             pitchTurns: 6,
-            waterCapacity: 100
+            cisternBottomY: 296
           }
         ]
       }
@@ -428,16 +488,26 @@
       magmaBaseHeight: 0.77,
       ambientTempC: 1210,
       tint: '#ff3d1f',
+      waterPhysics: {
+        gravity: 680,
+        parcelVolume: 15,
+        parcelRadius: 8.5,
+        reservoirParcels: 14,
+        spiralCarryFactor: 0.9,
+        parcelRestitution: 0.2,
+        buoyancyDrag: 7.0,
+        targetCisternVolume: 150
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 526 },
         spawn: { x: 640, y: 366 },
         platforms: [
           { x: 136, y: 526, w: 1008, h: 44, oneWay: false },
           { x: 175, y: 404, w: 240, h: 20, oneWay: true },
-          { x: 475, y: 366, w: 330, h: 20, oneWay: true },
-          { x: 865, y: 404, w: 240, h: 20, oneWay: true },
-          { x: 390, y: 466, w: 80, h: 60, oneWay: false },
-          { x: 810, y: 466, w: 80, h: 60, oneWay: false }
+          { x: 475, y: 366, w: 400, h: 20, oneWay: true },
+          { x: 880, y: 404, w: 225, h: 20, oneWay: true },
+          { x: 450, y: 466, w: 72, h: 60, oneWay: false },
+          { x: 740, y: 466, w: 72, h: 60, oneWay: false }
         ],
         ladders: [
           { x: 240, y: 404, w: 42, h: 122 },
@@ -460,7 +530,7 @@
             torqueAccel: 15,
             damping: 3.6,
             pitchTurns: 5.5,
-            waterCapacity: 100
+            cisternBottomY: 526
           },
           {
             id: 'p7-mid',
@@ -477,7 +547,7 @@
             torqueAccel: 15,
             damping: 3.6,
             pitchTurns: 6,
-            waterCapacity: 100
+            cisternBottomY: 366
           },
           {
             id: 'p7-right',
@@ -494,7 +564,7 @@
             torqueAccel: 15,
             damping: 3.6,
             pitchTurns: 5.5,
-            waterCapacity: 100
+            cisternBottomY: 526
           }
         ]
       }
@@ -507,14 +577,24 @@
       magmaBaseHeight: 0.77,
       ambientTempC: 1265,
       tint: '#ffb300',
+      waterPhysics: {
+        gravity: 700,
+        parcelVolume: 15,
+        parcelRadius: 8.5,
+        reservoirParcels: 15,
+        spiralCarryFactor: 0.88,
+        parcelRestitution: 0.18,
+        buoyancyDrag: 7.2,
+        targetCisternVolume: 165
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 526 },
         spawn: { x: 640, y: 526 },
         platforms: [
           { x: 136, y: 526, w: 1008, h: 44, oneWay: false },
           { x: 185, y: 392, w: 265, h: 20, oneWay: true },
-          { x: 830, y: 392, w: 265, h: 20, oneWay: true },
-          { x: 485, y: 298, w: 310, h: 22, oneWay: true },
+          { x: 820, y: 392, w: 275, h: 20, oneWay: true },
+          { x: 485, y: 298, w: 380, h: 22, oneWay: true },
           { x: 430, y: 462, w: 74, h: 64, oneWay: false },
           { x: 776, y: 462, w: 74, h: 64, oneWay: false }
         ],
@@ -539,7 +619,7 @@
             torqueAccel: 16,
             damping: 3.7,
             pitchTurns: 6,
-            waterCapacity: 100
+            cisternBottomY: 392
           },
           {
             id: 'p8-apex',
@@ -556,7 +636,7 @@
             torqueAccel: 16,
             damping: 3.8,
             pitchTurns: 6.5,
-            waterCapacity: 100
+            cisternBottomY: 298
           },
           {
             id: 'p8-east',
@@ -573,7 +653,7 @@
             torqueAccel: 16,
             damping: 3.7,
             pitchTurns: 6,
-            waterCapacity: 100
+            cisternBottomY: 392
           }
         ]
       }
@@ -678,7 +758,7 @@
   }
 
   /**
-   * Zero-dependency Web Audio synthesizer for UI, mechanical gear rotation, clutch, and water flow sounds.
+   * Zero-dependency Web Audio synthesizer for UI, gear rotation, water splash, and chime feedback.
    */
   class SoundFX {
     constructor() {
@@ -726,7 +806,7 @@
         osc.start(now);
         osc.stop(now + duration);
       } catch (_) {
-        // Ignore audio playback errors if blocked by autoplay policy
+        // Ignore
       }
     }
 
@@ -744,11 +824,6 @@
       }
     }
 
-    /**
-     * Mechanical gear ratchet tick triggered as the screw shaft rotates through tooth steps.
-     * @param {number} speedRatio 0..1
-     * @param {boolean} wrongDirection
-     */
     playGearTick(speedRatio, wrongDirection) {
       try {
         const ctx = this._ensureContext();
@@ -760,14 +835,12 @@
         const gain = ctx.createGain();
 
         if (wrongDirection) {
-          // Lower raspy cavitation/grind click for wrong-way rotation
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(82 + speedRatio * 34, now);
           osc.frequency.exponentialRampToValueAtTime(52, now + 0.045);
           gain.gain.setValueAtTime(0.025 + speedRatio * 0.02, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
         } else {
-          // Crisp bronze gear tooth click
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(125 + speedRatio * 75, now);
           osc.frequency.exponentialRampToValueAtTime(70, now + 0.035);
@@ -784,17 +857,15 @@
       }
     }
 
-    /**
-     * Gentle aquatic droplet shimmer when water is actively lifted out of the spout.
-     */
-    playWaterLift(speedRatio) {
+    playSplash(intensity = 1) {
       const nowMs = performance.now();
-      if (nowMs - this._lastWaterSoundAt < 180 - speedRatio * 70) {
+      if (nowMs - this._lastWaterSoundAt < 90) {
         return;
       }
       this._lastWaterSoundAt = nowMs;
-      const pitch = 520 + Math.random() * 260 + speedRatio * 140;
-      this.playTone(pitch, 0.075, 'sine', 0.018);
+      const base = 440 + Math.random() * 240;
+      this.playTone(base, 0.09, 'sine', Math.min(0.045, 0.022 * intensity));
+      setTimeout(() => this.playTone(base * 1.32, 0.07, 'sine', 0.015), 28);
     }
 
     playLocked() {
@@ -1228,21 +1299,482 @@
   }
 
   /**
+   * Lower Water Reservoir holding buoyant water parcels at a pump's intake.
+   */
+  class WaterReservoir {
+    constructor(pump, initialCount) {
+      this.pump = pump;
+      this.w = 96;
+      this.h = 34;
+      this.x = pump.x - this.w * 0.5;
+      this.y = pump.y - 6;
+      this.initialCount = initialCount;
+      this.surfaceY = this.y + 8;
+    }
+
+    getInnerBounds() {
+      return {
+        left: this.x + 4,
+        right: this.x + this.w - 4,
+        top: this.y + 6,
+        bottom: this.y + this.h - 4
+      };
+    }
+
+    render(ctx, elapsedTime, activeParcelCount) {
+      const p = GAME_CONFIG.palette;
+      const fillRatio = Math.max(0.15, Math.min(1, activeParcelCount / Math.max(1, this.initialCount)));
+      const waterH = (this.h - 8) * fillRatio;
+      const waterTop = this.y + this.h - 3 - waterH;
+      this.surfaceY = waterTop;
+
+      ctx.save();
+      ctx.fillStyle = '#121318';
+      ctx.strokeStyle = '#533d3a';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(this.x, this.y, this.w, this.h);
+      ctx.strokeRect(this.x, this.y, this.w, this.h);
+
+      // Animated reservoir water body
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(this.x + 2, this.y + 2, this.w - 4, this.h - 4);
+      ctx.clip();
+
+      const grad = ctx.createLinearGradient(0, waterTop, 0, this.y + this.h);
+      grad.addColorStop(0, 'rgba(14, 165, 233, 0.72)');
+      grad.addColorStop(1, 'rgba(3, 105, 161, 0.88)');
+      ctx.fillStyle = grad;
+
+      ctx.beginPath();
+      ctx.moveTo(this.x + 2, this.y + this.h);
+      for (let wx = this.x + 2; wx <= this.x + this.w - 2; wx += 8) {
+        const wave = Math.sin(wx * 0.12 + elapsedTime * 3.8) * 1.6;
+        ctx.lineTo(wx, waterTop + wave);
+      }
+      ctx.lineTo(this.x + this.w - 2, this.y + this.h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = p.waterBright;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let wx = this.x + 2; wx <= this.x + this.w - 2; wx += 8) {
+        const wave = Math.sin(wx * 0.12 + elapsedTime * 3.8) * 1.6;
+        if (wx === this.x + 2) ctx.moveTo(wx, waterTop + wave);
+        else ctx.lineTo(wx, waterTop + wave);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Upper Cistern Container receiving lifted water parcels from a pump discharge spout.
+   * Tracks delivered volume, detects arrivals, handles wall collisions, and animates ripples.
+   */
+  class UpperCistern {
+    constructor(config) {
+      this.id = config.id;
+      this.label = config.label;
+      this.w = config.w || 66;
+      this.h = config.h || 72;
+      this.x = config.x;
+      this.bottomY = config.bottomY;
+      this.y = this.bottomY - this.h;
+      this.targetVolume = config.targetVolume || 100;
+      this.capacity = this.targetVolume;
+
+      this.deliveredVolume = 0;
+      this.deliveredParcels = 0;
+      this.rippleEnergy = 0;
+      this.flashTimer = 0;
+      this.isComplete = false;
+    }
+
+    getFillRatio() {
+      return Math.max(0, Math.min(1, this.deliveredVolume / Math.max(1, this.capacity)));
+    }
+
+    getWaterSurfaceY() {
+      const innerH = this.h - 8;
+      const fillH = innerH * this.getFillRatio();
+      return this.bottomY - 4 - fillH;
+    }
+
+    update(dt) {
+      if (this.rippleEnergy > 0) {
+        this.rippleEnergy = Math.max(0, this.rippleEnergy - dt * 2.6);
+      }
+      if (this.flashTimer > 0) {
+        this.flashTimer = Math.max(0, this.flashTimer - dt * 2.4);
+      }
+    }
+
+    /**
+     * Resolves collision against cistern walls/floor and detects water parcel delivery.
+     * @returns {{ delivered: boolean, splashX: number, splashY: number }}
+     */
+    collideAndCheckDelivery(parcel, restitution) {
+      const innerLeft = this.x + 4;
+      const innerRight = this.x + this.w - 4;
+      const innerBottom = this.bottomY - 4;
+      const r = parcel.radius;
+
+      // Outside horizontal mouth above top rim -> collide against outer walls if overlapping vertically
+      if (parcel.y + r > this.y && parcel.y - r < this.bottomY) {
+        const insideMouthX = parcel.x > innerLeft && parcel.x < innerRight;
+        if (!insideMouthX) {
+          // Outer left/right wall deflection
+          if (parcel.x < this.x && parcel.x + r > this.x) {
+            parcel.x = this.x - r;
+            parcel.vx = -Math.abs(parcel.vx) * restitution;
+          } else if (parcel.x > this.x + this.w && parcel.x - r < this.x + this.w) {
+            parcel.x = this.x + this.w + r;
+            parcel.vx = Math.abs(parcel.vx) * restitution;
+          }
+          return { delivered: false, splashX: parcel.x, splashY: parcel.y };
+        }
+
+        // Inside cistern walls: constrain horizontally
+        if (parcel.x - r < innerLeft) {
+          parcel.x = innerLeft + r;
+          parcel.vx = Math.abs(parcel.vx) * restitution;
+        } else if (parcel.x + r > innerRight) {
+          parcel.x = innerRight - r;
+          parcel.vx = -Math.abs(parcel.vx) * restitution;
+        }
+
+        // Check contact with water surface or inner cistern floor
+        const surfaceY = Math.min(innerBottom, this.getWaterSurfaceY());
+        if (parcel.y + r >= surfaceY) {
+          this.deliveredVolume = Math.min(this.capacity, this.deliveredVolume + parcel.volume);
+          this.deliveredParcels += 1;
+          this.rippleEnergy = Math.min(1, this.rippleEnergy + 0.65);
+          this.flashTimer = 1;
+          this.isComplete = this.deliveredVolume >= this.targetVolume;
+          return {
+            delivered: true,
+            splashX: parcel.x,
+            splashY: surfaceY
+          };
+        }
+      }
+
+      return { delivered: false, splashX: parcel.x, splashY: parcel.y };
+    }
+
+    render(ctx, elapsedTime) {
+      const p = GAME_CONFIG.palette;
+      const fillRatio = this.getFillRatio();
+      const surfaceY = this.getWaterSurfaceY();
+
+      ctx.save();
+
+      // Tank stone/iron casing
+      ctx.fillStyle = 'rgba(13, 15, 22, 0.92)';
+      ctx.strokeStyle = this.isComplete
+        ? '#52d681'
+        : this.flashTimer > 0
+          ? '#7dd3fc'
+          : '#604b47';
+      ctx.lineWidth = this.isComplete || this.flashTimer > 0 ? 2.2 : 1.75;
+      ctx.fillRect(this.x, this.y, this.w, this.h);
+      ctx.strokeRect(this.x, this.y, this.w, this.h);
+
+      // Delivery highlight glow
+      if (this.flashTimer > 0) {
+        ctx.fillStyle = `rgba(56, 189, 248, ${(this.flashTimer * 0.18).toFixed(3)})`;
+        ctx.fillRect(this.x + 2, this.y + 2, this.w - 4, this.h - 4);
+      }
+
+      // Rising cerulean water column with animated ripples
+      if (fillRatio > 0.005) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(this.x + 3, this.y + 3, this.w - 6, this.h - 6);
+        ctx.clip();
+
+        const amp = 1.2 + this.rippleEnergy * 4.5;
+        const grad = ctx.createLinearGradient(0, surfaceY, 0, this.bottomY);
+        grad.addColorStop(0, p.waterBright);
+        grad.addColorStop(0.28, p.waterMid);
+        grad.addColorStop(1, p.waterDeep);
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(this.x + 3, this.bottomY - 3);
+        for (let wx = this.x + 3; wx <= this.x + this.w - 3; wx += 6) {
+          const wave = Math.sin(wx * 0.16 + elapsedTime * 6.5) * amp;
+          ctx.lineTo(wx, surfaceY + wave);
+        }
+        ctx.lineTo(this.x + this.w - 3, this.bottomY - 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bright water meniscus line
+        ctx.strokeStyle = p.waterFoam;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let wx = this.x + 3; wx <= this.x + this.w - 3; wx += 6) {
+          const wave = Math.sin(wx * 0.16 + elapsedTime * 6.5) * amp;
+          if (wx === this.x + 3) ctx.moveTo(wx, surfaceY + wave);
+          else ctx.lineTo(wx, surfaceY + wave);
+        }
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Side sight-glass graduation ticks
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1;
+      for (let t = 1; t <= 3; t += 1) {
+        const ty = this.y + (this.h * t) / 4;
+        ctx.beginPath();
+        ctx.moveTo(this.x + 4, ty);
+        ctx.lineTo(this.x + 11, ty);
+        ctx.stroke();
+      }
+
+      // Volume & status readout above cistern
+      ctx.textAlign = 'center';
+      ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = this.isComplete ? '#7eeaa4' : '#bae6fd';
+      const statusText = this.isComplete
+        ? 'FULL ✓'
+        : `${Math.round(this.deliveredVolume)}/${this.targetVolume}L`;
+      ctx.fillText(statusText, this.x + this.w * 0.5, this.y - 6);
+
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Discrete Water Parcel entity that lives in a lower reservoir, rides an Archimedes screw spiral
+   * when rotated properly, arcs through the air from the spout, and delivers into an upper cistern.
+   */
+  class WaterParcel {
+    constructor(id, reservoir, targetCistern, radius, volume) {
+      this.id = id;
+      this.reservoir = reservoir;
+      this.targetCistern = targetCistern;
+      this.pump = reservoir.pump;
+      this.radius = radius;
+      this.volume = volume;
+
+      this.state = 'reservoir'; // 'reservoir' | 'screw' | 'airborne' | 'delivered'
+      this.screwProgress = 0;
+      this.bobPhase = Math.random() * Math.PI * 2;
+      this.trail = [];
+      this._placeInReservoir();
+    }
+
+    _placeInReservoir() {
+      const b = this.reservoir.getInnerBounds();
+      this.x = b.left + this.radius + Math.random() * Math.max(4, (b.right - b.left) - this.radius * 2);
+      this.y = b.top + this.radius + Math.random() * Math.max(4, (b.bottom - b.top) - this.radius * 2);
+      this.vx = (Math.random() - 0.5) * 18;
+      this.vy = (Math.random() - 0.5) * 10;
+      this.state = 'reservoir';
+      this.screwProgress = 0;
+      this.trail.length = 0;
+    }
+
+    enterScrew() {
+      this.state = 'screw';
+      this.screwProgress = 0.04;
+      this.trail.length = 0;
+      const pos = this.pump.getScrewWorldPosition(this.screwProgress);
+      this.x = pos.x;
+      this.y = pos.y;
+    }
+
+    update(dt, physics, elapsedTime, scene) {
+      if (this.state === 'delivered') {
+        return;
+      }
+
+      if (this.state === 'reservoir') {
+        const b = this.reservoir.getInnerBounds();
+        const targetY = Math.max(b.top + this.radius, this.reservoir.surfaceY + 6) +
+          Math.sin(elapsedTime * 3.2 + this.bobPhase) * 2.5;
+        const buoyancyForce = (targetY - this.y) * 16;
+
+        this.vy += buoyancyForce * dt;
+        this.vx *= Math.max(0, 1 - physics.buoyancyDrag * 0.45 * dt);
+        this.vy *= Math.max(0, 1 - physics.buoyancyDrag * dt);
+
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+
+        // Reservoir walls & floor containment
+        if (this.x - this.radius < b.left) {
+          this.x = b.left + this.radius;
+          this.vx = Math.abs(this.vx) * 0.4;
+        } else if (this.x + this.radius > b.right) {
+          this.x = b.right - this.radius;
+          this.vx = -Math.abs(this.vx) * 0.4;
+        }
+        if (this.y - this.radius < b.top) {
+          this.y = b.top + this.radius;
+          this.vy = Math.abs(this.vy) * 0.3;
+        } else if (this.y + this.radius > b.bottom) {
+          this.y = b.bottom - this.radius;
+          this.vy = -Math.abs(this.vy) * 0.3;
+        }
+        return;
+      }
+
+      if (this.state === 'screw') {
+        if (this.pump.isAligned) {
+          // Correctly rotated screw lifts water parcel upward along the spiral
+          const rpmRatio = this.pump.rpm / Math.max(1, this.pump.maxRpm);
+          const climbRate = (0.34 + rpmRatio * 0.72) * physics.spiralCarryFactor;
+          this.screwProgress += climbRate * dt;
+
+          if (this.screwProgress >= 1) {
+            // Transfer from upper spout into airborne stream
+            const exit = this.pump.getSpoutExit();
+            this.state = 'airborne';
+            this.x = exit.x;
+            this.y = exit.y;
+            this.vx = exit.dirX * (28 + rpmRatio * 24);
+            this.vy = 18;
+            this.trail.length = 0;
+            scene.spawnWaterSplash(exit.x, exit.y, 4);
+            return;
+          }
+        } else if (this.pump.isWrongDirection) {
+          // Incorrect rotation pushes water downward — NEVER lifts water
+          const rpmRatio = this.pump.rpm / Math.max(1, this.pump.maxRpm);
+          this.screwProgress -= (0.65 + rpmRatio * 0.85) * dt;
+        } else {
+          // Stopped or below minLiftRpm: gravity slides parcel back down to reservoir
+          this.screwProgress -= 0.45 * dt;
+        }
+
+        if (this.screwProgress <= 0) {
+          this._placeInReservoir();
+          scene.spawnWaterSplash(this.x, this.reservoir.surfaceY, 3);
+          return;
+        }
+
+        const pos = this.pump.getScrewWorldPosition(this.screwProgress);
+        this.x = pos.x;
+        this.y = pos.y;
+        return;
+      }
+
+      if (this.state === 'airborne') {
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > 5) {
+          this.trail.shift();
+        }
+
+        this.vy += physics.gravity * dt;
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+
+        // Check collision & delivery with all upper cisterns in the chamber
+        for (let i = 0; i < scene.cisterns.length; i += 1) {
+          const cistern = scene.cisterns[i];
+          const res = cistern.collideAndCheckDelivery(this, physics.parcelRestitution);
+          if (res.delivered) {
+            this.state = 'delivered';
+            scene.spawnWaterSplash(res.splashX, res.splashY, 8);
+            if (scene.sfx) {
+              scene.sfx.playSplash(1);
+            }
+            // Also replenish reservoir gently if needed so the chamber never runs dry
+            scene.ensureReservoirSupply(this.reservoir, this.targetCistern);
+            return;
+          }
+        }
+
+        // Collide with chamber walls or main floor if spilled outside cistern -> splash & return to reservoir
+        const bounds = scene.layout.bounds;
+        if (this.x - this.radius < bounds.left) {
+          this.x = bounds.left + this.radius;
+          this.vx = Math.abs(this.vx) * physics.parcelRestitution;
+        } else if (this.x + this.radius > bounds.right) {
+          this.x = bounds.right - this.radius;
+          this.vx = -Math.abs(this.vx) * physics.parcelRestitution;
+        }
+
+        if (this.y + this.radius >= bounds.bottom) {
+          scene.spawnWaterSplash(this.x, bounds.bottom - 2, 5);
+          this._placeInReservoir();
+        }
+      }
+    }
+
+    render(ctx) {
+      if (this.state === 'delivered') {
+        return;
+      }
+
+      const p = GAME_CONFIG.palette;
+      ctx.save();
+
+      // Airborne falling water streak
+      if (this.state === 'airborne' && this.trail.length > 1) {
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+        ctx.lineWidth = this.radius * 0.9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(this.trail[0].x, this.trail[0].y);
+        for (let i = 1; i < this.trail.length; i += 1) {
+          ctx.lineTo(this.trail[i].x, this.trail[i].y);
+        }
+        ctx.lineTo(this.x, this.y);
+        ctx.stroke();
+      }
+
+      // Main glowing water parcel orb
+      const grad = ctx.createRadialGradient(
+        this.x - this.radius * 0.3,
+        this.y - this.radius * 0.3,
+        1,
+        this.x,
+        this.y,
+        this.radius
+      );
+      grad.addColorStop(0, p.waterFoam);
+      grad.addColorStop(0.45, p.waterBright);
+      grad.addColorStop(1, p.waterDeep);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.6)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
+  /**
    * Rotate-Driven Archimedes Screw Pump Simulation.
-   * Supports CW & CCW rotation, configurable speed/direction requirements, water lifting physics,
+   * Supports CW & CCW rotation, configurable speed/direction requirements, water parcel lifting,
    * alignment gauges, mouse crank drag + console buttons, and mechanical audio feedback.
    */
   class ArchimedesPump {
     constructor(config) {
       this.id = config.id;
       this.label = config.label || 'Screw Pump';
-      this.x = config.x; // Console/crank anchor X on deck
-      this.y = config.y; // Deck surface Y
+      this.x = config.x;
+      this.y = config.y;
       this.angleDeg = config.angleDeg ?? -35;
       this.length = config.length || 185;
-      this.barrelRadius = 20;
+      this.barrelRadius = 21;
+      this.cisternBottomY = config.cisternBottomY ?? config.y;
 
-      // Configurable per-level rotation & water physics parameters
       this.requiredDirection = config.requiredDirection === 'CCW' ? 'CCW' : 'CW';
       this.minLiftRpm = config.minLiftRpm ?? 24;
       this.optimalRpmMin = config.optimalRpmMin ?? 42;
@@ -1251,25 +1783,18 @@
       this.torqueAccel = config.torqueAccel ?? 13.5;
       this.damping = config.damping ?? 3.0;
       this.pitchTurns = config.pitchTurns ?? 4.5;
-      this.waterCapacity = config.waterCapacity ?? 100;
 
-      // Live rotation state
-      this.rotationAngle = 0; // radians (positive = CW, negative = CCW)
-      this.omega = 0; // angular velocity rad/s (signed)
-      this.rpm = 0; // |omega| converted to RPM
-      this.direction = 'IDLE'; // 'CW' | 'CCW' | 'IDLE'
+      this.rotationAngle = 0;
+      this.omega = 0;
+      this.rpm = 0;
+      this.direction = 'IDLE';
       this.maxOmega = (this.maxRpm * Math.PI * 2) / 60;
 
-      // Water simulation state
-      this.liftProgress = 0; // 0..1 water height inside the spiral tube
-      this.waterScrollPhase = 0; // advances water slugs inside helix grooves
-      this.upperWaterLevel = 0; // 0..waterCapacity
       this.isLiftingWater = false;
       this.isWrongDirection = false;
       this.isAligned = false;
       this.isOptimal = false;
 
-      // Interaction & animation state
       this.interactionRadius = 90;
       this.isPlayerNear = false;
       this.isSelected = false;
@@ -1277,13 +1802,11 @@
       this.hoveredControl = null;
       this.isDraggingCrank = false;
       this._lastDragAngle = 0;
-      this._heldMouseDir = 0; // -1 CCW, 0 none, +1 CW
+      this._heldMouseDir = 0;
       this._gearSoundAccum = 0;
-      this._filledChimePlayed = false;
+      this._intakeCooldown = 0;
 
-      this.dischargeDrops = [];
       this.intakeBubbles = [];
-      this._dropSpawnTimer = 0;
       this._bubbleSpawnTimer = 0;
     }
 
@@ -1301,9 +1824,33 @@
       return { startX, startY, endX, endY, rad, dirX };
     }
 
+    getSpoutExit() {
+      const geom = this.getBarrelGeometry();
+      return {
+        x: geom.endX + geom.dirX * 19,
+        y: geom.endY + 12,
+        dirX: geom.dirX
+      };
+    }
+
     /**
-     * Returns interactive bounding boxes for mouse rotation controls.
+     * Maps normalized progress (0..1) along the barrel onto the rotating helical spiral path.
      */
+    getScrewWorldPosition(progress) {
+      const { startX, startY, rad } = this.getBarrelGeometry();
+      const clamped = Math.max(0, Math.min(1, progress));
+      const distAlong = clamped * this.length;
+      const pitchSign = this.requiredDirection === 'CW' ? 1 : -1;
+      const helixPhase = clamped * this.pitchTurns * Math.PI * 2 - pitchSign * this.rotationAngle;
+      const lateralOffset = Math.sin(helixPhase) * (this.barrelRadius * 0.42);
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      return {
+        x: startX + cos * distAlong - sin * lateralOffset,
+        y: startY + sin * distAlong + cos * lateralOffset
+      };
+    }
+
     getControlRects() {
       const panelW = 166;
       const panelH = 30;
@@ -1336,28 +1883,14 @@
       return Math.hypot(px - projX, py - projY) <= this.barrelRadius + 10;
     }
 
-    /**
-     * Hit-tests mouse coordinates against rotation controls, flywheel crank, or screw barrel.
-     * @returns {'ccw'|'grip'|'cw'|'crank'|'body'|null}
-     */
     hitTest(px, py) {
       const rects = this.getControlRects();
-      if (this._pointInRect(px, py, rects.ccw)) {
-        return 'ccw';
-      }
-      if (this._pointInRect(px, py, rects.grip)) {
-        return 'grip';
-      }
-      if (this._pointInRect(px, py, rects.cw)) {
-        return 'cw';
-      }
+      if (this._pointInRect(px, py, rects.ccw)) return 'ccw';
+      if (this._pointInRect(px, py, rects.grip)) return 'grip';
+      if (this._pointInRect(px, py, rects.cw)) return 'cw';
       const crank = this.getCrankCenter();
-      if (Math.hypot(px - crank.x, py - crank.y) <= 26) {
-        return 'crank';
-      }
-      if (this._pointNearBarrel(px, py)) {
-        return 'body';
-      }
+      if (Math.hypot(px - crank.x, py - crank.y) <= 26) return 'crank';
+      if (this._pointNearBarrel(px, py)) return 'body';
       return null;
     }
 
@@ -1393,20 +1926,10 @@
       if (wheelDelta === 0) {
         return;
       }
-      const impulse = wheelDelta * 2.4;
-      this.omega = Math.max(-this.maxOmega, Math.min(this.maxOmega, this.omega + impulse));
+      this.omega = Math.max(-this.maxOmega, Math.min(this.maxOmega, this.omega + wheelDelta * 2.4));
     }
 
-    /**
-     * Updates pump rotational mechanics, water lift calculation, particles, and mechanical audio.
-     * @param {number} dt
-     * @param {number} playerX
-     * @param {number} playerY
-     * @param {number} keyboardTorque -1 (CCW), 0, +1 (CW)
-     * @param {SoundFX|null} sfx
-     */
     update(dt, playerX, playerY, keyboardTorque, sfx) {
-      // 1. Combine keyboard & held mouse button torque
       const totalTorqueDir = Math.max(-1, Math.min(1, keyboardTorque + this._heldMouseDir));
 
       if (!this.isDraggingCrank) {
@@ -1414,7 +1937,6 @@
           this.omega += totalTorqueDir * this.torqueAccel * dt;
           this.omega = Math.max(-this.maxOmega, Math.min(this.maxOmega, this.omega));
         } else {
-          // Viscous damping brings the screw smoothly to rest
           const dragFactor = Math.max(0, 1 - this.damping * dt);
           this.omega *= dragFactor;
           if (Math.abs(this.omega) < 0.08) {
@@ -1424,7 +1946,6 @@
         this.rotationAngle += this.omega * dt;
       }
 
-      // 2. Calculate speed (RPM) and direction
       this.rpm = (Math.abs(this.omega) * 60) / (Math.PI * 2);
       if (Math.abs(this.omega) < 0.15) {
         this.direction = 'IDLE';
@@ -1432,48 +1953,20 @@
         this.direction = this.omega > 0 ? 'CW' : 'CCW';
       }
 
-      // 3. Evaluate alignment against level-configured pump requirements
       const directionMatches = this.direction === this.requiredDirection;
       this.isWrongDirection = this.direction !== 'IDLE' && !directionMatches;
       const speedSufficient = this.rpm >= this.minLiftRpm;
       this.isAligned = directionMatches && speedSufficient;
       this.isOptimal = this.isAligned && this.rpm >= this.optimalRpmMin && this.rpm <= this.optimalRpmMax;
+      this.isLiftingWater = this.isAligned;
 
-      // 4. Water movement physics — incorrect rotation NEVER lifts water
-      if (this.isAligned) {
-        this.isLiftingWater = true;
-        const speedNorm = Math.min(1.2, this.rpm / Math.max(1, this.optimalRpmMax));
-        // Advance water pockets upward along the screw
-        this.waterScrollPhase += Math.abs(this.omega) * dt;
-        this.liftProgress = Math.min(1, this.liftProgress + (0.45 + speedNorm * 0.65) * dt);
-
-        if (this.liftProgress >= 0.85) {
-          const flowRate = 12 + speedNorm * 24;
-          const prevLevel = this.upperWaterLevel;
-          this.upperWaterLevel = Math.min(this.waterCapacity, this.upperWaterLevel + flowRate * dt);
-          if (sfx) {
-            sfx.playWaterLift(Math.min(1, this.rpm / this.maxRpm));
-            if (prevLevel < this.waterCapacity && this.upperWaterLevel >= this.waterCapacity && !this._filledChimePlayed) {
-              this._filledChimePlayed = true;
-              sfx.playComplete();
-            }
-          }
-        }
-      } else if (this.isWrongDirection) {
-        // Incorrect rotation pushes any trapped water downward and churns intake bubbles
-        this.isLiftingWater = false;
-        this.waterScrollPhase -= Math.abs(this.omega) * 0.9 * dt;
-        this.liftProgress = Math.max(0, this.liftProgress - 1.15 * dt);
-      } else {
-        // Idle or below minimum lift RPM: gravity drains the barrel back into the sump
-        this.isLiftingWater = false;
-        this.liftProgress = Math.max(0, this.liftProgress - 0.55 * dt);
+      if (this._intakeCooldown > 0) {
+        this._intakeCooldown = Math.max(0, this._intakeCooldown - dt);
       }
 
-      // 5. Mechanical gear tooth tick audio synced to shaft rotation
       if (sfx && Math.abs(this.omega) > 0.3) {
         this._gearSoundAccum += Math.abs(this.omega) * dt;
-        const toothStep = Math.PI / 3; // 60 deg mechanical tick
+        const toothStep = Math.PI / 3;
         if (this._gearSoundAccum >= toothStep) {
           this._gearSoundAccum %= toothStep;
           sfx.playGearTick(Math.min(1, this.rpm / this.maxRpm), this.isWrongDirection);
@@ -1482,58 +1975,21 @@
         this._gearSoundAccum = 0;
       }
 
-      // 6. Proximity check for operator E interaction
       const dist = Math.hypot(playerX - this.x, (playerY - 26) - (this.y - 26));
       this.isPlayerNear = dist <= this.interactionRadius;
 
-      // 7. Update discharge water stream & intake cavitation bubbles
-      this._updateFluidParticles(dt);
-    }
-
-    _updateFluidParticles(dt) {
-      const geom = this.getBarrelGeometry();
-
-      // Discharge water stream only when aligned & water reached top of screw
-      if (this.isLiftingWater && this.liftProgress >= 0.85) {
-        const spawnRate = 12 + (this.rpm / this.maxRpm) * 20;
-        this._dropSpawnTimer += dt * spawnRate;
-        while (this._dropSpawnTimer >= 1) {
-          this._dropSpawnTimer -= 1;
-          this.dischargeDrops.push({
-            x: geom.endX + geom.dirX * 16 + (Math.random() - 0.5) * 4,
-            y: geom.endY + 12,
-            vx: geom.dirX * (22 + Math.random() * 24),
-            vy: 15 + Math.random() * 25,
-            life: 0.65 + Math.random() * 0.25,
-            maxLife: 0.9,
-            radius: 2.2 + Math.random() * 2.2
-          });
-        }
-      }
-
-      for (let i = this.dischargeDrops.length - 1; i >= 0; i -= 1) {
-        const drop = this.dischargeDrops[i];
-        drop.vy += 460 * dt;
-        drop.x += drop.vx * dt;
-        drop.y += drop.vy * dt;
-        drop.life -= dt;
-        if (drop.life <= 0) {
-          this.dischargeDrops.splice(i, 1);
-        }
-      }
-
-      // Wrong-direction cavitation bubbles churning in the lower intake basin
+      // Intake cavitation bubbles when rotating the wrong way
       if (this.isWrongDirection) {
         this._bubbleSpawnTimer += dt * (6 + (this.rpm / this.maxRpm) * 14);
         while (this._bubbleSpawnTimer >= 1) {
           this._bubbleSpawnTimer -= 1;
           this.intakeBubbles.push({
-            x: geom.startX - geom.dirX * 8 + (Math.random() - 0.5) * 26,
-            y: this.y + 8,
+            x: this.x + (Math.random() - 0.5) * 44,
+            y: this.y + 10,
             vx: (Math.random() - 0.5) * 24,
             vy: -(24 + Math.random() * 32),
-            life: 0.5 + Math.random() * 0.35,
-            maxLife: 0.85,
+            life: 0.45 + Math.random() * 0.3,
+            maxLife: 0.75,
             radius: 2 + Math.random() * 3
           });
         }
@@ -1550,11 +2006,14 @@
       }
     }
 
-    render(ctx, elapsedTime) {
+    /**
+     * Renders the barrel, rotating helical blades, pedestal crank, alignment gauge, and controls.
+     * Note: Water parcels inside the screw are rendered cleanly between the back and front helix passes!
+     */
+    renderBack(ctx, elapsedTime) {
       const geom = this.getBarrelGeometry();
       ctx.save();
 
-      // 1. Proximity / selection halo
       if (this.isEngaged || this.isPlayerNear) {
         const pulse = (this.isEngaged ? 0.36 : 0.22) + Math.sin(elapsedTime * 5) * 0.08;
         const haloColor = this.isWrongDirection
@@ -1571,88 +2030,24 @@
         ctx.fill();
       }
 
-      // 2. Lower intake water sump & upper discharge water tank
-      this._renderWaterBasins(ctx, geom, elapsedTime);
-
-      // 3. Support frame & top discharge chute
       this._renderSupportStructure(ctx, geom);
-
-      // 4. Realistic Archimedes screw barrel & rotating helical spiral
-      this._renderScrewBarrel(ctx, geom);
-
-      // 5. Water stream droplets & wrong-direction bubbles
-      this._renderFluidParticles(ctx);
-
-      // 6. Pedestal, alignment indicator gauge, and rotary flywheel crank
-      this._renderPedestalAndCrank(ctx);
-      this._renderAlignmentGauge(ctx, geom, elapsedTime);
-
-      // 7. Mouse control bar ([↺ CCW] [Grip/Release] [↻ CW])
-      this._renderControlBar(ctx);
-
-      // 8. Clear interaction indicator prompt
-      if (this.isPlayerNear || this.isEngaged) {
-        this._renderInteractionPrompt(ctx, elapsedTime, geom);
-      }
-
+      this._renderScrewBarrelBack(ctx, geom);
       ctx.restore();
     }
 
-    _renderWaterBasins(ctx, geom, elapsedTime) {
-      const p = GAME_CONFIG.palette;
+    renderFront(ctx, elapsedTime) {
+      const geom = this.getBarrelGeometry();
       ctx.save();
 
-      // Lower intake sump (below console start end)
-      const sumpX = this.x - 30;
-      const sumpY = this.y - 6;
-      const sumpW = 60;
-      const sumpH = 26;
+      this._renderScrewBarrelFront(ctx, geom);
+      this._renderIntakeBubbles(ctx);
+      this._renderPedestalAndCrank(ctx);
+      this._renderAlignmentGauge(ctx, geom, elapsedTime);
+      this._renderControlBar(ctx);
 
-      ctx.fillStyle = '#151214';
-      ctx.strokeStyle = '#4f3a37';
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(sumpX, sumpY, sumpW, sumpH);
-      ctx.strokeRect(sumpX, sumpY, sumpW, sumpH);
-
-      // Shimmering intake water
-      const waterRipple = Math.sin(elapsedTime * 3.5 + this.x) * 1.5;
-      const sumpWaterGrad = ctx.createLinearGradient(0, sumpY + 4, 0, sumpY + sumpH);
-      sumpWaterGrad.addColorStop(0, p.waterMid);
-      sumpWaterGrad.addColorStop(1, p.waterDeep);
-      ctx.fillStyle = sumpWaterGrad;
-      ctx.fillRect(sumpX + 2, sumpY + 6 + waterRipple * 0.4, sumpW - 4, sumpH - 8 - waterRipple * 0.4);
-      ctx.fillStyle = p.waterBright;
-      ctx.fillRect(sumpX + 2, sumpY + 6 + waterRipple * 0.4, sumpW - 4, 2);
-
-      // Upper discharge catch basin & water level column beneath spout
-      const tankW = 42;
-      const tankH = Math.max(38, Math.min(72, Math.abs(this.y - geom.endY) - 24));
-      const tankX = geom.endX + geom.dirX * 18 - tankW * 0.5;
-      const tankY = this.y - tankH;
-
-      ctx.fillStyle = 'rgba(14, 15, 20, 0.88)';
-      ctx.strokeStyle = this.upperWaterLevel >= this.waterCapacity ? '#52d681' : '#584442';
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(tankX, tankY, tankW, tankH);
-      ctx.strokeRect(tankX, tankY, tankW, tankH);
-
-      // Water column rising inside upper basin
-      const fillRatio = Math.max(0, Math.min(1, this.upperWaterLevel / this.waterCapacity));
-      const fillH = (tankH - 4) * fillRatio;
-      if (fillH > 1) {
-        const tankGrad = ctx.createLinearGradient(0, tankY + tankH - fillH, 0, tankY + tankH);
-        tankGrad.addColorStop(0, p.waterBright);
-        tankGrad.addColorStop(0.35, p.waterMid);
-        tankGrad.addColorStop(1, p.waterDeep);
-        ctx.fillStyle = tankGrad;
-        ctx.fillRect(tankX + 2, tankY + tankH - 2 - fillH, tankW - 4, fillH);
+      if (this.isPlayerNear || this.isEngaged) {
+        this._renderInteractionPrompt(ctx, elapsedTime, geom);
       }
-
-      // Tank percentage readout
-      ctx.fillStyle = fillRatio >= 1 ? '#7eeaa4' : '#bae6fd';
-      ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${Math.round(fillRatio * 100)}%`, tankX + tankW * 0.5, tankY - 5);
 
       ctx.restore();
     }
@@ -1664,13 +2059,12 @@
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(geom.endX, geom.endY + 14);
-      ctx.lineTo(geom.endX, this.y);
+      ctx.lineTo(geom.endX, this.cisternBottomY);
       ctx.stroke();
 
       ctx.fillStyle = '#2b1e1d';
-      ctx.fillRect(geom.endX - 14, this.y - 6, 28, 6);
+      ctx.fillRect(geom.endX - 14, this.cisternBottomY - 6, 28, 6);
 
-      // Upper discharge chute
       ctx.fillStyle = '#2d201f';
       ctx.strokeStyle = '#624844';
       ctx.lineWidth = 1.5;
@@ -1683,25 +2077,10 @@
       ctx.fill();
       ctx.stroke();
 
-      // Active pouring water ribbon from spout
-      if (this.isLiftingWater && this.liftProgress >= 0.85) {
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
-        ctx.lineWidth = 3 + Math.min(3, (this.rpm / this.maxRpm) * 3);
-        ctx.beginPath();
-        ctx.moveTo(geom.endX + geom.dirX * 18, geom.endY + 10);
-        ctx.quadraticCurveTo(
-          geom.endX + geom.dirX * 22,
-          geom.endY + 26,
-          geom.endX + geom.dirX * 18,
-          this.y - 12
-        );
-        ctx.stroke();
-      }
-
       ctx.restore();
     }
 
-    _renderScrewBarrel(ctx, geom) {
+    _renderScrewBarrelBack(ctx, geom) {
       const { startX, startY, rad } = geom;
       const r = this.barrelRadius;
       const len = this.length;
@@ -1712,8 +2091,7 @@
       ctx.translate(startX, startY);
       ctx.rotate(rad);
 
-      // Barrel body
-      ctx.fillStyle = '#111015';
+      ctx.fillStyle = 'rgba(14, 15, 22, 0.92)';
       ctx.strokeStyle = this.isSelected
         ? '#38bdf8'
         : this.hoveredControl === 'body'
@@ -1729,28 +2107,19 @@
       ctx.fill();
       ctx.stroke();
 
-      // Clip inside cutaway quartz tube
       ctx.save();
       ctx.beginPath();
       ctx.rect(-4, -r + 2, len + 8, (r - 2) * 2);
       ctx.clip();
 
-      // Subtle internal fluid tint
-      if (this.liftProgress > 0.02) {
-        const fillLen = len * this.liftProgress;
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.20)';
-        ctx.fillRect(-4, -r + 2, fillLen + 4, (r - 2) * 2);
-      }
-
       // Central steel axle
       ctx.fillStyle = '#6c5a56';
       ctx.fillRect(-6, -3, len + 12, 6);
 
+      // Back half of helical screw (shaded bronze)
       const turns = this.pitchTurns;
       const samples = 80;
       const amplitude = r - 4;
-
-      // Back half of helical screw (shaded bronze)
       ctx.strokeStyle = '#6d4425';
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
@@ -1775,35 +2144,38 @@
         }
       }
       ctx.stroke();
+      ctx.restore();
 
-      // Water pockets carried between screw flights (only visible up to liftProgress)
-      if (this.liftProgress > 0.04) {
-        const pocketCount = Math.max(4, Math.round(turns));
-        const travel = (((helixPhaseOffset / (Math.PI * 2)) % 1) + 1) % 1;
-        for (let p = 0; p < pocketCount; p += 1) {
-          const frac = ((p / pocketCount) + travel * (1 / turns)) % 1;
-          if (frac > this.liftProgress) {
-            continue;
-          }
-          const px = frac * len;
-          const phase = frac * turns * Math.PI * 2 - helixPhaseOffset;
-          const py = Math.sin(phase) * (amplitude * 0.45) + 4;
-          ctx.fillStyle = this.isAligned
-            ? 'rgba(56, 189, 248, 0.92)'
-            : 'rgba(125, 211, 252, 0.52)';
-          ctx.beginPath();
-          ctx.ellipse(px, py, 9, 5.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+      ctx.restore();
+    }
 
-      // Front half of helical screw (polished copper/gold)
+    _renderScrewBarrelFront(ctx, geom) {
+      const { startX, startY, rad } = geom;
+      const r = this.barrelRadius;
+      const len = this.length;
+      const pitchSign = this.requiredDirection === 'CW' ? 1 : -1;
+      const helixPhaseOffset = pitchSign * this.rotationAngle;
+
+      ctx.save();
+      ctx.translate(startX, startY);
+      ctx.rotate(rad);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-4, -r + 2, len + 8, (r - 2) * 2);
+      ctx.clip();
+
+      // Front half of helical screw (drawn over water parcels inside the spiral)
+      const turns = this.pitchTurns;
+      const samples = 80;
+      const amplitude = r - 4;
       ctx.strokeStyle = this.isAligned
         ? '#ffd166'
         : this.isWrongDirection
           ? '#ff7a7a'
           : '#d18e4b';
       ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       let drawingFront = false;
       for (let i = 0; i <= samples; i += 1) {
@@ -1826,7 +2198,6 @@
       }
       ctx.stroke();
 
-      // Glass tube highlight
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fillRect(-4, -r + 3, len + 8, 5);
       ctx.restore();
@@ -1859,18 +2230,7 @@
       ctx.restore();
     }
 
-    _renderFluidParticles(ctx) {
-      for (let i = 0; i < this.dischargeDrops.length; i += 1) {
-        const d = this.dischargeDrops[i];
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, d.life / d.maxLife);
-        ctx.fillStyle = '#7dd3fc';
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
+    _renderIntakeBubbles(ctx) {
       for (let i = 0; i < this.intakeBubbles.length; i += 1) {
         const b = this.intakeBubbles[i];
         ctx.save();
@@ -1888,14 +2248,12 @@
       const crank = this.getCrankCenter();
       ctx.save();
 
-      // Pedestal column
       ctx.fillStyle = '#241919';
       ctx.strokeStyle = this.isEngaged ? '#38bdf8' : this.isPlayerNear ? '#ffd166' : '#5e433f';
       ctx.lineWidth = this.isEngaged || this.isPlayerNear ? 2 : 1.5;
       ctx.fillRect(this.x - 18, this.y - 52, 36, 48);
       ctx.strokeRect(this.x - 18, this.y - 52, 36, 48);
 
-      // Spoked Rotary Flywheel / Hand Crank (draggable with mouse!)
       ctx.save();
       ctx.translate(crank.x, crank.y);
       ctx.rotate(this.rotationAngle);
@@ -1911,7 +2269,6 @@
       ctx.arc(0, 0, wheelRadius, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Wheel spokes
       ctx.lineWidth = 2.5;
       for (let s = 0; s < 4; s += 1) {
         const sa = (s * Math.PI) / 2;
@@ -1921,7 +2278,6 @@
         ctx.stroke();
       }
 
-      // Brass crank handle knob
       ctx.fillStyle = '#ffd166';
       ctx.strokeStyle = '#291712';
       ctx.lineWidth = 1.5;
@@ -1930,7 +2286,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Center axle nut
       ctx.fillStyle = '#3c2a27';
       ctx.beginPath();
       ctx.arc(0, 0, 5, 0, Math.PI * 2);
@@ -1940,10 +2295,6 @@
       ctx.restore();
     }
 
-    /**
-     * Renders the Pump Alignment Indicator plaque above the crank:
-     * shows required rotation direction, RPM arc with optimal lift zone, and status.
-     */
     _renderAlignmentGauge(ctx, geom, elapsedTime) {
       const gx = this.x - geom.dirX * 58;
       const gy = this.y - 78;
@@ -1967,7 +2318,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Required Direction Header
       const reqSymbol = this.requiredDirection === 'CW' ? '↻ CW' : '↺ CCW';
       ctx.fillStyle = this.isWrongDirection
         ? '#ff7a7a'
@@ -1978,21 +2328,18 @@
       ctx.textAlign = 'center';
       ctx.fillText(`REQ: ${reqSymbol}`, gx, gy - 15);
 
-      // Semicircular RPM Alignment Arc
       const arcCx = gx;
       const arcCy = gy + 12;
       const arcR = 18;
       const startA = Math.PI;
       const endA = Math.PI * 2;
 
-      // Base track
       ctx.strokeStyle = '#332627';
       ctx.lineWidth = 4.5;
       ctx.beginPath();
       ctx.arc(arcCx, arcCy, arcR, startA, endA);
       ctx.stroke();
 
-      // Optimal RPM target zone highlighted on arc
       const minFrac = this.minLiftRpm / this.maxRpm;
       const optStartFrac = this.optimalRpmMin / this.maxRpm;
       const optEndFrac = Math.min(1, this.optimalRpmMax / this.maxRpm);
@@ -2002,7 +2349,6 @@
       ctx.arc(arcCx, arcCy, arcR, startA + optStartFrac * Math.PI, startA + optEndFrac * Math.PI);
       ctx.stroke();
 
-      // Min lift tick mark
       const minA = startA + minFrac * Math.PI;
       ctx.strokeStyle = '#ffd166';
       ctx.lineWidth = 1.5;
@@ -2011,7 +2357,6 @@
       ctx.lineTo(arcCx + Math.cos(minA) * (arcR + 4), arcCy + Math.sin(minA) * (arcR + 4));
       ctx.stroke();
 
-      // Live RPM needle
       const rpmFrac = Math.min(1, this.rpm / this.maxRpm);
       const needleA = startA + rpmFrac * Math.PI;
       ctx.strokeStyle = this.isWrongDirection ? '#ff5c5c' : '#ffffff';
@@ -2021,7 +2366,6 @@
       ctx.lineTo(arcCx + Math.cos(needleA) * (arcR - 1), arcCy + Math.sin(needleA) * (arcR - 1));
       ctx.stroke();
 
-      // Alignment status label at bottom
       let statusLabel = `${Math.round(this.rpm)} RPM`;
       let statusColor = '#c7b2a6';
       if (this.isWrongDirection) {
@@ -2185,7 +2529,6 @@
         this.interactTimer = Math.max(0, this.interactTimer - dt);
       }
 
-      // When gripping an Archimedes pump crank, A/D and Left/Right rotate the pump instead of walking
       if (this.engagedPump) {
         this.vx *= Math.max(0, 1 - 18 * dt);
         this.vy = 0;
@@ -2263,35 +2606,25 @@
     }
 
     _findOverlappingLadder(ladders) {
-      if (!ladders) {
-        return null;
-      }
+      if (!ladders) return null;
       const box = this.getAABB();
       for (let i = 0; i < ladders.length; i += 1) {
         const lad = ladders[i];
         const horizOverlap = box.right > lad.x + 4 && box.left < lad.x + lad.w - 4;
         const vertOverlap = box.bottom >= lad.y && box.top <= lad.y + lad.h;
-        if (horizOverlap && vertOverlap) {
-          return lad;
-        }
+        if (horizOverlap && vertOverlap) return lad;
       }
       return null;
     }
 
     _isStandingOnOneWay(platforms) {
-      if (!platforms) {
-        return false;
-      }
+      if (!platforms) return false;
       const box = this.getAABB();
       for (let i = 0; i < platforms.length; i += 1) {
         const p = platforms[i];
-        if (!p.oneWay) {
-          continue;
-        }
+        if (!p.oneWay) continue;
         const horiz = box.right > p.x + 2 && box.left < p.x + p.w - 2;
-        if (horiz && Math.abs(this.y - p.y) <= 3) {
-          return true;
-        }
+        if (horiz && Math.abs(this.y - p.y) <= 3) return true;
       }
       return false;
     }
@@ -2306,24 +2639,16 @@
         this.vx = 0;
       }
 
-      if (!platforms) {
-        return;
-      }
-
+      if (!platforms) return;
       for (let i = 0; i < platforms.length; i += 1) {
         const p = platforms[i];
-        if (p.oneWay) {
-          continue;
-        }
+        if (p.oneWay) continue;
         const box = this.getAABB();
         const overlapY = box.bottom > p.y + 4 && box.top < p.y + p.h - 4;
         const overlapX = box.right > p.x && box.left < p.x + p.w;
         if (overlapX && overlapY) {
-          if (this.vx > 0) {
-            this.x = p.x - halfW;
-          } else if (this.vx < 0) {
-            this.x = p.x + p.w + halfW;
-          }
+          if (this.vx > 0) this.x = p.x - halfW;
+          else if (this.vx < 0) this.x = p.x + p.w + halfW;
           this.vx = 0;
         }
       }
@@ -2334,9 +2659,7 @@
 
       if (this.y - this.height < bounds.top) {
         this.y = bounds.top + this.height;
-        if (this.vy < 0) {
-          this.vy = 0;
-        }
+        if (this.vy < 0) this.vy = 0;
       }
 
       if (platforms) {
@@ -2344,9 +2667,7 @@
         for (let i = 0; i < platforms.length; i += 1) {
           const p = platforms[i];
           const horiz = this.x + halfW > p.x + 2 && this.x - halfW < p.x + p.w - 2;
-          if (!horiz) {
-            continue;
-          }
+          if (!horiz) continue;
 
           if (p.oneWay) {
             if (!this.onLadder && this.dropThroughTimer <= 0 && this.vy >= 0 && prevY <= p.y + 4 && this.y >= p.y) {
@@ -2395,7 +2716,6 @@
       ctx.translate(this.x, this.y - bob);
       ctx.rotate((this.vx / this.maxSpeed) * 0.06);
 
-      // Backpack
       ctx.save();
       ctx.scale(this.facing, 1);
       ctx.fillStyle = '#4e3531';
@@ -2407,7 +2727,6 @@
       ctx.fillRect(-13, -34 + idleBreath, 4, 9);
       ctx.restore();
 
-      // Legs & boots
       ctx.strokeStyle = '#2d2325';
       ctx.lineWidth = 6.5;
       ctx.lineCap = 'round';
@@ -2424,7 +2743,6 @@
       ctx.fillRect(-8 - stride * 0.85, -5, 9, 5);
       ctx.fillRect(0 + stride, -5, 9, 5);
 
-      // Torso
       ctx.fillStyle = '#3a2b2b';
       ctx.strokeStyle = '#c47b45';
       ctx.lineWidth = 1.8;
@@ -2442,7 +2760,6 @@
       ctx.arc(this.facing * 3, -29 + idleBreath, 3.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Helmet + visor
       ctx.fillStyle = '#b97440';
       ctx.strokeStyle = '#4a2b1c';
       ctx.lineWidth = 1.5;
@@ -2459,7 +2776,6 @@
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Operator Arm (follows crank wheel circular motion when gripping pump!)
       ctx.save();
       ctx.translate(this.facing * 4, -33 + idleBreath);
       if (this.engagedPump) {
@@ -2494,21 +2810,90 @@
 
   /**
    * Reusable level scene managing platforms, ladders, collisions, player operator,
-   * and rotate-driven Archimedes screw pumps across all 8 chambers.
+   * multiple Archimedes screw pumps, lower water reservoirs, water parcels, and upper cisterns.
    */
   class LevelScene {
-    constructor(levelData, sfx) {
+    constructor(levelData, sfx, onAllCisternsFilled) {
       this.levelData = levelData;
       this.sfx = sfx;
+      this.onAllCisternsFilled = onAllCisternsFilled;
       this.layout = levelData.layout;
+      this.waterPhysics = levelData.waterPhysics;
       this.player = new Player(this.layout.spawn.x, this.layout.spawn.y);
+
       this.pumps = (this.layout.pumps || []).map((cfg) => new ArchimedesPump(cfg));
+      this.reservoirs = [];
+      this.cisterns = [];
+      this.parcels = [];
+      this._parcelIdSeq = 1;
+      this.chamberWaterComplete = false;
+
+      // Build paired lower reservoirs, upper cisterns, and initial water parcels per pump
+      this.pumps.forEach((pump) => {
+        const reservoir = new WaterReservoir(pump, this.waterPhysics.reservoirParcels);
+        const spout = pump.getSpoutExit();
+        const cisternW = 66;
+        const cistern = new UpperCistern({
+          id: `cistern-${pump.id}`,
+          label: `${pump.label} Cistern`,
+          x: spout.x - cisternW * 0.5,
+          bottomY: pump.cisternBottomY,
+          w: cisternW,
+          h: 72,
+          targetVolume: this.waterPhysics.targetCisternVolume
+        });
+
+        this.reservoirs.push(reservoir);
+        this.cisterns.push(cistern);
+
+        for (let i = 0; i < this.waterPhysics.reservoirParcels; i += 1) {
+          this.parcels.push(
+            new WaterParcel(
+              this._parcelIdSeq++,
+              reservoir,
+              cistern,
+              this.waterPhysics.parcelRadius,
+              this.waterPhysics.parcelVolume
+            )
+          );
+        }
+      });
+
       this.selectedPump = this.pumps[0] || null;
       if (this.selectedPump) {
         this.selectedPump.isSelected = true;
       }
       this.engagedPump = null;
       this.sparks = [];
+      this.splashes = [];
+    }
+
+    ensureReservoirSupply(reservoir, targetCistern) {
+      const remainingInReservoir = this.parcels.filter(
+        (p) => p.reservoir === reservoir && p.state === 'reservoir'
+      ).length;
+      // Keep minimum buoyant parcel presence so multiple deliveries remain visible
+      if (remainingInReservoir < 4 && !targetCistern.isComplete) {
+        this.parcels.push(
+          new WaterParcel(
+            this._parcelIdSeq++,
+            reservoir,
+            targetCistern,
+            this.waterPhysics.parcelRadius,
+            this.waterPhysics.parcelVolume
+          )
+        );
+      }
+    }
+
+    getTotalWaterProgress() {
+      let delivered = 0;
+      let target = 0;
+      for (let i = 0; i < this.cisterns.length; i += 1) {
+        delivered += this.cisterns[i].deliveredVolume;
+        target += this.cisterns[i].targetVolume;
+      }
+      return { delivered: Math.round(delivered), target: Math.round(target) };
     }
 
     _selectPump(pump) {
@@ -2546,11 +2931,25 @@
       }
     }
 
-    update(dt, input, canvasEl) {
-      // 1. Update player movement & collision boundaries
+    spawnWaterSplash(x, y, count = 6) {
+      for (let i = 0; i < count; i += 1) {
+        const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+        const speed = 38 + Math.random() * 75;
+        this.splashes.push({
+          x: x + (Math.random() - 0.5) * 8,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 12,
+          radius: 1.8 + Math.random() * 2.2,
+          life: 0.32 + Math.random() * 0.25,
+          maxLife: 0.57
+        });
+      }
+    }
+
+    update(dt, input, canvasEl, elapsedTime) {
       this.player.update(dt, input, this.layout);
 
-      // 2. Find nearest pump within E interaction radius
       let nearestPump = null;
       let nearestDist = Infinity;
       for (let i = 0; i < this.pumps.length; i += 1) {
@@ -2562,7 +2961,6 @@
         }
       }
 
-      // 3. Keyboard [E] toggles gripping/releasing a nearby pump
       if (input.wasKeyJustPressed('KeyE')) {
         if (this.engagedPump) {
           this._setEngagedPump(null);
@@ -2574,15 +2972,12 @@
         }
       }
 
-      // 4. Mouse interaction: hover, holdable CCW/CW buttons, crank drag, grip toggle, wheel
       let hoverFound = false;
       for (let i = 0; i < this.pumps.length; i += 1) {
         const pump = this.pumps[i];
         const hit = input.pointer.inside ? pump.hitTest(input.pointer.x, input.pointer.y) : null;
         pump.hoveredControl = hit;
-        if (hit) {
-          hoverFound = true;
-        }
+        if (hit) hoverFound = true;
 
         if (input.pointer.justPressed && hit) {
           this._selectPump(pump);
@@ -2601,11 +2996,8 @@
         }
 
         if (pump.isDraggingCrank) {
-          if (input.pointer.pressed) {
-            pump.updateCrankDrag(input.pointer.x, input.pointer.y, dt);
-          } else {
-            pump.endCrankDrag();
-          }
+          if (input.pointer.pressed) pump.updateCrankDrag(input.pointer.x, input.pointer.y, dt);
+          else pump.endCrankDrag();
         }
 
         if (!input.pointer.pressed || input.pointer.justReleased) {
@@ -2623,7 +3015,6 @@
         canvasEl.style.cursor = anyDragging ? 'grabbing' : hoverFound ? 'pointer' : 'default';
       }
 
-      // 5. Keyboard A/D or Left/Right arrow rotation for the engaged/selected pump
       const keyCCW = input.isKeyDown('KeyA') || input.isKeyDown('ArrowLeft');
       const keyCW = input.isKeyDown('KeyD') || input.isKeyDown('ArrowRight');
       const keyboardTorque = (keyCW ? 1 : 0) - (keyCCW ? 1 : 0);
@@ -2632,17 +3023,102 @@
         const pump = this.pumps[i];
         const torque = this.engagedPump === pump ? keyboardTorque : 0;
         pump.update(dt, this.player.x, this.player.y, torque, this.sfx);
+
+        // Scoop water parcel from lower reservoir ONLY when pump is aligned & rotating properly
+        if (pump.isAligned && pump._intakeCooldown <= 0) {
+          const screwEntryBlocked = this.parcels.some(
+            (p) => p.pump === pump && p.state === 'screw' && p.screwProgress < 0.22
+          );
+          if (!screwEntryBlocked) {
+            const candidate = this.parcels.find(
+              (p) => p.pump === pump && p.state === 'reservoir'
+            );
+            if (candidate) {
+              candidate.enterScrew();
+              this.spawnWaterSplash(pump.x, this.reservoirs[i].surfaceY, 3);
+              const rpmRatio = pump.rpm / Math.max(1, pump.maxRpm);
+              pump._intakeCooldown = Math.max(0.24, 0.56 - rpmRatio * 0.28);
+            }
+          }
+        }
       }
 
-      // 6. Sparks update
+      // Update cistern ripples and water parcels
+      for (let i = 0; i < this.cisterns.length; i += 1) {
+        this.cisterns[i].update(dt);
+      }
+
+      for (let i = 0; i < this.parcels.length; i += 1) {
+        this.parcels[i].update(dt, this.waterPhysics, elapsedTime, this);
+      }
+
+      // Resolve parcel-to-parcel collisions inside reservoirs and airborne streams
+      this._resolveParcelCollisions();
+
+      // Check chamber-wide cistern completion
+      if (!this.chamberWaterComplete && this.cisterns.length > 0 && this.cisterns.every((c) => c.isComplete)) {
+        this.chamberWaterComplete = true;
+        if (this.onAllCisternsFilled) {
+          this.onAllCisternsFilled(this.levelData.id);
+        }
+      }
+
+      // Update sparks & water splashes
       for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
         const s = this.sparks[i];
         s.vy += 320 * dt;
         s.x += s.vx * dt;
         s.y += s.vy * dt;
         s.life -= dt;
-        if (s.life <= 0) {
-          this.sparks.splice(i, 1);
+        if (s.life <= 0) this.sparks.splice(i, 1);
+      }
+
+      for (let i = this.splashes.length - 1; i >= 0; i -= 1) {
+        const sp = this.splashes[i];
+        sp.vy += 420 * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) this.splashes.splice(i, 1);
+      }
+    }
+
+    _resolveParcelCollisions() {
+      for (let i = 0; i < this.parcels.length; i += 1) {
+        const a = this.parcels[i];
+        if (a.state !== 'reservoir' && a.state !== 'airborne') continue;
+
+        for (let j = i + 1; j < this.parcels.length; j += 1) {
+          const b = this.parcels[j];
+          if (b.state !== a.state) continue;
+
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const minDist = a.radius + b.radius;
+          const distSq = dx * dx + dy * dy;
+
+          if (distSq > 0.0001 && distSq < minDist * minDist) {
+            const dist = Math.sqrt(distSq);
+            const overlap = (minDist - dist) * 0.5;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const relVx = b.vx - a.vx;
+            const relVy = b.vy - a.vy;
+            const sepVel = relVx * nx + relVy * ny;
+            if (sepVel < 0) {
+              const impulse = -sepVel * 0.45;
+              a.vx -= nx * impulse;
+              a.vy -= ny * impulse;
+              b.vx += nx * impulse;
+              b.vy += ny * impulse;
+            }
+          }
         }
       }
     }
@@ -2651,11 +3127,32 @@
       this._renderPlatforms(ctx);
       this._renderLadders(ctx);
 
+      // 1. Back half of Archimedes pumps & upper cisterns
       for (let i = 0; i < this.pumps.length; i += 1) {
-        this.pumps[i].render(ctx, elapsedTime);
+        this.pumps[i].renderBack(ctx, elapsedTime);
+      }
+      for (let i = 0; i < this.cisterns.length; i += 1) {
+        this.cisterns[i].render(ctx, elapsedTime);
       }
 
+      // 2. Lower reservoirs and water parcels (reservoir + inside spiral + airborne)
+      for (let i = 0; i < this.reservoirs.length; i += 1) {
+        const res = this.reservoirs[i];
+        const count = this.parcels.filter((p) => p.reservoir === res && p.state === 'reservoir').length;
+        res.render(ctx, elapsedTime, count);
+      }
+      for (let i = 0; i < this.parcels.length; i += 1) {
+        this.parcels[i].render(ctx);
+      }
+
+      // 3. Front helix blades, cranks, gauges, and controls over water inside screw
+      for (let i = 0; i < this.pumps.length; i += 1) {
+        this.pumps[i].renderFront(ctx, elapsedTime);
+      }
+
+      // 4. Player operator, splashes, and sparks
       this.player.render(ctx, elapsedTime);
+      this._renderSplashes(ctx);
       this._renderSparks(ctx);
     }
 
@@ -2722,6 +3219,19 @@
         ctx.stroke();
       }
 
+      ctx.restore();
+    }
+
+    _renderSplashes(ctx) {
+      ctx.save();
+      for (let i = 0; i < this.splashes.length; i += 1) {
+        const sp = this.splashes[i];
+        ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -2892,9 +3402,7 @@
 
       const outgoing = [];
       Object.entries(this.menuScreens).forEach(([key, el]) => {
-        if (!el) {
-          return;
-        }
+        if (!el) return;
         if (key === screenName) {
           el.hidden = false;
           el.classList.remove('is-active');
@@ -2954,9 +3462,15 @@
 
       this._setStatus('Active', 'status-ready');
       this._updateLevelUI();
-      this._updatePumpHud();
+      this._updatePumpAndWaterHud();
       this._handleResize();
       return true;
+    }
+
+    _handleChamberWaterComplete(levelId) {
+      this.storage.markCompleted(levelId);
+      this.sfx.playComplete();
+      this._refreshProgressDisplays();
     }
 
     selectLevel(levelNumber) {
@@ -2970,9 +3484,13 @@
         return false;
       }
       this.currentLevelIndex = index;
-      this.scene = new LevelScene(this.levels[index], this.sfx);
+      this.scene = new LevelScene(
+        this.levels[index],
+        this.sfx,
+        (completedId) => this._handleChamberWaterComplete(completedId)
+      );
       this._updateLevelUI();
-      this._updatePumpHud();
+      this._updatePumpAndWaterHud();
       return true;
     }
 
@@ -3008,8 +3526,12 @@
         this.environment.particlesEnabled = this.storage.settings.particles;
         this.environment.reducedMotion = this.storage.settings.reducedMotion;
       }
-      this.scene = new LevelScene(this.levels[this.currentLevelIndex], this.sfx);
-      this._updatePumpHud();
+      this.scene = new LevelScene(
+        this.levels[this.currentLevelIndex],
+        this.sfx,
+        (completedId) => this._handleChamberWaterComplete(completedId)
+      );
+      this._updatePumpAndWaterHud();
       if (this.isPaused) {
         this.setPaused(false);
       }
@@ -3061,8 +3583,8 @@
       }
 
       if (this.mode === 'playing' && this.scene && this.input) {
-        this.scene.update(deltaTime, this.input, this.canvas);
-        this._updatePumpHud();
+        this.scene.update(deltaTime, this.input, this.canvas, this.elapsedTime);
+        this._updatePumpAndWaterHud();
       }
 
       if (this.input) {
@@ -3182,10 +3704,7 @@
       }
     }
 
-    /**
-     * Updates the top HUD telemetry with the selected pump's rotation direction and RPM speed.
-     */
-    _updatePumpHud() {
+    _updatePumpAndWaterHud() {
       const pump = this.scene ? (this.scene.engagedPump || this.scene.selectedPump) : null;
       if (!pump) {
         if (this.ui.hudPumpName) this.ui.hudPumpName.textContent = '--';
@@ -3194,36 +3713,34 @@
           this.ui.hudPumpDir.className = 'telemetry-value dir-idle';
         }
         if (this.ui.hudPumpRpm) this.ui.hudPumpRpm.textContent = '0 RPM';
-        return;
-      }
-
-      if (this.ui.hudPumpName) {
-        this.ui.hudPumpName.textContent = pump.label;
-      }
-
-      if (this.ui.hudPumpDir) {
-        let dirText = 'IDLE';
-        let dirClass = 'dir-idle';
-        if (pump.direction === 'CW') {
-          dirText = 'CW ↻';
-        } else if (pump.direction === 'CCW') {
-          dirText = 'CCW ↺';
+      } else {
+        if (this.ui.hudPumpName) {
+          this.ui.hudPumpName.textContent = pump.label;
         }
+        if (this.ui.hudPumpDir) {
+          let dirText = 'IDLE';
+          let dirClass = 'dir-idle';
+          if (pump.direction === 'CW') dirText = 'CW ↻';
+          else if (pump.direction === 'CCW') dirText = 'CCW ↺';
 
-        if (pump.isWrongDirection) {
-          dirClass = 'dir-wrong';
-        } else if (pump.isAligned) {
-          dirClass = 'dir-aligned';
-        } else if (pump.direction !== 'IDLE') {
-          dirClass = 'dir-low';
+          if (pump.isWrongDirection) dirClass = 'dir-wrong';
+          else if (pump.isAligned) dirClass = 'dir-aligned';
+          else if (pump.direction !== 'IDLE') dirClass = 'dir-low';
+
+          this.ui.hudPumpDir.textContent = dirText;
+          this.ui.hudPumpDir.className = `telemetry-value ${dirClass}`;
         }
-
-        this.ui.hudPumpDir.textContent = dirText;
-        this.ui.hudPumpDir.className = `telemetry-value ${dirClass}`;
+        if (this.ui.hudPumpRpm) {
+          this.ui.hudPumpRpm.textContent = `${Math.round(pump.rpm)} RPM`;
+        }
       }
 
-      if (this.ui.hudPumpRpm) {
-        this.ui.hudPumpRpm.textContent = `${Math.round(pump.rpm)} RPM`;
+      if (this.ui.hudWater && this.scene) {
+        const progress = this.scene.getTotalWaterProgress();
+        this.ui.hudWater.textContent = `${progress.delivered} / ${progress.target} L`;
+        this.ui.hudWater.className = `telemetry-value ${
+          this.scene.chamberWaterComplete ? 'status-ready' : 'dir-aligned'
+        }`;
       }
     }
 
@@ -3252,14 +3769,19 @@
     _renderChamberBanner(ctx, width, levelData) {
       ctx.save();
 
-      const bannerW = 780;
+      const bannerW = 820;
       const bannerH = 44;
       const bannerX = (width - bannerW) * 0.5;
       const bannerY = 14;
       const engaged = this.scene ? this.scene.engagedPump : null;
+      const waterDone = this.scene && this.scene.chamberWaterComplete;
 
       ctx.fillStyle = 'rgba(14, 9, 10, 0.86)';
-      ctx.strokeStyle = engaged ? 'rgba(56, 189, 248, 0.55)' : 'rgba(255, 130, 56, 0.42)';
+      ctx.strokeStyle = waterDone
+        ? 'rgba(82, 214, 129, 0.72)'
+        : engaged
+          ? 'rgba(56, 189, 248, 0.55)'
+          : 'rgba(255, 130, 56, 0.42)';
       ctx.lineWidth = 1.25;
       this._drawRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 10);
       ctx.fill();
@@ -3267,7 +3789,7 @@
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = GAME_CONFIG.palette.accentGold;
+      ctx.fillStyle = waterDone ? '#7eeaa4' : GAME_CONFIG.palette.accentGold;
       ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       ctx.fillText(`CH ${levelData.id}/${this.config.totalLevels}`, bannerX + 16, bannerY + 22);
 
@@ -3276,11 +3798,13 @@
       ctx.fillText(levelData.name, bannerX + 84, bannerY + 22);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = engaged ? '#7dd3fc' : 'rgba(255, 200, 145, 0.85)';
+      ctx.fillStyle = waterDone ? '#7eeaa4' : engaged ? '#7dd3fc' : 'rgba(255, 200, 145, 0.85)';
       ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      const hintText = engaged
-        ? `Gripping ${engaged.label}  |  A/D or ←/→ Rotate  •  [E] Release`
-        : 'WASD/Arrows: Move  •  [E] Grip Pump  •  Mouse: Drag Crank or ↺/↻';
+      const hintText = waterDone
+        ? 'All Cisterns Filled ✓  |  Select Next Chamber Below'
+        : engaged
+          ? `Gripping ${engaged.label}  |  A/D or ←/→ Rotate  •  [E] Release`
+          : 'WASD/Arrows: Move  •  [E] Grip Pump  •  Mouse: Drag Crank or ↺/↻';
       ctx.fillText(hintText, bannerX + bannerW - 16, bannerY + 22);
 
       ctx.restore();
@@ -3325,6 +3849,7 @@
         hudPumpName: document.getElementById('hud-pump-name'),
         hudPumpDir: document.getElementById('hud-pump-dir'),
         hudPumpRpm: document.getElementById('hud-pump-rpm'),
+        hudWater: document.getElementById('hud-water'),
         hudStatus: document.getElementById('hud-status'),
         hudFps: document.getElementById('hud-fps'),
         fpsPill: document.getElementById('fps-pill'),
@@ -3364,9 +3889,7 @@
     }
 
     _buildLevelSelector() {
-      if (!this.ui.levelSelector) {
-        return;
-      }
+      if (!this.ui.levelSelector) return;
       this.ui.levelSelector.innerHTML = '';
       this.levels.forEach((level) => {
         const button = document.createElement('button');
@@ -3384,9 +3907,7 @@
     }
 
     _buildLevelGrid() {
-      if (!this.ui.levelGrid) {
-        return;
-      }
+      if (!this.ui.levelGrid) return;
       this.ui.levelGrid.innerHTML = '';
       this.levels.forEach((level) => {
         const card = document.createElement('button');
@@ -3411,9 +3932,7 @@
     }
 
     _refreshLevelGrid() {
-      if (!this.ui.levelGrid) {
-        return;
-      }
+      if (!this.ui.levelGrid) return;
       const cards = this.ui.levelGrid.querySelectorAll('.level-card');
       cards.forEach((card) => {
         const levelId = Number(card.dataset.levelId);
@@ -3531,9 +4050,7 @@
       document.querySelectorAll('[data-nav-target]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-nav-target');
-          if (target) {
-            this.showMenuScreen(target);
-          }
+          if (target) this.showMenuScreen(target);
         });
       });
 
@@ -3613,9 +4130,7 @@
           return;
         }
 
-        if (this.mode !== 'playing') {
-          return;
-        }
+        if (this.mode !== 'playing') return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
           event.preventDefault();
         }
@@ -3631,9 +4146,7 @@
     }
 
     _setStatus(label, statusClass) {
-      if (!this.ui.hudStatus) {
-        return;
-      }
+      if (!this.ui.hudStatus) return;
       this.ui.hudStatus.textContent = label;
       this.ui.hudStatus.className = `telemetry-value ${statusClass}`;
     }
@@ -3643,6 +4156,9 @@
     Game,
     Player,
     ArchimedesPump,
+    WaterParcel,
+    WaterReservoir,
+    UpperCistern,
     LevelScene,
     StorageManager,
     SoundFX,
