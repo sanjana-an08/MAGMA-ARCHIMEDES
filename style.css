@@ -196,6 +196,15 @@ body.mode-playing .menu-overlay {
   background: linear-gradient(90deg, #b91c1c 0%, #ff5c5c 100%);
 }
 
+.hud-meter-card.is-high {
+  border-color: rgba(255, 110, 32, 0.78);
+  box-shadow: 0 0 14px rgba(255, 110, 32, 0.32);
+}
+
+.hud-meter-card.is-high .meter-pressure {
+  background: linear-gradient(90deg, #ea580c 0%, #ff4500 100%);
+}
+
 .hud-compact-group {
   display: flex;
   flex-wrap: wrap;

@@ -838,167 +838,184 @@
     },
     {
       id: 6,
-      name: 'Pyroclast Conduit',
-      subtitle: 'Multi-Chamber Fluid Transfer',
+      name: 'Pressure Chamber',
+      subtitle: 'Enclosed Thermal Vessel • Equilibrium, Overpressure & Safe Pads',
+      isPressureChamber: true,
+      timeLimitSeconds: 145,
       magmaDensity: 3.15,
       magmaBaseHeight: 0.78,
       ambientTempC: 1170,
       tint: '#f4511e',
       waterPhysics: {
-        gravity: 660,
-        parcelVolume: 15,
+        gravity: 640,
+        parcelVolume: 10,
         parcelRadius: 8.5,
-        reservoirParcels: 13,
-        spiralCarryFactor: 0.94,
+        reservoirParcels: 12,
+        spiralCarryFactor: 1.04,
         parcelRestitution: 0.22,
-        buoyancyDrag: 6.8
+        buoyancyDrag: 6.4
       },
       fogConfig: {
-        maxDensity: 0.80,
-        driftSpeed: 68,
-        clearDuration: 5.2,
-        warningDuration: 2.0,
-        fadeDuration: 1.6,
-        thickDuration: 7.0,
-        initialOffset: 3.0
+        maxDensity: 0.64,
+        driftSpeed: 52,
+        clearDuration: 6.0,
+        warningDuration: 2.2,
+        fadeDuration: 1.7,
+        thickDuration: 5.5,
+        initialOffset: 2.0,
+        vanishThreshold: 0.85
       },
       resources: {
-        maxEnergy: 100,
-        initialEnergy: 100,
-        energyDrainRate: 17.5,
-        energyRegenRate: 15,
-        lowEnergyThreshold: 25,
+        maxEnergy: 90,
+        initialEnergy: 90,
+        energyDrainRate: 14.5,
+        energyRegenRate: 0,
+        requireSafeRechargeZone: true,
+        lowEnergyThreshold: 24,
         maxPressure: 100,
-        initialPressure: 76,
-        pressureDrainWrong: 18.5,
-        pressureDrainVent: 9.5,
-        pressureRegenRate: 9.8,
-        lowPressureThreshold: 25
+        initialPressure: 55,
+        enableHighPressure: true,
+        pressureEquilibrium: 55,
+        pressureRecoveryRate: 7.5,
+        pressureBuildupExcess: 15.0,
+        pressureDrainWrong: 14.0,
+        pressureDrainVent: 7.5,
+        pressureRegenRate: 9.0,
+        lowPressureThreshold: 26,
+        highPressureThreshold: 78,
+        overpressureCritical: 97,
+        overpressureTimeout: 3.0
       },
       layout: {
-        bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
-        spawn: { x: 220, y: 530 },
+        bounds: { left: 86, right: 1194, top: 72, bottom: 540 },
+        spawn: { x: 640, y: 540 },
+        laneLabels: [
+          { x: 265, y: 102, text: 'VESSEL 1 • OPT 48-76 RPM' },
+          { x: 640, y: 102, text: 'CORE 2 • OPT 52-80 RPM' },
+          { x: 1015, y: 102, text: 'RELIEF 3 • OPT 52-82 RPM' }
+        ],
         platforms: [
-          { x: 136, y: 530, w: 1008, h: 42, oneWay: false },
-          { x: 185, y: 432, w: 270, h: 20, oneWay: true },
-          { x: 485, y: 364, w: 320, h: 20, oneWay: true },
-          { x: 805, y: 296, w: 332, h: 20, oneWay: true },
-          { x: 640, y: 472, w: 96, h: 58, oneWay: false }
+          { x: 86, y: 540, w: 1108, h: 42, oneWay: false },
+          { x: 120, y: 424, w: 300, h: 20, oneWay: true },
+          { x: 470, y: 334, w: 390, h: 20, oneWay: true }
         ],
         ladders: [
-          { x: 350, y: 432, w: 42, h: 98 },
-          { x: 515, y: 364, w: 42, h: 166 },
-          { x: 830, y: 296, w: 42, h: 234 }
+          { x: 350, y: 424, w: 42, h: 116 },
+          { x: 485, y: 334, w: 42, h: 206 }
+        ],
+        rechargeZones: [
+          { id: 'rz-floor', x: 585, y: 540, w: 120, label: 'SAFE CHARGE PAD', energyRegenRate: 30, pressureReliefRate: 22 },
+          { id: 'rz-upper', x: 765, y: 334, w: 88, label: 'SAFE PAD', energyRegenRate: 26, pressureReliefRate: 18 }
         ],
         cisterns: [
-          { id: 'c6-1', label: 'Conduit 1', x: 384, bottomY: 432, w: 66, h: 72, targetVolume: 135 },
-          { id: 'c6-2', label: 'Conduit 2', x: 739, bottomY: 364, w: 66, h: 72, targetVolume: 135 },
-          { id: 'c6-3', label: 'Conduit 3', x: 1065, bottomY: 296, w: 66, h: 72, targetVolume: 135 }
+          { id: 'c6-1', label: 'Valve Tank 1', x: 342, bottomY: 424, w: 66, h: 72, targetVolume: 120 },
+          { id: 'c6-2', label: 'Core Vessel 2', x: 687, bottomY: 334, w: 66, h: 72, targetVolume: 120 },
+          { id: 'c6-3', label: 'Relief Cistern 3', x: 893, bottomY: 540, w: 66, h: 72, targetVolume: 120 }
         ],
         pumps: [
           {
             id: 'p6-stage1',
-            label: 'Conduit Stage 1',
-            x: 260,
-            y: 432,
+            label: 'Valve Screw 1',
+            x: 215,
+            y: 424,
             initialAngleDeg: -58,
             minAngleDeg: -70,
             maxAngleDeg: -18,
-            tiltSpeedDeg: 40,
+            tiltSpeedDeg: 44,
             length: 170,
             requiredDirection: 'CW',
-            minLiftRpm: 32,
-            optimalRpmMin: 52,
-            optimalRpmMax: 84,
+            minLiftRpm: 30,
+            optimalRpmMin: 48,
+            optimalRpmMax: 76,
             maxRpm: 110,
             torqueAccel: 14.5,
-            damping: 3.3,
+            damping: 3.1,
             pitchTurns: 5,
             alignmentTargets: [
-              { cisternId: 'c6-1', targetAngleDeg: -36, toleranceDeg: 4.5 }
+              { cisternId: 'c6-1', targetAngleDeg: -34, toleranceDeg: 4.5 }
             ]
           },
           {
             id: 'p6-stage2',
-            label: 'Conduit Stage 2',
-            x: 615,
-            y: 364,
-            initialAngleDeg: -18,
+            label: 'Core Screw 2',
+            x: 560,
+            y: 334,
+            initialAngleDeg: -58,
             minAngleDeg: -70,
             maxAngleDeg: -16,
-            tiltSpeedDeg: 40,
+            tiltSpeedDeg: 44,
             length: 170,
             requiredDirection: 'CCW',
-            minLiftRpm: 35,
-            optimalRpmMin: 56,
-            optimalRpmMax: 88,
-            maxRpm: 115,
+            minLiftRpm: 34,
+            optimalRpmMin: 52,
+            optimalRpmMax: 80,
+            maxRpm: 112,
             torqueAccel: 15,
-            damping: 3.4,
+            damping: 3.2,
             pitchTurns: 5.5,
             alignmentTargets: [
-              { cisternId: 'c6-2', targetAngleDeg: -36, toleranceDeg: 4.5 }
+              { cisternId: 'c6-2', targetAngleDeg: -34, toleranceDeg: 4.5 }
             ]
           },
           {
             id: 'p6-stage3',
-            label: 'Conduit Stage 3',
-            x: 940,
-            y: 296,
-            initialAngleDeg: -60,
-            minAngleDeg: -70,
-            maxAngleDeg: -18,
-            tiltSpeedDeg: 40,
-            length: 168,
+            label: 'Relief Screw 3',
+            x: 1090,
+            y: 540,
+            initialAngleDeg: -122,
+            minAngleDeg: -164,
+            maxAngleDeg: -112,
+            tiltSpeedDeg: 44,
+            length: 175,
             requiredDirection: 'CW',
-            minLiftRpm: 38,
-            optimalRpmMin: 60,
-            optimalRpmMax: 92,
-            maxRpm: 120,
-            torqueAccel: 15.5,
-            damping: 3.5,
-            pitchTurns: 6,
+            minLiftRpm: 34,
+            optimalRpmMin: 52,
+            optimalRpmMax: 82,
+            maxRpm: 114,
+            torqueAccel: 15,
+            damping: 3.2,
+            pitchTurns: 5.5,
             alignmentTargets: [
-              { cisternId: 'c6-3', targetAngleDeg: -34, toleranceDeg: 4.5 }
+              { cisternId: 'c6-3', targetAngleDeg: -146, toleranceDeg: 4.5 }
             ]
           }
         ],
         vents: [
           {
             id: 'v6-a',
-            x: 318,
-            y: 432,
-            width: 42,
+            x: 295,
+            y: 424,
+            width: 44,
             plumeHeight: 110,
-            inactiveDuration: 5.8,
+            inactiveDuration: 5.6,
             warningDuration: 2.2,
             activeDuration: 2.0,
             initialOffset: 0.5,
-            pumpInterruptRadius: 86
+            pumpInterruptRadius: 88
           },
           {
             id: 'v6-b',
-            x: 685,
-            y: 364,
-            width: 42,
+            x: 635,
+            y: 334,
+            width: 44,
             plumeHeight: 112,
-            inactiveDuration: 6.0,
+            inactiveDuration: 5.8,
             warningDuration: 2.2,
             activeDuration: 2.0,
-            initialOffset: 3.2,
-            pumpInterruptRadius: 96
+            initialOffset: 3.1,
+            pumpInterruptRadius: 92
           },
           {
             id: 'v6-c',
-            x: 1012,
-            y: 296,
-            width: 42,
-            plumeHeight: 112,
-            inactiveDuration: 6.2,
+            x: 1005,
+            y: 540,
+            width: 44,
+            plumeHeight: 114,
+            inactiveDuration: 5.8,
             warningDuration: 2.2,
             activeDuration: 2.0,
-            initialOffset: 5.8,
-            pumpInterruptRadius: 96
+            initialOffset: 5.6,
+            pumpInterruptRadius: 94
           }
         ]
       }
@@ -2557,24 +2574,40 @@
       this.energy = cfg.initialEnergy ?? this.maxEnergy;
       this.energyDrainRate = cfg.energyDrainRate ?? 14;
       this.energyRegenRate = cfg.energyRegenRate ?? 16;
+      this.requireSafeRechargeZone = Boolean(cfg.requireSafeRechargeZone);
       this.lowEnergyThreshold = cfg.lowEnergyThreshold ?? 25;
 
       this.maxPressure = cfg.maxPressure ?? 100;
       this.pressure = cfg.initialPressure ?? 85;
+      this.enableHighPressure = Boolean(cfg.enableHighPressure);
+      this.pressureEquilibrium = cfg.pressureEquilibrium ?? 55;
+      this.pressureRecoveryRate = cfg.pressureRecoveryRate ?? 7.5;
+      this.pressureBuildupExcess = cfg.pressureBuildupExcess ?? 14;
       this.pressureDrainWrong = cfg.pressureDrainWrong ?? 16;
       this.pressureDrainVent = cfg.pressureDrainVent ?? 8;
       this.pressureRegenRate = cfg.pressureRegenRate ?? 11;
       this.lowPressureThreshold = cfg.lowPressureThreshold ?? 25;
+      this.highPressureThreshold = cfg.highPressureThreshold ?? 78;
+      this.overpressureCritical = cfg.overpressureCritical ?? 97;
+      this.overpressureTimeout = cfg.overpressureTimeout ?? 3.0;
+      this.overpressureTimer = 0;
 
       this.isLowEnergy = false;
       this.isEnergyDepleted = false;
       this.isLowPressure = false;
       this.isPressureCritical = false;
+      this.isHighPressure = false;
+      this.isOverpressureCritical = false;
+      this.isOverpressureRuptured = false;
+      this.activeRechargeZone = null;
     }
 
-    update(dt, pumps, activeVentCount) {
+    update(dt, pumps, activeVentCount, activeRechargeZone = null) {
+      this.activeRechargeZone = activeRechargeZone || null;
       let activeWork = 0;
       let wrongWork = 0;
+      let excessWork = 0;
+      let activeCount = 0;
       let anyTilting = false;
 
       for (let i = 0; i < pumps.length; i += 1) {
@@ -2582,20 +2615,34 @@
         const rpmRatio = p.rpm / Math.max(1, p.maxRpm);
         if (p.direction !== 'IDLE') {
           activeWork += rpmRatio;
+          activeCount += 1;
           if (p.isWrongDirection || p.isMisalignedWarning) {
             wrongWork += 0.6 + rpmRatio * 0.6;
+          }
+          if (p.rpm > p.optimalRpmMax) {
+            excessWork += ((p.rpm - p.optimalRpmMax) / Math.max(1, p.maxRpm - p.optimalRpmMax)) + 0.35;
           }
         }
         if (p.isDraggingSpout || p._heldTiltDir !== 0) {
           anyTilting = true;
         }
       }
+      if (activeCount >= 2 && activeWork > 1.25) {
+        excessWork += (activeWork - 1.25) * 0.85;
+      }
 
-      // 1. Energy / Battery drain & recharge
+      // 1. Energy / Battery drain & designated safe-pad recharge
       if (activeWork > 0.05 || anyTilting) {
         const drain = (activeWork * this.energyDrainRate) + (anyTilting ? 3.5 : 0);
         this.energy = Math.max(0, this.energy - drain * dt);
-      } else {
+      }
+
+      if (this.requireSafeRechargeZone) {
+        if (this.activeRechargeZone) {
+          const padRate = this.activeRechargeZone.energyRegenRate ?? 28;
+          this.energy = Math.min(this.maxEnergy, this.energy + padRate * dt);
+        }
+      } else if (activeWork <= 0.05 && !anyTilting) {
         this.energy = Math.min(this.maxEnergy, this.energy + this.energyRegenRate * dt);
       }
 
@@ -2607,15 +2654,41 @@
       }
       this.isLowEnergy = this.energy <= this.lowEnergyThreshold;
 
-      // 2. Thermal Pressure drain (wrong rotation, misalignment, active vents) & recovery
+      // 2. Thermal Pressure equilibrium, buildup (excessive operation) & drain (wrong/vents)
       const ventLoss = activeVentCount * this.pressureDrainVent;
       const wrongLoss = wrongWork * this.pressureDrainWrong;
       const totalPressureDrain = ventLoss + wrongLoss;
 
-      if (totalPressureDrain > 0) {
-        this.pressure = Math.max(0, this.pressure - totalPressureDrain * dt);
+      if (this.enableHighPressure) {
+        if (excessWork > 0) {
+          this.pressure = Math.min(this.maxPressure, this.pressure + excessWork * this.pressureBuildupExcess * dt);
+        } else if (totalPressureDrain > 0) {
+          this.pressure = Math.max(0, this.pressure - totalPressureDrain * dt);
+        } else {
+          const reliefRate = this.activeRechargeZone
+            ? (this.activeRechargeZone.pressureReliefRate ?? 20)
+            : this.pressureRecoveryRate;
+          const delta = this.pressureEquilibrium - this.pressure;
+          const step = Math.sign(delta) * Math.min(Math.abs(delta), reliefRate * dt);
+          this.pressure = Math.max(0, Math.min(this.maxPressure, this.pressure + step));
+        }
+
+        this.isHighPressure = this.pressure >= this.highPressureThreshold;
+        this.isOverpressureCritical = this.pressure >= this.overpressureCritical;
+        if (this.isOverpressureCritical) {
+          this.overpressureTimer += dt;
+          if (this.overpressureTimer >= this.overpressureTimeout) {
+            this.isOverpressureRuptured = true;
+          }
+        } else {
+          this.overpressureTimer = Math.max(0, this.overpressureTimer - dt * 1.5);
+        }
       } else {
-        this.pressure = Math.min(this.maxPressure, this.pressure + this.pressureRegenRate * dt);
+        if (totalPressureDrain > 0) {
+          this.pressure = Math.max(0, this.pressure - totalPressureDrain * dt);
+        } else {
+          this.pressure = Math.min(this.maxPressure, this.pressure + this.pressureRegenRate * dt);
+        }
       }
 
       if (this.pressure <= 5) {
@@ -5066,7 +5139,27 @@
       }
 
       const activeVentCount = this.vents.filter((v) => v.state === 'active').length;
-      this.resources.update(dt, this.pumps, activeVentCount);
+      let activeRechargeZone = null;
+      const zones = this.layout.rechargeZones || [];
+      for (let i = 0; i < zones.length; i += 1) {
+        const z = zones[i];
+        if (
+          this.player.x >= z.x &&
+          this.player.x <= z.x + z.w &&
+          Math.abs(this.player.y - z.y) <= 26
+        ) {
+          activeRechargeZone = z;
+          break;
+        }
+      }
+      this.resources.update(dt, this.pumps, activeVentCount, activeRechargeZone);
+      if (!this.chamberWaterComplete && this.resources.isOverpressureRuptured) {
+        this.chamberFailed = true;
+        if (this.onTimeExpired) {
+          this.onTimeExpired(this.levelData.id, 'overpressure');
+        }
+        return;
+      }
       const resourceState = {
         canDrive: this.resources.canDrivePumps(),
         canLift: this.resources.canLiftWater()
@@ -5270,6 +5363,11 @@
 
       this._renderPlatforms(ctx);
       this._renderLadders(ctx);
+      this._renderRechargeZones(ctx, elapsedTime);
+
+      if (this.levelData.isPressureChamber) {
+        this._renderPressureVesselFrame(ctx, elapsedTime);
+      }
 
       for (let i = 0; i < this.vents.length; i += 1) {
         this.vents[i].renderBase(ctx, elapsedTime);
@@ -5363,6 +5461,77 @@
 
       this._renderSplashes(ctx);
       this._renderSparks(ctx);
+    }
+
+    _renderRechargeZones(ctx, elapsedTime) {
+      const zones = this.layout.rechargeZones || [];
+      if (zones.length === 0) return;
+
+      for (let i = 0; i < zones.length; i += 1) {
+        const z = zones[i];
+        const isCharging = this.resources && this.resources.activeRechargeZone === z;
+        const pulse = (isCharging ? 0.85 : 0.45) + Math.sin(elapsedTime * (isCharging ? 9 : 3.5)) * 0.14;
+        const zoneTop = z.y - 44;
+
+        ctx.save();
+        const padGrad = ctx.createLinearGradient(0, z.y, 0, zoneTop);
+        padGrad.addColorStop(0, isCharging ? 'rgba(74, 222, 128, 0.36)' : 'rgba(56, 189, 248, 0.22)');
+        padGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = padGrad;
+        ctx.fillRect(z.x, zoneTop, z.w, 44);
+
+        ctx.fillStyle = isCharging ? '#166534' : '#0f3042';
+        ctx.strokeStyle = isCharging ? '#4ade80' : `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.fillRect(z.x, z.y - 7, z.w, 7);
+        ctx.strokeRect(z.x, z.y - 7, z.w, 7);
+
+        ctx.fillStyle = isCharging ? '#bbf7d0' : '#bae6fd';
+        ctx.font = '700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          isCharging ? `⚡ CHARGING + RELIEF` : `⚡ ${z.label || 'SAFE PAD'}`,
+          z.x + z.w * 0.5,
+          z.y - 13
+        );
+        ctx.restore();
+      }
+    }
+
+    _renderPressureVesselFrame(ctx, elapsedTime) {
+      const b = this.layout.bounds;
+      const res = this.resources;
+      const isOver = res && res.isOverpressureCritical;
+      const isHigh = res && res.isHighPressure;
+      const isLow = res && res.isLowPressure;
+
+      ctx.save();
+      ctx.strokeStyle = isOver
+        ? '#ff3b3b'
+        : isHigh
+          ? '#ff7828'
+          : isLow
+            ? '#fbbf24'
+            : 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = isOver ? 4 : isHigh || isLow ? 3 : 2;
+      ctx.strokeRect(b.left, b.top, b.right - b.left, b.bottom - b.top);
+
+      if (isOver && res) {
+        const rem = Math.max(0, res.overpressureTimeout - res.overpressureTimer);
+        const alpha = 0.65 + Math.sin(elapsedTime * 16) * 0.3;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = 'rgba(65, 10, 10, 0.92)';
+        ctx.strokeStyle = '#ff5c5c';
+        ctx.lineWidth = 2;
+        ctx.fillRect(640 - 155, b.top + 8, 310, 28);
+        ctx.strokeRect(640 - 155, b.top + 8, 310, 28);
+        ctx.fillStyle = '#ffd1d1';
+        ctx.font = '700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`⚠ OVERPRESSURE RUPTURE IN ${rem.toFixed(1)}s! STOP OVER-REV!`, 640, b.top + 22);
+      }
+      ctx.restore();
     }
 
     _renderPlatforms(ctx) {
@@ -5723,18 +5892,29 @@
 
     _handleChamberTimeExpired(levelId, reason = 'timeout') {
       this.sfx.playLocked();
-      this._setStatus(reason === 'reserve_exhausted' ? 'No Water' : 'Time Expired', 'dir-wrong');
+      this._setStatus(
+        reason === 'reserve_exhausted'
+          ? 'No Water'
+          : reason === 'overpressure'
+            ? 'Rupture'
+            : 'Time Expired',
+        'dir-wrong'
+      );
       const level = this.levels[levelId - 1];
       if (this.ui.failedTitle && level) {
         this.ui.failedTitle.textContent = reason === 'reserve_exhausted'
           ? `Level ${level.id}: Water Reserve Exhausted`
-          : `Level ${level.id}: Time Expired`;
+          : reason === 'overpressure'
+            ? `Level ${level.id}: Chamber Overpressure Rupture`
+            : `Level ${level.id}: Time Expired`;
       }
       if (this.ui.failedSubtitle && this.scene) {
         const progress = this.scene.getTotalWaterProgress();
         this.ui.failedSubtitle.textContent = reason === 'reserve_exhausted'
           ? `Only ${progress.completedCisterns}/${progress.totalCisterns} cisterns reached their minimum (${progress.delivered}/${progress.target} L) before underground water ran dry. Distribute parcels carefully!`
-          : `Delivered ${progress.delivered}/${progress.target} L (${progress.completedCisterns}/${progress.totalCisterns} cisterns). Balance all pumps before time runs out!`;
+          : reason === 'overpressure'
+            ? `Chamber pressure stayed critical (>97%) past alarm! Avoid spinning pumps above optimal RPM or recover pressure on a Safe Charge Pad.`
+            : `Delivered ${progress.delivered}/${progress.target} L (${progress.completedCisterns}/${progress.totalCisterns} cisterns). Balance all pumps before time runs out!`;
       }
       if (this.ui.levelFailedOverlay) {
         this.ui.levelFailedOverlay.classList.remove('hidden');
@@ -6085,32 +6265,53 @@
           }
         }
 
-        // Pressure gauge + low pressure warning states
+        // Pressure gauge + low-pressure / high-pressure warning states
         if (this.scene.resources) {
           const res = this.scene.resources;
           const pPct = res.getPressurePercent();
           const ePct = res.getEnergyPercent();
 
           if (this.ui.hudPressure) {
-            this.ui.hudPressure.textContent = res.isPressureCritical ? `${pPct}% LOW!` : `${pPct}%`;
-            this.ui.hudPressure.className = `telemetry-value ${
-              res.isPressureCritical ? 'dir-wrong' : res.isLowPressure ? 'dir-low' : ''
-            }`;
+            if (res.isOverpressureCritical) {
+              const rem = Math.max(0, res.overpressureTimeout - res.overpressureTimer);
+              this.ui.hudPressure.textContent = `${pPct}% RUPTURE ${rem.toFixed(1)}s!`;
+              this.ui.hudPressure.className = 'telemetry-value dir-wrong';
+            } else if (res.isHighPressure) {
+              this.ui.hudPressure.textContent = `${pPct}% HIGH!`;
+              this.ui.hudPressure.className = 'telemetry-value dir-low';
+            } else if (res.isPressureCritical) {
+              this.ui.hudPressure.textContent = `${pPct}% LOW!`;
+              this.ui.hudPressure.className = 'telemetry-value dir-wrong';
+            } else if (res.isLowPressure) {
+              this.ui.hudPressure.textContent = `${pPct}% Low`;
+              this.ui.hudPressure.className = 'telemetry-value dir-low';
+            } else {
+              this.ui.hudPressure.textContent = res.enableHighPressure ? `${pPct}% Safe` : `${pPct}%`;
+              this.ui.hudPressure.className = 'telemetry-value status-ready';
+            }
           }
           if (this.ui.hudPressureBar) {
             this.ui.hudPressureBar.style.width = `${pPct}%`;
           }
           if (this.ui.hudPressureCard) {
-            this.ui.hudPressureCard.classList.toggle('is-warning', res.isLowPressure && !res.isPressureCritical);
-            this.ui.hudPressureCard.classList.toggle('is-critical', res.isPressureCritical);
+            this.ui.hudPressureCard.classList.toggle('is-warning', (res.isLowPressure && !res.isPressureCritical) || (res.isHighPressure && !res.isOverpressureCritical));
+            this.ui.hudPressureCard.classList.toggle('is-high', res.isHighPressure && !res.isOverpressureCritical);
+            this.ui.hudPressureCard.classList.toggle('is-critical', res.isPressureCritical || res.isOverpressureCritical);
           }
 
-          // Energy / battery resource + low energy warning states
+          // Energy / battery resource + strict cap & safe recharge readout
           if (this.ui.hudEnergy) {
-            this.ui.hudEnergy.textContent = res.isEnergyDepleted ? 'DEPLETED!' : `${ePct}%`;
-            this.ui.hudEnergy.className = `telemetry-value ${
-              res.isEnergyDepleted ? 'dir-wrong' : res.isLowEnergy ? 'dir-low' : ''
-            }`;
+            const capTag = `${Math.round(res.energy)}/${res.maxEnergy}`;
+            if (res.isEnergyDepleted) {
+              this.ui.hudEnergy.textContent = res.requireSafeRechargeZone ? '0 • SAFE PAD!' : 'DEPLETED!';
+              this.ui.hudEnergy.className = 'telemetry-value dir-wrong';
+            } else if (res.activeRechargeZone) {
+              this.ui.hudEnergy.textContent = `${capTag} ⚡+`;
+              this.ui.hudEnergy.className = 'telemetry-value status-ready';
+            } else {
+              this.ui.hudEnergy.textContent = res.requireSafeRechargeZone ? `${capTag}` : `${ePct}%`;
+              this.ui.hudEnergy.className = `telemetry-value ${res.isLowEnergy ? 'dir-low' : ''}`;
+            }
           }
           if (this.ui.hudEnergyBar) {
             this.ui.hudEnergyBar.style.width = `${ePct}%`;
