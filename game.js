@@ -103,6 +103,20 @@
               { cisternId: 'c1-a', targetAngleDeg: -32, toleranceDeg: 6 }
             ]
           }
+        ],
+        vents: [
+          {
+            id: 'v1-a',
+            x: 492,
+            y: 540,
+            width: 46,
+            plumeHeight: 118,
+            inactiveDuration: 5.5,
+            warningDuration: 2.2,
+            activeDuration: 2.1,
+            initialOffset: 1.5,
+            pumpInterruptRadius: 0
+          }
         ]
       }
     },
@@ -184,6 +198,32 @@
             alignmentTargets: [
               { cisternId: 'c2-e', targetAngleDeg: -148, toleranceDeg: 5.5 }
             ]
+          }
+        ],
+        vents: [
+          {
+            id: 'v2-a',
+            x: 525,
+            y: 534,
+            width: 46,
+            plumeHeight: 118,
+            inactiveDuration: 5.5,
+            warningDuration: 2.2,
+            activeDuration: 2.1,
+            initialOffset: 0.8,
+            pumpInterruptRadius: 0
+          },
+          {
+            id: 'v2-b',
+            x: 915,
+            y: 534,
+            width: 46,
+            plumeHeight: 122,
+            inactiveDuration: 6.2,
+            warningDuration: 2.3,
+            activeDuration: 2.0,
+            initialOffset: 4.0,
+            pumpInterruptRadius: 105
           }
         ]
       }
@@ -268,6 +308,32 @@
               { cisternId: 'c3-c', targetAngleDeg: -34, toleranceDeg: 5.5 }
             ]
           }
+        ],
+        vents: [
+          {
+            id: 'v3-a',
+            x: 295,
+            y: 530,
+            width: 44,
+            plumeHeight: 118,
+            inactiveDuration: 6.0,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 1.0,
+            pumpInterruptRadius: 96
+          },
+          {
+            id: 'v3-b',
+            x: 705,
+            y: 390,
+            width: 44,
+            plumeHeight: 114,
+            inactiveDuration: 6.2,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 4.5,
+            pumpInterruptRadius: 92
+          }
         ]
       }
     },
@@ -350,6 +416,32 @@
             alignmentTargets: [
               { cisternId: 'c4-b', targetAngleDeg: -145, toleranceDeg: 5 }
             ]
+          }
+        ],
+        vents: [
+          {
+            id: 'v4-a',
+            x: 315,
+            y: 416,
+            width: 44,
+            plumeHeight: 112,
+            inactiveDuration: 5.4,
+            warningDuration: 2.2,
+            activeDuration: 2.1,
+            initialOffset: 0.5,
+            pumpInterruptRadius: 0
+          },
+          {
+            id: 'v4-b',
+            x: 895,
+            y: 534,
+            width: 46,
+            plumeHeight: 120,
+            inactiveDuration: 6.0,
+            warningDuration: 2.2,
+            activeDuration: 2.1,
+            initialOffset: 3.8,
+            pumpInterruptRadius: 102
           }
         ]
       }
@@ -459,6 +551,44 @@
               { cisternId: 'c5-e', targetAngleDeg: -145, toleranceDeg: 5 }
             ]
           }
+        ],
+        vents: [
+          {
+            id: 'v5-a',
+            x: 280,
+            y: 530,
+            width: 44,
+            plumeHeight: 120,
+            inactiveDuration: 6.0,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 0.4,
+            pumpInterruptRadius: 100
+          },
+          {
+            id: 'v5-b',
+            x: 575,
+            y: 296,
+            width: 44,
+            plumeHeight: 110,
+            inactiveDuration: 6.2,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 3.0,
+            pumpInterruptRadius: 96
+          },
+          {
+            id: 'v5-c',
+            x: 970,
+            y: 530,
+            width: 44,
+            plumeHeight: 120,
+            inactiveDuration: 6.0,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 5.5,
+            pumpInterruptRadius: 100
+          }
         ]
       }
     },
@@ -565,6 +695,44 @@
             alignmentTargets: [
               { cisternId: 'c6-3', targetAngleDeg: -34, toleranceDeg: 4.5 }
             ]
+          }
+        ],
+        vents: [
+          {
+            id: 'v6-a',
+            x: 318,
+            y: 432,
+            width: 42,
+            plumeHeight: 110,
+            inactiveDuration: 5.8,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 0.5,
+            pumpInterruptRadius: 86
+          },
+          {
+            id: 'v6-b',
+            x: 685,
+            y: 364,
+            width: 42,
+            plumeHeight: 112,
+            inactiveDuration: 6.0,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 3.2,
+            pumpInterruptRadius: 96
+          },
+          {
+            id: 'v6-c',
+            x: 1012,
+            y: 296,
+            width: 42,
+            plumeHeight: 112,
+            inactiveDuration: 6.2,
+            warningDuration: 2.2,
+            activeDuration: 2.0,
+            initialOffset: 5.8,
+            pumpInterruptRadius: 96
           }
         ]
       }
@@ -676,6 +844,44 @@
               { cisternId: 'c7-r', targetAngleDeg: -145, toleranceDeg: 4.5 }
             ]
           }
+        ],
+        vents: [
+          {
+            id: 'v7-a',
+            x: 312,
+            y: 526,
+            width: 44,
+            plumeHeight: 118,
+            inactiveDuration: 5.8,
+            warningDuration: 2.2,
+            activeDuration: 2.1,
+            initialOffset: 0.6,
+            pumpInterruptRadius: 98
+          },
+          {
+            id: 'v7-b',
+            x: 735,
+            y: 366,
+            width: 44,
+            plumeHeight: 112,
+            inactiveDuration: 6.2,
+            warningDuration: 2.2,
+            activeDuration: 2.1,
+            initialOffset: 3.4,
+            pumpInterruptRadius: 96
+          },
+          {
+            id: 'v7-c',
+            x: 945,
+            y: 526,
+            width: 44,
+            plumeHeight: 118,
+            inactiveDuration: 5.8,
+            warningDuration: 2.2,
+            activeDuration: 2.1,
+            initialOffset: 6.0,
+            pumpInterruptRadius: 98
+          }
         ]
       }
     },
@@ -785,6 +991,44 @@
             alignmentTargets: [
               { cisternId: 'c8-e', targetAngleDeg: -144, toleranceDeg: 4 }
             ]
+          }
+        ],
+        vents: [
+          {
+            id: 'v8-a',
+            x: 315,
+            y: 392,
+            width: 44,
+            plumeHeight: 114,
+            inactiveDuration: 5.6,
+            warningDuration: 2.1,
+            activeDuration: 2.1,
+            initialOffset: 0.8,
+            pumpInterruptRadius: 96
+          },
+          {
+            id: 'v8-b',
+            x: 732,
+            y: 298,
+            width: 44,
+            plumeHeight: 110,
+            inactiveDuration: 6.0,
+            warningDuration: 2.1,
+            activeDuration: 2.1,
+            initialOffset: 3.6,
+            pumpInterruptRadius: 96
+          },
+          {
+            id: 'v8-c',
+            x: 948,
+            y: 392,
+            width: 44,
+            plumeHeight: 114,
+            inactiveDuration: 5.6,
+            warningDuration: 2.1,
+            activeDuration: 2.1,
+            initialOffset: 6.4,
+            pumpInterruptRadius: 96
           }
         ]
       }
@@ -985,6 +1229,46 @@
       this.playTone(440, 0.12, 'triangle', 0.06);
       setTimeout(() => this.playTone(587.33, 0.18, 'triangle', 0.06), 75);
       setTimeout(() => this.playTone(783.99, 0.22, 'sine', 0.05), 160);
+    }
+
+    playVentWarning() {
+      this.playTone(210, 0.09, 'sawtooth', 0.024);
+      setTimeout(() => this.playTone(255, 0.09, 'sawtooth', 0.022), 110);
+    }
+
+    playVentErupt() {
+      try {
+        const ctx = this._ensureContext();
+        if (!ctx) return;
+        const duration = 0.28;
+        const sampleCount = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < sampleCount; i += 1) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+        }
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(680, ctx.currentTime);
+        filter.Q.setValueAtTime(1.4, ctx.currentTime);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        source.start();
+      } catch (_) {}
+    }
+
+    playPlayerScorch() {
+      this.playTone(145, 0.14, 'sawtooth', 0.055);
+      setTimeout(() => this.playTone(95, 0.16, 'triangle', 0.05), 55);
     }
   }
 
@@ -1368,6 +1652,16 @@
       ctx.shadowBlur = 14;
       ctx.stroke();
       ctx.restore();
+
+      if (this.scorchFlashTimer > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = this.scorchFlashTimer;
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
     }
   }
 
@@ -1439,6 +1733,16 @@
       ctx.stroke();
       ctx.restore();
       ctx.restore();
+
+      if (this.scorchFlashTimer > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = this.scorchFlashTimer;
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
     }
   }
 
@@ -1685,6 +1989,16 @@
       }
 
       ctx.restore();
+
+      if (this.scorchFlashTimer > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = this.scorchFlashTimer;
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
     }
   }
 
@@ -1880,6 +2194,293 @@
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
+
+      if (this.scorchFlashTimer > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = this.scorchFlashTimer;
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
+    }
+  }
+
+  /**
+   * Deterministic Basalt Vent Hazard cycling between inactive, warning, and active states.
+   * Emits warning animations, heat distortion, and steam particles, and can temporarily
+   * interrupt nearby pumps without causing unavoidable failures.
+   */
+  class BasaltVent {
+    constructor(config) {
+      this.id = config.id;
+      this.x = config.x;
+      this.y = config.y;
+      this.width = config.width || 44;
+      this.plumeHeight = config.plumeHeight || 116;
+      this.inactiveDuration = config.inactiveDuration ?? 5.6;
+      this.warningDuration = config.warningDuration ?? 2.2;
+      this.activeDuration = config.activeDuration ?? 2.1;
+      this.initialOffset = config.initialOffset ?? 0;
+      this.pumpInterruptRadius = config.pumpInterruptRadius ?? 0;
+
+      this.cycleDuration = this.inactiveDuration + this.warningDuration + this.activeDuration;
+      this.state = 'inactive'; // 'inactive' | 'warning' | 'active'
+      this.stateProgress = 0; // 0..1 within current state
+      this.timeUntilActive = this.inactiveDuration + this.warningDuration;
+
+      this.steamParticles = [];
+      this.heatEmbers = [];
+      this._spawnAccum = 0;
+      this._warningPulseAt = 0;
+    }
+
+    getHazardBounds() {
+      if (this.state !== 'active') return null;
+      return {
+        left: this.x - this.width * 0.44,
+        right: this.x + this.width * 0.44,
+        top: this.y - this.plumeHeight,
+        bottom: this.y - 4
+      };
+    }
+
+    affectsPump(pump) {
+      if (this.state !== 'active' || this.pumpInterruptRadius <= 0) return false;
+      const dist = Math.hypot(pump.x - this.x, pump.y - this.y);
+      return dist <= this.pumpInterruptRadius;
+    }
+
+    update(dt, elapsedTime, sfx) {
+      const cycleTime = (elapsedTime + this.initialOffset) % this.cycleDuration;
+      const prevState = this.state;
+
+      if (cycleTime < this.inactiveDuration) {
+        this.state = 'inactive';
+        this.stateProgress = cycleTime / Math.max(0.01, this.inactiveDuration);
+        this.timeUntilActive = (this.inactiveDuration - cycleTime) + this.warningDuration;
+      } else if (cycleTime < this.inactiveDuration + this.warningDuration) {
+        this.state = 'warning';
+        const t = cycleTime - this.inactiveDuration;
+        this.stateProgress = t / Math.max(0.01, this.warningDuration);
+        this.timeUntilActive = this.warningDuration - t;
+      } else {
+        this.state = 'active';
+        const t = cycleTime - (this.inactiveDuration + this.warningDuration);
+        this.stateProgress = t / Math.max(0.01, this.activeDuration);
+        this.timeUntilActive = 0;
+      }
+
+      if (sfx) {
+        if (this.state === 'warning' && prevState !== 'warning') {
+          sfx.playVentWarning();
+          this._warningPulseAt = elapsedTime;
+        } else if (this.state === 'warning' && elapsedTime - this._warningPulseAt >= 0.95) {
+          this._warningPulseAt = elapsedTime;
+          sfx.playVentWarning();
+        } else if (this.state === 'active' && prevState !== 'active') {
+          sfx.playVentErupt();
+        }
+      }
+
+      // Spawn steam particles and heat sparks based on state
+      const spawnRate = this.state === 'active' ? 52 : this.state === 'warning' ? 12 : 1.5;
+      this._spawnAccum += dt * spawnRate;
+      while (this._spawnAccum >= 1) {
+        this._spawnAccum -= 1;
+        if (this.state === 'active') {
+          this.steamParticles.push({
+            x: this.x + (Math.random() - 0.5) * (this.width * 0.55),
+            y: this.y - 8,
+            vx: (Math.random() - 0.5) * 32,
+            vy: -(135 + Math.random() * 95),
+            radius: 5 + Math.random() * 8,
+            grow: 18 + Math.random() * 14,
+            life: 0.65 + Math.random() * 0.35,
+            maxLife: 1.0,
+            hot: Math.random() < 0.35
+          });
+          if (Math.random() < 0.4) {
+            this.heatEmbers.push({
+              x: this.x + (Math.random() - 0.5) * (this.width * 0.5),
+              y: this.y - 6,
+              vx: (Math.random() - 0.5) * 44,
+              vy: -(150 + Math.random() * 110),
+              radius: 1.4 + Math.random() * 2,
+              life: 0.45 + Math.random() * 0.3,
+              maxLife: 0.75
+            });
+          }
+        } else if (this.state === 'warning') {
+          this.steamParticles.push({
+            x: this.x + (Math.random() - 0.5) * (this.width * 0.45),
+            y: this.y - 6,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -(42 + Math.random() * 34),
+            radius: 3 + Math.random() * 4,
+            grow: 8,
+            life: 0.5 + Math.random() * 0.25,
+            maxLife: 0.75,
+            hot: true
+          });
+        } else {
+          this.steamParticles.push({
+            x: this.x + (Math.random() - 0.5) * 18,
+            y: this.y - 5,
+            vx: (Math.random() - 0.5) * 8,
+            vy: -(16 + Math.random() * 14),
+            radius: 2 + Math.random() * 2.5,
+            grow: 4,
+            life: 0.45,
+            maxLife: 0.45,
+            hot: false
+          });
+        }
+      }
+
+      for (let i = this.steamParticles.length - 1; i >= 0; i -= 1) {
+        const sp = this.steamParticles[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.radius += sp.grow * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) this.steamParticles.splice(i, 1);
+      }
+
+      for (let i = this.heatEmbers.length - 1; i >= 0; i -= 1) {
+        const he = this.heatEmbers[i];
+        he.x += he.vx * dt;
+        he.y += he.vy * dt;
+        he.life -= dt;
+        if (he.life <= 0) this.heatEmbers.splice(i, 1);
+      }
+    }
+
+    renderBase(ctx, elapsedTime) {
+      const halfW = this.width * 0.5;
+      ctx.save();
+
+      // Basalt crater mound
+      ctx.fillStyle = '#241818';
+      ctx.strokeStyle = this.state === 'active'
+        ? '#ff5e1a'
+        : this.state === 'warning'
+          ? '#ffb74d'
+          : '#4e3734';
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.moveTo(this.x - halfW - 6, this.y);
+      ctx.lineTo(this.x - halfW + 4, this.y - 10);
+      ctx.lineTo(this.x + halfW - 4, this.y - 10);
+      ctx.lineTo(this.x + halfW + 6, this.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing magma fissure throat
+      const glowAlpha = this.state === 'active'
+        ? 0.95
+        : this.state === 'warning'
+          ? 0.45 + Math.sin(elapsedTime * 14) * 0.3
+          : 0.22;
+      ctx.fillStyle = `rgba(255, 110, 32, ${glowAlpha.toFixed(2)})`;
+      ctx.fillRect(this.x - halfW + 8, this.y - 9, this.width - 16, 4);
+
+      // Warning state telegraph: clear hazard column outline + pulsing countdown badge
+      if (this.state === 'warning') {
+        const pulse = 0.25 + Math.sin(elapsedTime * 14) * 0.14;
+        ctx.fillStyle = `rgba(255, 152, 42, ${(pulse * 0.45).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 183, 77, ${(0.55 + this.stateProgress * 0.4).toFixed(2)})`;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 5]);
+        ctx.fillRect(this.x - halfW + 3, this.y - this.plumeHeight, this.width - 6, this.plumeHeight - 10);
+        ctx.strokeRect(this.x - halfW + 3, this.y - this.plumeHeight, this.width - 6, this.plumeHeight - 10);
+        ctx.setLineDash([]);
+
+        // Countdown pill above fissure
+        const badgeY = this.y - 26;
+        ctx.fillStyle = 'rgba(22, 11, 10, 0.92)';
+        ctx.strokeStyle = '#ffb74d';
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(this.x - 30, badgeY - 10, 60, 20);
+        ctx.strokeRect(this.x - 30, badgeY - 10, 60, 20);
+
+        ctx.fillStyle = '#ffd166';
+        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`⚠ ${this.timeUntilActive.toFixed(1)}s`, this.x, badgeY);
+      }
+
+      ctx.restore();
+    }
+
+    renderPlume(ctx, elapsedTime) {
+      ctx.save();
+
+      // 1. Visual heat distortion shimmer waves when active or late warning
+      if (this.state === 'active' || (this.state === 'warning' && this.stateProgress > 0.55)) {
+        const intensity = this.state === 'active' ? 1 : (this.stateProgress - 0.55) * 1.4;
+        const plumeTop = this.y - this.plumeHeight;
+
+        // Rising thermal glow core
+        if (this.state === 'active') {
+          const jetGrad = ctx.createLinearGradient(0, this.y - 10, 0, plumeTop);
+          jetGrad.addColorStop(0, 'rgba(255, 110, 32, 0.46)');
+          jetGrad.addColorStop(0.35, 'rgba(255, 190, 120, 0.28)');
+          jetGrad.addColorStop(1, 'rgba(226, 232, 240, 0.04)');
+          ctx.fillStyle = jetGrad;
+          ctx.fillRect(this.x - this.width * 0.42, plumeTop, this.width * 0.84, this.plumeHeight - 10);
+        }
+
+        // Translucent wavy heat-distortion bands
+        ctx.strokeStyle = `rgba(255, 224, 160, ${(0.22 * intensity).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        for (let strand = -1; strand <= 1; strand += 1) {
+          ctx.beginPath();
+          for (let py = this.y - 12; py >= plumeTop; py -= 10) {
+            const wave = Math.sin(py * 0.09 + elapsedTime * 16 + strand * 1.8) * (5 * intensity);
+            const px = this.x + strand * 11 + wave;
+            if (py === this.y - 12) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // 2. Steam clouds
+      for (let i = 0; i < this.steamParticles.length; i += 1) {
+        const sp = this.steamParticles[i];
+        const ratio = Math.max(0, sp.life / sp.maxLife);
+        ctx.globalAlpha = ratio * (this.state === 'active' ? 0.52 : 0.34);
+        ctx.fillStyle = sp.hot ? '#fed7aa' : '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Superheated embers
+      for (let i = 0; i < this.heatEmbers.length; i += 1) {
+        const he = this.heatEmbers[i];
+        ctx.globalAlpha = Math.max(0, he.life / he.maxLife);
+        ctx.fillStyle = '#ff9e2c';
+        ctx.beginPath();
+        ctx.arc(he.x, he.y, he.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      if (this.scorchFlashTimer > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = this.scorchFlashTimer;
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
     }
   }
 
@@ -1925,6 +2526,7 @@
       this.canTransferWater = false;
       this.isWrongDirection = false;
       this.isMisalignedWarning = false;
+      this.isInterrupted = false;
       this.alignedTarget = null;
       this.activeTargetCistern = null;
       this.nearestTarget = this.alignmentTargets[0] || null;
@@ -2128,10 +2730,14 @@
       this._wasPositionAligned = this.isPositionAligned;
     }
 
-    update(dt, playerX, playerY, keyboardTorque, keyboardTilt, cisternsById, sfx) {
-      // 1. Apply tilt/positioning input (W/S, Up/Down, or Tilt buttons)
-      const totalTiltDir = Math.max(-1, Math.min(1, keyboardTilt + this._heldTiltDir));
-      if (!this.isDraggingSpout && totalTiltDir !== 0) {
+    update(dt, playerX, playerY, keyboardTorque, keyboardTilt, cisternsById, sfx, isInterruptedByVent = false) {
+      this.isInterrupted = Boolean(isInterruptedByVent);
+
+      // 1. Apply tilt/positioning input (blocked while vent steam interrupts pump)
+      const totalTiltDir = this.isInterrupted
+        ? 0
+        : Math.max(-1, Math.min(1, keyboardTilt + this._heldTiltDir));
+      if (!this.isInterrupted && !this.isDraggingSpout && totalTiltDir !== 0) {
         this.angleDeg = Math.max(
           this.minAngleDeg,
           Math.min(this.maxAngleDeg, this.angleDeg + totalTiltDir * this.tiltSpeedDeg * dt)
@@ -2141,9 +2747,18 @@
       // 2. Evaluate position alignment against level alignment points
       this._evaluateAlignment(cisternsById, sfx);
 
-      // 3. Rotational torque & damping
-      const totalTorqueDir = Math.max(-1, Math.min(1, keyboardTorque + this._heldMouseDir));
-      if (!this.isDraggingCrank) {
+      // 3. Rotational torque & damping (steam lock damps pump rapidly)
+      const totalTorqueDir = this.isInterrupted
+        ? 0
+        : Math.max(-1, Math.min(1, keyboardTorque + this._heldMouseDir));
+      if (this.isInterrupted) {
+        this.isDraggingCrank = false;
+        this.isDraggingSpout = false;
+        const stallFactor = Math.max(0, 1 - 10 * dt);
+        this.omega *= stallFactor;
+        if (Math.abs(this.omega) < 0.1) this.omega = 0;
+        this.rotationAngle += this.omega * dt;
+      } else if (!this.isDraggingCrank) {
         if (totalTorqueDir !== 0) {
           this.omega += totalTorqueDir * this.torqueAccel * dt;
           this.omega = Math.max(-this.maxOmega, Math.min(this.maxOmega, this.omega));
@@ -2160,12 +2775,12 @@
       if (Math.abs(this.omega) < 0.15) this.direction = 'IDLE';
       else this.direction = this.omega > 0 ? 'CW' : 'CCW';
 
-      // 5. Require BOTH correct positioning AND correct rotation before water transfer
+      // 5. Require position alignment, rotation alignment, AND no vent interruption
       const directionMatches = this.direction === this.requiredDirection;
-      this.isWrongDirection = this.direction !== 'IDLE' && !directionMatches;
-      this.isRotationAligned = directionMatches && this.rpm >= this.minLiftRpm;
-      this.canTransferWater = this.isPositionAligned && this.isRotationAligned;
-      this.isMisalignedWarning = this.direction !== 'IDLE' && !this.isPositionAligned;
+      this.isWrongDirection = !this.isInterrupted && this.direction !== 'IDLE' && !directionMatches;
+      this.isRotationAligned = !this.isInterrupted && directionMatches && this.rpm >= this.minLiftRpm;
+      this.canTransferWater = !this.isInterrupted && this.isPositionAligned && this.isRotationAligned;
+      this.isMisalignedWarning = !this.isInterrupted && this.direction !== 'IDLE' && !this.isPositionAligned;
 
       if (this._intakeCooldown > 0) {
         this._intakeCooldown = Math.max(0, this._intakeCooldown - dt);
@@ -2680,7 +3295,10 @@
 
       let statusLabel = `${Math.round(this.rpm)} RPM`;
       let statusColor = '#c7b2a6';
-      if (this.isMisalignedWarning) {
+      if (this.isInterrupted) {
+        statusLabel = Math.floor(elapsedTime * 5) % 2 === 0 ? 'STEAM LOCK!' : 'VENT ACTIVE';
+        statusColor = '#ff7a7a';
+      } else if (this.isMisalignedWarning) {
         statusLabel = Math.floor(elapsedTime * 4) % 2 === 0 ? 'MISALIGNED!' : 'AIM PUMP';
         statusColor = '#ff6b6b';
       } else if (this.isWrongDirection) {
@@ -2767,10 +3385,14 @@
       );
       drawBtn(
         rects.alignBadge,
-        this.isPositionAligned ? 'ALIGNED' : 'MISALIGN',
+        this.isInterrupted ? 'STEAM LOCK' : this.isPositionAligned ? 'ALIGNED' : 'MISALIGN',
         false,
-        this.isPositionAligned ? 'rgba(82, 214, 129, 0.24)' : 'rgba(255, 92, 92, 0.22)',
-        this.isPositionAligned ? '#7eeaa4' : '#ff9a9a'
+        this.isInterrupted
+          ? 'rgba(255, 92, 92, 0.30)'
+          : this.isPositionAligned
+            ? 'rgba(82, 214, 129, 0.24)'
+            : 'rgba(255, 92, 92, 0.22)',
+        this.isInterrupted || !this.isPositionAligned ? '#ff9a9a' : '#7eeaa4'
       );
       drawBtn(
         rects.tiltRight,
@@ -2813,6 +3435,16 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(label, promptX, promptY + 0.5);
       ctx.restore();
+
+      if (this.scorchFlashTimer > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = this.scorchFlashTimer;
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
     }
   }
 
@@ -2844,6 +3476,23 @@
       this.walkCycle = 0;
       this.interactTimer = 0;
       this.engagedPump = null;
+      this.hazardInvulnTimer = 0;
+      this.scorchStunTimer = 0;
+      this.scorchFlashTimer = 0;
+    }
+
+    applyHazardKnockback(hazardCenterX) {
+      if (this.hazardInvulnTimer > 0) return false;
+      const awayDir = this.x >= hazardCenterX ? 1 : -1;
+      this.vx = awayDir * 240;
+      this.vy = -275;
+      this.grounded = false;
+      this.onLadder = false;
+      this.engagedPump = null;
+      this.hazardInvulnTimer = 1.25;
+      this.scorchStunTimer = 0.32;
+      this.scorchFlashTimer = 1.0;
+      return true;
     }
 
     triggerInteract(targetX) {
@@ -2866,6 +3515,15 @@
       if (this.interactTimer > 0) {
         this.interactTimer = Math.max(0, this.interactTimer - dt);
       }
+      if (this.hazardInvulnTimer > 0) {
+        this.hazardInvulnTimer = Math.max(0, this.hazardInvulnTimer - dt);
+      }
+      if (this.scorchStunTimer > 0) {
+        this.scorchStunTimer = Math.max(0, this.scorchStunTimer - dt);
+      }
+      if (this.scorchFlashTimer > 0) {
+        this.scorchFlashTimer = Math.max(0, this.scorchFlashTimer - dt * 1.4);
+      }
 
       if (this.engagedPump) {
         this.vx *= Math.max(0, 1 - 18 * dt);
@@ -2877,11 +3535,12 @@
         return;
       }
 
-      const moveLeft = input.isKeyDown('KeyA') || input.isKeyDown('ArrowLeft');
-      const moveRight = input.isKeyDown('KeyD') || input.isKeyDown('ArrowRight');
-      const moveUp = input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp');
-      const moveDown = input.isKeyDown('KeyS') || input.isKeyDown('ArrowDown');
-      const jumpPressed = input.wasKeyJustPressed('KeyW') || input.wasKeyJustPressed('ArrowUp');
+      const controlsLocked = this.scorchStunTimer > 0;
+      const moveLeft = !controlsLocked && (input.isKeyDown('KeyA') || input.isKeyDown('ArrowLeft'));
+      const moveRight = !controlsLocked && (input.isKeyDown('KeyD') || input.isKeyDown('ArrowRight'));
+      const moveUp = !controlsLocked && (input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp'));
+      const moveDown = !controlsLocked && (input.isKeyDown('KeyS') || input.isKeyDown('ArrowDown'));
+      const jumpPressed = !controlsLocked && (input.wasKeyJustPressed('KeyW') || input.wasKeyJustPressed('ArrowUp'));
 
       if (this.dropThroughTimer > 0) {
         this.dropThroughTimer = Math.max(0, this.dropThroughTimer - dt);
@@ -3033,6 +3692,9 @@
 
     render(ctx, elapsedTime) {
       ctx.save();
+      if (this.hazardInvulnTimer > 0 && Math.floor(elapsedTime * 16) % 2 === 0) {
+        ctx.globalAlpha = 0.55;
+      }
 
       if (this.grounded) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
@@ -3135,6 +3797,16 @@
       ctx.restore();
 
       ctx.restore();
+
+      if (this.scorchFlashTimer > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = this.scorchFlashTimer;
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
     }
   }
 
@@ -3156,6 +3828,7 @@
       this.cisterns.forEach((c) => this.cisternsById.set(c.id, c));
 
       this.pumps = (this.layout.pumps || []).map((cfg) => new ArchimedesPump(cfg));
+      this.vents = (this.layout.vents || []).map((cfg) => new BasaltVent(cfg));
       this.reservoirs = [];
       this.parcels = [];
       this._parcelIdSeq = 1;
@@ -3354,9 +4027,10 @@
 
       for (let i = 0; i < this.pumps.length; i += 1) {
         const pump = this.pumps[i];
+        const interrupted = this.vents.some((v) => v.affectsPump(pump));
         const torque = this.engagedPump === pump ? keyboardTorque : 0;
         const tilt = this.engagedPump === pump ? keyboardTilt : 0;
-        pump.update(dt, this.player.x, this.player.y, torque, tilt, this.cisternsById, this.sfx);
+        pump.update(dt, this.player.x, this.player.y, torque, tilt, this.cisternsById, this.sfx, interrupted);
 
         if (pump.activeTargetCistern) {
           pump.activeTargetCistern.isTargeted = true;
@@ -3377,6 +4051,45 @@
               const rpmRatio = pump.rpm / Math.max(1, pump.maxRpm);
               pump._intakeCooldown = Math.max(0.24, 0.56 - rpmRatio * 0.28);
             }
+          }
+        }
+      }
+
+      // Update basalt vents and test hazard collisions with player & airborne water parcels
+      const playerBox = this.player.getAABB();
+      for (let i = 0; i < this.vents.length; i += 1) {
+        const vent = this.vents[i];
+        vent.update(dt, elapsedTime, this.sfx);
+
+        const hazardBox = vent.getHazardBounds();
+        if (!hazardBox) continue;
+
+        const hitsPlayer =
+          playerBox.right > hazardBox.left &&
+          playerBox.left < hazardBox.right &&
+          playerBox.bottom > hazardBox.top &&
+          playerBox.top < hazardBox.bottom;
+
+        if (hitsPlayer && this.player.applyHazardKnockback(vent.x)) {
+          if (this.engagedPump) {
+            this._setEngagedPump(null);
+          }
+          this.spawnWaterSplash(this.player.x, this.player.y - 24, 6, '#ffb74d');
+          if (this.sfx) this.sfx.playPlayerScorch();
+        }
+
+        // Active steam jet deflects airborne water parcels back to reservoir
+        for (let pIdx = 0; pIdx < this.parcels.length; pIdx += 1) {
+          const parcel = this.parcels[pIdx];
+          if (parcel.state !== 'airborne') continue;
+          const hitsParcel =
+            parcel.x + parcel.radius > hazardBox.left &&
+            parcel.x - parcel.radius < hazardBox.right &&
+            parcel.y + parcel.radius > hazardBox.top &&
+            parcel.y - parcel.radius < hazardBox.bottom;
+          if (hitsParcel) {
+            this.spawnWaterSplash(parcel.x, parcel.y, 4, '#e2e8f0');
+            parcel._placeInReservoir();
           }
         }
       }
@@ -3461,6 +4174,10 @@
       this._renderPlatforms(ctx);
       this._renderLadders(ctx);
 
+      for (let i = 0; i < this.vents.length; i += 1) {
+        this.vents[i].renderBase(ctx, elapsedTime);
+      }
+
       for (let i = 0; i < this.pumps.length; i += 1) {
         this.pumps[i].renderBack(ctx, elapsedTime, this.cisternsById);
       }
@@ -3482,6 +4199,11 @@
       }
 
       this.player.render(ctx, elapsedTime);
+
+      for (let i = 0; i < this.vents.length; i += 1) {
+        this.vents[i].renderPlume(ctx, elapsedTime);
+      }
+
       this._renderSplashes(ctx);
       this._renderSparks(ctx);
     }
@@ -3569,6 +4291,16 @@
         ctx.fill();
       }
       ctx.restore();
+
+      if (this.scorchFlashTimer > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = this.scorchFlashTimer;
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCORCHED!', this.x, this.y - 64 - (1 - this.scorchFlashTimer) * 14);
+        ctx.restore();
+      }
     }
   }
 
@@ -3996,14 +4728,19 @@
         }
         if (this.ui.hudPumpRpm) this.ui.hudPumpRpm.textContent = `${Math.round(pump.rpm)} RPM`;
         if (this.ui.hudAlign) {
-          this.ui.hudAlign.textContent = pump.isPositionAligned ? 'OK ✓' : 'Adjust';
-          this.ui.hudAlign.className = `telemetry-value ${
-            pump.isPositionAligned
-              ? 'status-ready'
-              : pump.isMisalignedWarning
-                ? 'dir-wrong'
-                : 'dir-low'
-          }`;
+          if (pump.isInterrupted) {
+            this.ui.hudAlign.textContent = 'Steam Lock';
+            this.ui.hudAlign.className = 'telemetry-value dir-wrong';
+          } else {
+            this.ui.hudAlign.textContent = pump.isPositionAligned ? 'OK ✓' : 'Adjust';
+            this.ui.hudAlign.className = `telemetry-value ${
+              pump.isPositionAligned
+                ? 'status-ready'
+                : pump.isMisalignedWarning
+                  ? 'dir-wrong'
+                  : 'dir-low'
+            }`;
+          }
         }
       }
 
@@ -4397,6 +5134,7 @@
     Game,
     Player,
     ArchimedesPump,
+    BasaltVent,
     WaterParcel,
     WaterReservoir,
     UpperCistern,
