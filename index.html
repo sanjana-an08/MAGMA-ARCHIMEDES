@@ -12,76 +12,120 @@
 <body class="mode-menu">
   <div class="app-shell">
     <header class="top-bar" aria-label="Game Controls and Status">
-      <div class="brand">
-        <img
-          src="assets/images/volcano-emblem.svg"
-          alt=""
-          class="brand-emblem"
-          width="32"
-          height="32"
-        />
-        <div class="brand-text">
-          <span class="brand-title">Magma Archimedes</span>
-          <span class="subtitle">Volcanic Buoyancy Engine</span>
+      <div class="top-bar-primary">
+        <div class="brand">
+          <img
+            src="assets/images/volcano-emblem.svg"
+            alt=""
+            class="brand-emblem"
+            width="32"
+            height="32"
+          />
+          <div class="brand-text">
+            <span class="brand-title">Magma Archimedes</span>
+            <span id="hud-level-name" class="subtitle">Basalt Threshold</span>
+          </div>
+        </div>
+
+        <div class="hud-primary-pills">
+          <div class="telemetry-pill" aria-live="polite">
+            <span class="telemetry-label">Level</span>
+            <span id="hud-level" class="telemetry-value">1 / 8</span>
+          </div>
+
+          <div class="telemetry-pill" aria-live="polite">
+            <span class="telemetry-label">Time</span>
+            <span id="hud-timer" class="telemetry-value">00:00</span>
+          </div>
+
+          <div class="telemetry-pill" aria-live="polite">
+            <span class="telemetry-label">Objective</span>
+            <span id="hud-objective" class="telemetry-value status-ready">In Progress</span>
+          </div>
+
+          <div class="telemetry-pill">
+            <span class="telemetry-label">Status</span>
+            <span id="hud-status" class="telemetry-value status-ready">Menu</span>
+          </div>
+
+          <div id="fps-pill" class="telemetry-pill telemetry-fps">
+            <span class="telemetry-label">FPS</span>
+            <span id="hud-fps" class="telemetry-value">--</span>
+          </div>
+
+          <div class="action-buttons">
+            <button id="btn-menu" type="button" class="btn btn-secondary">
+              Menu
+            </button>
+            <button id="btn-pause" type="button" class="btn btn-secondary" aria-pressed="false">
+              Pause
+            </button>
+            <button id="btn-reset" type="button" class="btn btn-primary">
+              Reset
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="hud-controls">
-        <div class="telemetry-pill" aria-live="polite">
-          <span class="telemetry-label">Chamber</span>
-          <span id="hud-level" class="telemetry-value">1 / 8</span>
+      <div class="hud-telemetry-grid" aria-label="Live Simulation Telemetry and Resources">
+        <!-- Water Delivery Progress Bar -->
+        <div id="hud-water-card" class="hud-meter-card" aria-live="polite">
+          <div class="meter-header">
+            <span class="telemetry-label">Water</span>
+            <span class="telemetry-value dir-aligned">
+              <span id="hud-water-delivered">0</span> / <span id="hud-water-target">100</span> L
+            </span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-water-bar" class="meter-fill meter-water" style="width: 0%;"></div>
+          </div>
         </div>
 
-        <div class="telemetry-pill" aria-live="polite">
-          <span class="telemetry-label">Pump</span>
-          <span id="hud-pump-name" class="telemetry-value">--</span>
+        <!-- Thermal Pressure Gauge Bar -->
+        <div id="hud-pressure-card" class="hud-meter-card" aria-live="polite">
+          <div class="meter-header">
+            <span class="telemetry-label">Pressure</span>
+            <span id="hud-pressure" class="telemetry-value">85%</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-pressure-bar" class="meter-fill meter-pressure" style="width: 85%;"></div>
+          </div>
         </div>
 
-        <div class="telemetry-pill" aria-live="polite">
-          <span class="telemetry-label">Dir</span>
-          <span id="hud-pump-dir" class="telemetry-value dir-idle">IDLE</span>
+        <!-- Battery / Energy Resource Bar -->
+        <div id="hud-energy-card" class="hud-meter-card" aria-live="polite">
+          <div class="meter-header">
+            <span class="telemetry-label">Energy</span>
+            <span id="hud-energy" class="telemetry-value">100%</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-energy-bar" class="meter-fill meter-energy" style="width: 100%;"></div>
+          </div>
         </div>
 
-        <div class="telemetry-pill" aria-live="polite">
-          <span class="telemetry-label">Speed</span>
-          <span id="hud-pump-rpm" class="telemetry-value">0 RPM</span>
-        </div>
-
-        <div class="telemetry-pill" aria-live="polite">
-          <span class="telemetry-label">Align</span>
-          <span id="hud-align" class="telemetry-value dir-low">Adjust</span>
-        </div>
-
-        <div class="telemetry-pill" aria-live="polite">
-          <span class="telemetry-label">Cisterns</span>
-          <span id="hud-water" class="telemetry-value dir-aligned">0 / 100 L</span>
-        </div>
-
-        <div class="telemetry-pill" aria-live="polite">
-          <span class="telemetry-label">Fog</span>
-          <span id="hud-fog" class="telemetry-value status-ready">Clear</span>
-        </div>
-
-        <div class="telemetry-pill">
-          <span class="telemetry-label">Status</span>
-          <span id="hud-status" class="telemetry-value status-ready">Menu</span>
-        </div>
-
-        <div id="fps-pill" class="telemetry-pill telemetry-fps">
-          <span class="telemetry-label">FPS</span>
-          <span id="hud-fps" class="telemetry-value">--</span>
-        </div>
-
-        <div class="action-buttons">
-          <button id="btn-menu" type="button" class="btn btn-secondary">
-            Menu
-          </button>
-          <button id="btn-pause" type="button" class="btn btn-secondary" aria-pressed="false">
-            Pause
-          </button>
-          <button id="btn-reset" type="button" class="btn btn-primary">
-            Reset
-          </button>
+        <!-- Pump Speed, Direction & Alignment -->
+        <div class="hud-compact-group">
+          <div class="telemetry-pill" aria-live="polite">
+            <span class="telemetry-label">Pump</span>
+            <span id="hud-pump-name" class="telemetry-value">--</span>
+          </div>
+          <div class="telemetry-pill" aria-live="polite">
+            <span class="telemetry-label">Speed</span>
+            <span id="hud-pump-rpm" class="telemetry-value">0 RPM</span>
+            <span id="hud-pump-dir" class="telemetry-value dir-idle">IDLE</span>
+          </div>
+          <div class="telemetry-pill" aria-live="polite">
+            <span class="telemetry-label">Align</span>
+            <span id="hud-align" class="telemetry-value dir-low">Adjust</span>
+          </div>
+          <div class="telemetry-pill" aria-live="polite">
+            <span class="telemetry-label">Vents</span>
+            <span id="hud-vents" class="telemetry-value status-ready">Safe</span>
+          </div>
+          <div class="telemetry-pill" aria-live="polite">
+            <span class="telemetry-label">Visibility</span>
+            <span id="hud-fog" class="telemetry-value status-ready">100%</span>
+          </div>
         </div>
       </div>
     </header>

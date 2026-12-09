@@ -75,6 +75,19 @@
         thickDuration: 4.5,
         initialOffset: 1.5
       },
+      resources: {
+        maxEnergy: 100,
+        initialEnergy: 100,
+        energyDrainRate: 12,
+        energyRegenRate: 18,
+        lowEnergyThreshold: 25,
+        maxPressure: 100,
+        initialPressure: 85,
+        pressureDrainWrong: 14,
+        pressureDrainVent: 7,
+        pressureRegenRate: 12,
+        lowPressureThreshold: 25
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 540 },
         spawn: { x: 640, y: 540 },
@@ -154,6 +167,19 @@
         fadeDuration: 2.0,
         thickDuration: 5.0,
         initialOffset: 2.0
+      },
+      resources: {
+        maxEnergy: 100,
+        initialEnergy: 100,
+        energyDrainRate: 13.5,
+        energyRegenRate: 17,
+        lowEnergyThreshold: 25,
+        maxPressure: 100,
+        initialPressure: 84,
+        pressureDrainWrong: 15,
+        pressureDrainVent: 7.5,
+        pressureRegenRate: 11.5,
+        lowPressureThreshold: 25
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 534 },
@@ -271,6 +297,19 @@
         fadeDuration: 1.8,
         thickDuration: 5.5,
         initialOffset: 2.5
+      },
+      resources: {
+        maxEnergy: 100,
+        initialEnergy: 100,
+        energyDrainRate: 14.5,
+        energyRegenRate: 16.5,
+        lowEnergyThreshold: 25,
+        maxPressure: 100,
+        initialPressure: 82,
+        pressureDrainWrong: 16,
+        pressureDrainVent: 8,
+        pressureRegenRate: 11,
+        lowPressureThreshold: 25
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
@@ -390,6 +429,19 @@
         thickDuration: 6.0,
         initialOffset: 3.0
       },
+      resources: {
+        maxEnergy: 100,
+        initialEnergy: 100,
+        energyDrainRate: 15.5,
+        energyRegenRate: 16,
+        lowEnergyThreshold: 25,
+        maxPressure: 100,
+        initialPressure: 80,
+        pressureDrainWrong: 17,
+        pressureDrainVent: 8.5,
+        pressureRegenRate: 10.5,
+        lowPressureThreshold: 25
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 534 },
         spawn: { x: 230, y: 416 },
@@ -507,6 +559,19 @@
         fadeDuration: 1.6,
         thickDuration: 6.5,
         initialOffset: 2.2
+      },
+      resources: {
+        maxEnergy: 100,
+        initialEnergy: 100,
+        energyDrainRate: 16.5,
+        energyRegenRate: 15.5,
+        lowEnergyThreshold: 25,
+        maxPressure: 100,
+        initialPressure: 78,
+        pressureDrainWrong: 18,
+        pressureDrainVent: 9,
+        pressureRegenRate: 10,
+        lowPressureThreshold: 25
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
@@ -663,6 +728,19 @@
         thickDuration: 7.0,
         initialOffset: 3.0
       },
+      resources: {
+        maxEnergy: 100,
+        initialEnergy: 100,
+        energyDrainRate: 17.5,
+        energyRegenRate: 15,
+        lowEnergyThreshold: 25,
+        maxPressure: 100,
+        initialPressure: 76,
+        pressureDrainWrong: 18.5,
+        pressureDrainVent: 9.5,
+        pressureRegenRate: 9.8,
+        lowPressureThreshold: 25
+      },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 530 },
         spawn: { x: 220, y: 530 },
@@ -816,6 +894,19 @@
         fadeDuration: 1.5,
         thickDuration: 7.5,
         initialOffset: 2.8
+      },
+      resources: {
+        maxEnergy: 100,
+        initialEnergy: 100,
+        energyDrainRate: 18.5,
+        energyRegenRate: 14.5,
+        lowEnergyThreshold: 25,
+        maxPressure: 100,
+        initialPressure: 75,
+        pressureDrainWrong: 19,
+        pressureDrainVent: 10,
+        pressureRegenRate: 9.5,
+        lowPressureThreshold: 25
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 526 },
@@ -973,6 +1064,19 @@
         fadeDuration: 1.5,
         thickDuration: 8.0,
         initialOffset: 3.2
+      },
+      resources: {
+        maxEnergy: 100,
+        initialEnergy: 100,
+        energyDrainRate: 19.5,
+        energyRegenRate: 14,
+        lowEnergyThreshold: 25,
+        maxPressure: 100,
+        initialPressure: 74,
+        pressureDrainWrong: 20,
+        pressureDrainVent: 10.5,
+        pressureRegenRate: 9.2,
+        lowPressureThreshold: 25
       },
       layout: {
         bounds: { left: 136, right: 1144, top: 72, bottom: 526 },
@@ -2287,6 +2391,103 @@
   }
 
   /**
+   * Per-level Resource Management System tracking Energy/Battery and Thermal Pressure.
+   * Enforces resource limits, hysteresis recovery, and low-resource warning states.
+   */
+  class ResourceManager {
+    constructor(config) {
+      const cfg = config || {};
+      this.maxEnergy = cfg.maxEnergy ?? 100;
+      this.energy = cfg.initialEnergy ?? this.maxEnergy;
+      this.energyDrainRate = cfg.energyDrainRate ?? 14;
+      this.energyRegenRate = cfg.energyRegenRate ?? 16;
+      this.lowEnergyThreshold = cfg.lowEnergyThreshold ?? 25;
+
+      this.maxPressure = cfg.maxPressure ?? 100;
+      this.pressure = cfg.initialPressure ?? 85;
+      this.pressureDrainWrong = cfg.pressureDrainWrong ?? 16;
+      this.pressureDrainVent = cfg.pressureDrainVent ?? 8;
+      this.pressureRegenRate = cfg.pressureRegenRate ?? 11;
+      this.lowPressureThreshold = cfg.lowPressureThreshold ?? 25;
+
+      this.isLowEnergy = false;
+      this.isEnergyDepleted = false;
+      this.isLowPressure = false;
+      this.isPressureCritical = false;
+    }
+
+    update(dt, pumps, activeVentCount) {
+      let activeWork = 0;
+      let wrongWork = 0;
+      let anyTilting = false;
+
+      for (let i = 0; i < pumps.length; i += 1) {
+        const p = pumps[i];
+        const rpmRatio = p.rpm / Math.max(1, p.maxRpm);
+        if (p.direction !== 'IDLE') {
+          activeWork += rpmRatio;
+          if (p.isWrongDirection || p.isMisalignedWarning) {
+            wrongWork += 0.6 + rpmRatio * 0.6;
+          }
+        }
+        if (p.isDraggingSpout || p._heldTiltDir !== 0) {
+          anyTilting = true;
+        }
+      }
+
+      // 1. Energy / Battery drain & recharge
+      if (activeWork > 0.05 || anyTilting) {
+        const drain = (activeWork * this.energyDrainRate) + (anyTilting ? 3.5 : 0);
+        this.energy = Math.max(0, this.energy - drain * dt);
+      } else {
+        this.energy = Math.min(this.maxEnergy, this.energy + this.energyRegenRate * dt);
+      }
+
+      if (this.energy <= 0.1) {
+        this.energy = 0;
+        this.isEnergyDepleted = true;
+      } else if (this.isEnergyDepleted && this.energy >= 16) {
+        this.isEnergyDepleted = false;
+      }
+      this.isLowEnergy = this.energy <= this.lowEnergyThreshold;
+
+      // 2. Thermal Pressure drain (wrong rotation, misalignment, active vents) & recovery
+      const ventLoss = activeVentCount * this.pressureDrainVent;
+      const wrongLoss = wrongWork * this.pressureDrainWrong;
+      const totalPressureDrain = ventLoss + wrongLoss;
+
+      if (totalPressureDrain > 0) {
+        this.pressure = Math.max(0, this.pressure - totalPressureDrain * dt);
+      } else {
+        this.pressure = Math.min(this.maxPressure, this.pressure + this.pressureRegenRate * dt);
+      }
+
+      if (this.pressure <= 5) {
+        this.isPressureCritical = true;
+      } else if (this.isPressureCritical && this.pressure >= 22) {
+        this.isPressureCritical = false;
+      }
+      this.isLowPressure = this.pressure <= this.lowPressureThreshold;
+    }
+
+    getEnergyPercent() {
+      return Math.round((this.energy / Math.max(1, this.maxEnergy)) * 100);
+    }
+
+    getPressurePercent() {
+      return Math.round((this.pressure / Math.max(1, this.maxPressure)) * 100);
+    }
+
+    canDrivePumps() {
+      return !this.isEnergyDepleted;
+    }
+
+    canLiftWater() {
+      return !this.isPressureCritical && !this.isEnergyDepleted;
+    }
+  }
+
+  /**
    * Drifting Volcanic Fog Visibility System.
    * Cycles periodically through clear, warning, thickening, dense, and clearing states.
    * Obscures distant target indicators while keeping essential player controls accessible.
@@ -3013,8 +3214,12 @@
       this._wasPositionAligned = this.isPositionAligned;
     }
 
-    update(dt, playerX, playerY, keyboardTorque, keyboardTilt, cisternsById, sfx, isInterruptedByVent = false) {
+    update(dt, playerX, playerY, keyboardTorque, keyboardTilt, cisternsById, sfx, isInterruptedByVent = false, resourceState = null) {
       this.isInterrupted = Boolean(isInterruptedByVent);
+      const canDrive = !resourceState || resourceState.canDrive;
+      const canLift = !resourceState || resourceState.canLift;
+      this.isEnergyBlocked = !canDrive;
+      this.isPressureBlocked = !canLift;
 
       // 1. Apply tilt/positioning input (blocked while vent steam interrupts pump)
       const totalTiltDir = this.isInterrupted
@@ -3030,13 +3235,13 @@
       // 2. Evaluate position alignment against level alignment points
       this._evaluateAlignment(cisternsById, sfx);
 
-      // 3. Rotational torque & damping (steam lock damps pump rapidly)
-      const totalTorqueDir = this.isInterrupted
+      // 3. Rotational torque & damping (steam lock or depleted battery damps pump)
+      const totalTorqueDir = (this.isInterrupted || !canDrive)
         ? 0
         : Math.max(-1, Math.min(1, keyboardTorque + this._heldMouseDir));
-      if (this.isInterrupted) {
+      if (this.isInterrupted || !canDrive) {
         this.isDraggingCrank = false;
-        this.isDraggingSpout = false;
+        if (this.isInterrupted) this.isDraggingSpout = false;
         const stallFactor = Math.max(0, 1 - 10 * dt);
         this.omega *= stallFactor;
         if (Math.abs(this.omega) < 0.1) this.omega = 0;
@@ -3058,11 +3263,11 @@
       if (Math.abs(this.omega) < 0.15) this.direction = 'IDLE';
       else this.direction = this.omega > 0 ? 'CW' : 'CCW';
 
-      // 5. Require position alignment, rotation alignment, AND no vent interruption
+      // 5. Require position alignment, rotation alignment, no vent interruption, AND sufficient resources
       const directionMatches = this.direction === this.requiredDirection;
       this.isWrongDirection = !this.isInterrupted && this.direction !== 'IDLE' && !directionMatches;
       this.isRotationAligned = !this.isInterrupted && directionMatches && this.rpm >= this.minLiftRpm;
-      this.canTransferWater = !this.isInterrupted && this.isPositionAligned && this.isRotationAligned;
+      this.canTransferWater = !this.isInterrupted && canLift && this.isPositionAligned && this.isRotationAligned;
       this.isMisalignedWarning = !this.isInterrupted && this.direction !== 'IDLE' && !this.isPositionAligned;
 
       if (this._intakeCooldown > 0) {
@@ -3594,6 +3799,12 @@
       if (this.isInterrupted) {
         statusLabel = Math.floor(elapsedTime * 5) % 2 === 0 ? 'STEAM LOCK!' : 'VENT ACTIVE';
         statusColor = '#ff7a7a';
+      } else if (this.isEnergyBlocked) {
+        statusLabel = Math.floor(elapsedTime * 5) % 2 === 0 ? 'NO ENERGY!' : 'RECHARGING';
+        statusColor = '#ff7a7a';
+      } else if (this.isPressureBlocked) {
+        statusLabel = Math.floor(elapsedTime * 5) % 2 === 0 ? 'LOW PRESS!' : 'RECOVERING';
+        statusColor = '#ffb74d';
       } else if (this.isMisalignedWarning) {
         statusLabel = Math.floor(elapsedTime * 4) % 2 === 0 ? 'MISALIGNED!' : 'AIM PUMP';
         statusColor = '#ff6b6b';
@@ -4126,6 +4337,8 @@
       this.pumps = (this.layout.pumps || []).map((cfg) => new ArchimedesPump(cfg));
       this.vents = (this.layout.vents || []).map((cfg) => new BasaltVent(cfg));
       this.fog = new VolcanicFogSystem(levelData.fogConfig, this.layout.bounds);
+      this.resources = new ResourceManager(levelData.resources);
+      this.chamberTimer = 0;
       this.reservoirs = [];
       this.parcels = [];
       this._parcelIdSeq = 1;
@@ -4173,11 +4386,39 @@
     getTotalWaterProgress() {
       let delivered = 0;
       let target = 0;
+      let completedCisterns = 0;
       for (let i = 0; i < this.cisterns.length; i += 1) {
         delivered += this.cisterns[i].deliveredVolume;
         target += this.cisterns[i].targetVolume;
+        if (this.cisterns[i].isComplete) completedCisterns += 1;
       }
-      return { delivered: Math.round(delivered), target: Math.round(target) };
+      return {
+        delivered: Math.round(delivered),
+        target: Math.round(target),
+        completedCisterns,
+        totalCisterns: this.cisterns.length
+      };
+    }
+
+    getVentHazardStatus() {
+      let activeCount = 0;
+      let warningCount = 0;
+      let minCountdown = Infinity;
+
+      for (let i = 0; i < this.vents.length; i += 1) {
+        const v = this.vents[i];
+        if (v.state === 'active') activeCount += 1;
+        else if (v.state === 'warning') {
+          warningCount += 1;
+          minCountdown = Math.min(minCountdown, v.timeUntilActive);
+        }
+      }
+
+      return {
+        activeCount,
+        warningCount,
+        minCountdown: Number.isFinite(minCountdown) ? minCountdown : 0
+      };
     }
 
     _selectPump(pump) {
@@ -4233,6 +4474,9 @@
     }
 
     update(dt, input, canvasEl, elapsedTime) {
+      if (!this.chamberWaterComplete) {
+        this.chamberTimer += dt;
+      }
       this.player.update(dt, input, this.layout);
 
       let nearestPump = null;
@@ -4322,12 +4566,19 @@
         this.cisterns[i].isTargeted = false;
       }
 
+      const activeVentCount = this.vents.filter((v) => v.state === 'active').length;
+      this.resources.update(dt, this.pumps, activeVentCount);
+      const resourceState = {
+        canDrive: this.resources.canDrivePumps(),
+        canLift: this.resources.canLiftWater()
+      };
+
       for (let i = 0; i < this.pumps.length; i += 1) {
         const pump = this.pumps[i];
         const interrupted = this.vents.some((v) => v.affectsPump(pump));
         const torque = this.engagedPump === pump ? keyboardTorque : 0;
         const tilt = this.engagedPump === pump ? keyboardTilt : 0;
-        pump.update(dt, this.player.x, this.player.y, torque, tilt, this.cisternsById, this.sfx, interrupted);
+        pump.update(dt, this.player.x, this.player.y, torque, tilt, this.cisternsById, this.sfx, interrupted, resourceState);
 
         if (pump.activeTargetCistern) {
           pump.activeTargetCistern.isTargeted = true;
@@ -5011,6 +5262,18 @@
     }
 
     _updatePumpAndWaterHud() {
+      const currentLevel = this.levels[this.currentLevelIndex];
+      if (this.ui.hudLevelName && currentLevel) {
+        this.ui.hudLevelName.textContent = currentLevel.name;
+      }
+
+      if (this.ui.hudTimer && this.scene) {
+        const totalSec = Math.floor(this.scene.chamberTimer);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        this.ui.hudTimer.textContent = `${mins}:${secs}`;
+      }
+
       const pump = this.scene ? (this.scene.engagedPump || this.scene.selectedPump) : null;
       if (!pump) {
         if (this.ui.hudPumpName) this.ui.hudPumpName.textContent = '--';
@@ -5057,25 +5320,95 @@
         }
       }
 
-      if (this.ui.hudWater && this.scene) {
+      // Water delivered, required target & objective completion
+      if (this.scene) {
         const progress = this.scene.getTotalWaterProgress();
-        this.ui.hudWater.textContent = `${progress.delivered} / ${progress.target} L`;
-        this.ui.hudWater.className = `telemetry-value ${
-          this.scene.chamberWaterComplete ? 'status-ready' : 'dir-aligned'
-        }`;
-      }
+        const waterPct = progress.target > 0
+          ? Math.min(100, (progress.delivered / progress.target) * 100)
+          : 0;
 
-      if (this.ui.hudFog && this.scene && this.scene.fog) {
-        const fog = this.scene.fog;
-        if (fog.isWarning) {
-          this.ui.hudFog.textContent = `Warn ${fog.timeUntilThick.toFixed(1)}s`;
-          this.ui.hudFog.className = 'telemetry-value dir-low';
-        } else if (fog.currentDensity > 0.1) {
-          this.ui.hudFog.textContent = `${Math.round(fog.currentDensity * 100)}%`;
-          this.ui.hudFog.className = `telemetry-value ${fog.currentDensity >= 0.6 ? 'dir-wrong' : 'dir-low'}`;
-        } else {
-          this.ui.hudFog.textContent = 'Clear';
-          this.ui.hudFog.className = 'telemetry-value status-ready';
+        if (this.ui.hudWaterDelivered) this.ui.hudWaterDelivered.textContent = String(progress.delivered);
+        if (this.ui.hudWaterTarget) this.ui.hudWaterTarget.textContent = String(progress.target);
+        if (this.ui.hudWaterBar) {
+          this.ui.hudWaterBar.style.width = `${waterPct.toFixed(1)}%`;
+          this.ui.hudWaterBar.classList.toggle('is-complete', this.scene.chamberWaterComplete);
+        }
+
+        if (this.ui.hudObjective) {
+          if (this.scene.chamberWaterComplete) {
+            this.ui.hudObjective.textContent = 'Completed ✓';
+            this.ui.hudObjective.className = 'telemetry-value status-ready';
+          } else {
+            this.ui.hudObjective.textContent = `${progress.completedCisterns}/${progress.totalCisterns} Cisterns`;
+            this.ui.hudObjective.className = 'telemetry-value dir-aligned';
+          }
+        }
+
+        // Pressure gauge + low pressure warning states
+        if (this.scene.resources) {
+          const res = this.scene.resources;
+          const pPct = res.getPressurePercent();
+          const ePct = res.getEnergyPercent();
+
+          if (this.ui.hudPressure) {
+            this.ui.hudPressure.textContent = res.isPressureCritical ? `${pPct}% LOW!` : `${pPct}%`;
+            this.ui.hudPressure.className = `telemetry-value ${
+              res.isPressureCritical ? 'dir-wrong' : res.isLowPressure ? 'dir-low' : ''
+            }`;
+          }
+          if (this.ui.hudPressureBar) {
+            this.ui.hudPressureBar.style.width = `${pPct}%`;
+          }
+          if (this.ui.hudPressureCard) {
+            this.ui.hudPressureCard.classList.toggle('is-warning', res.isLowPressure && !res.isPressureCritical);
+            this.ui.hudPressureCard.classList.toggle('is-critical', res.isPressureCritical);
+          }
+
+          // Energy / battery resource + low energy warning states
+          if (this.ui.hudEnergy) {
+            this.ui.hudEnergy.textContent = res.isEnergyDepleted ? 'DEPLETED!' : `${ePct}%`;
+            this.ui.hudEnergy.className = `telemetry-value ${
+              res.isEnergyDepleted ? 'dir-wrong' : res.isLowEnergy ? 'dir-low' : ''
+            }`;
+          }
+          if (this.ui.hudEnergyBar) {
+            this.ui.hudEnergyBar.style.width = `${ePct}%`;
+          }
+          if (this.ui.hudEnergyCard) {
+            this.ui.hudEnergyCard.classList.toggle('is-warning', res.isLowEnergy && !res.isEnergyDepleted);
+            this.ui.hudEnergyCard.classList.toggle('is-critical', res.isEnergyDepleted);
+          }
+        }
+
+        // Vent hazard warning HUD indicator
+        if (this.ui.hudVents) {
+          const vStat = this.scene.getVentHazardStatus();
+          if (vStat.activeCount > 0) {
+            this.ui.hudVents.textContent = `Erupting (${vStat.activeCount})`;
+            this.ui.hudVents.className = 'telemetry-value dir-wrong';
+          } else if (vStat.warningCount > 0) {
+            this.ui.hudVents.textContent = `⚠ ${vStat.minCountdown.toFixed(1)}s`;
+            this.ui.hudVents.className = 'telemetry-value dir-low';
+          } else {
+            this.ui.hudVents.textContent = 'Safe';
+            this.ui.hudVents.className = 'telemetry-value status-ready';
+          }
+        }
+
+        // Fog visibility level HUD indicator
+        if (this.ui.hudFog && this.scene.fog) {
+          const fog = this.scene.fog;
+          const visibilityPct = Math.round((1 - fog.currentDensity) * 100);
+          if (fog.isWarning) {
+            this.ui.hudFog.textContent = `Warn ${fog.timeUntilThick.toFixed(1)}s`;
+            this.ui.hudFog.className = 'telemetry-value dir-low';
+          } else if (fog.currentDensity > 0.1) {
+            this.ui.hudFog.textContent = `${visibilityPct}%`;
+            this.ui.hudFog.className = `telemetry-value ${visibilityPct <= 45 ? 'dir-wrong' : 'dir-low'}`;
+          } else {
+            this.ui.hudFog.textContent = '100%';
+            this.ui.hudFog.className = 'telemetry-value status-ready';
+          }
         }
       }
     }
@@ -5101,37 +5434,28 @@
     _renderChamberBanner(ctx, width, levelData) {
       ctx.save();
 
-      const bannerW = 860;
-      const bannerH = 44;
+      const bannerW = 640;
+      const bannerH = 30;
       const bannerX = (width - bannerW) * 0.5;
-      const bannerY = 14;
+      const bannerY = 10;
       const engaged = this.scene ? this.scene.engagedPump : null;
       const waterDone = this.scene && this.scene.chamberWaterComplete;
 
-      ctx.fillStyle = 'rgba(14, 9, 10, 0.86)';
+      ctx.fillStyle = 'rgba(14, 9, 10, 0.78)';
       ctx.strokeStyle = waterDone
         ? 'rgba(82, 214, 129, 0.72)'
         : engaged && engaged.isMisalignedWarning
           ? 'rgba(255, 92, 92, 0.75)'
           : engaged
             ? 'rgba(56, 189, 248, 0.55)'
-            : 'rgba(255, 130, 56, 0.42)';
+            : 'rgba(255, 130, 56, 0.35)';
       ctx.lineWidth = 1.25;
-      this._drawRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 10);
+      this._drawRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 8);
       ctx.fill();
       ctx.stroke();
 
-      ctx.textAlign = 'left';
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = waterDone ? '#7eeaa4' : GAME_CONFIG.palette.accentGold;
-      ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillText(`CH ${levelData.id}/${this.config.totalLevels}`, bannerX + 16, bannerY + 22);
-
-      ctx.fillStyle = GAME_CONFIG.palette.textPrimary;
-      ctx.font = '700 15px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.fillText(levelData.name, bannerX + 84, bannerY + 22);
-
-      ctx.textAlign = 'right';
       ctx.fillStyle = waterDone
         ? '#7eeaa4'
         : engaged && engaged.isMisalignedWarning
@@ -5139,13 +5463,13 @@
           : engaged
             ? '#7dd3fc'
             : 'rgba(255, 200, 145, 0.85)';
-      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.font = '600 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       const hintText = waterDone
-        ? 'All Target Cisterns Filled ✓  |  Select Next Chamber Below'
+        ? `Chamber ${levelData.id} Complete ✓  •  Select Next Chamber Below`
         : engaged
-          ? `Gripping ${engaged.label}  |  W/S: Aim  •  A/D: Rotate  •  [E] Release`
+          ? `Gripping ${engaged.label}  •  W/S: Aim  •  A/D: Rotate  •  [E] Release`
           : 'WASD/Arrows: Move  •  [E] Grip Pump  •  Drag Spout to Target Point';
-      ctx.fillText(hintText, bannerX + bannerW - 16, bannerY + 22);
+      ctx.fillText(hintText, width * 0.5, bannerY + 15);
 
       ctx.restore();
     }
@@ -5184,11 +5508,23 @@
     _cacheUIElements() {
       this.ui = {
         hudLevel: document.getElementById('hud-level'),
+        hudLevelName: document.getElementById('hud-level-name'),
+        hudTimer: document.getElementById('hud-timer'),
+        hudObjective: document.getElementById('hud-objective'),
+        hudWaterDelivered: document.getElementById('hud-water-delivered'),
+        hudWaterTarget: document.getElementById('hud-water-target'),
+        hudWaterBar: document.getElementById('hud-water-bar'),
+        hudPressure: document.getElementById('hud-pressure'),
+        hudPressureBar: document.getElementById('hud-pressure-bar'),
+        hudPressureCard: document.getElementById('hud-pressure-card'),
+        hudEnergy: document.getElementById('hud-energy'),
+        hudEnergyBar: document.getElementById('hud-energy-bar'),
+        hudEnergyCard: document.getElementById('hud-energy-card'),
         hudPumpName: document.getElementById('hud-pump-name'),
         hudPumpDir: document.getElementById('hud-pump-dir'),
         hudPumpRpm: document.getElementById('hud-pump-rpm'),
         hudAlign: document.getElementById('hud-align'),
-        hudWater: document.getElementById('hud-water'),
+        hudVents: document.getElementById('hud-vents'),
         hudFog: document.getElementById('hud-fog'),
         hudStatus: document.getElementById('hud-status'),
         hudFps: document.getElementById('hud-fps'),
@@ -5464,6 +5800,7 @@
     ArchimedesPump,
     BasaltVent,
     VolcanicFogSystem,
+    ResourceManager,
     WaterParcel,
     WaterReservoir,
     UpperCistern,

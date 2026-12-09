@@ -78,16 +78,126 @@ body.mode-playing .menu-overlay {
 /* Top HUD Header */
 .top-bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  padding: 0.65rem 1rem;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.6rem 0.9rem;
   background: var(--surface-glass);
   border: 1px solid var(--border-ember);
   border-radius: var(--radius-md);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(8px);
+}
+
+.top-bar-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.hud-primary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hud-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, 1fr)) auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.hud-meter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.36rem 0.6rem;
+  background: rgba(12, 9, 10, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.hud-meter-card.is-warning {
+  border-color: rgba(255, 183, 77, 0.65);
+  box-shadow: 0 0 12px rgba(255, 183, 77, 0.2);
+}
+
+.hud-meter-card.is-critical {
+  border-color: rgba(255, 92, 92, 0.8);
+  box-shadow: 0 0 14px rgba(255, 92, 92, 0.28);
+  animation: hudPulseWarn 1s ease-in-out infinite;
+}
+
+.meter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.meter-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 160ms linear, background 200ms ease;
+}
+
+.meter-water {
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 65%, #7dd3fc 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+.meter-water.is-complete {
+  background: linear-gradient(90deg, #22c55e 0%, #52d681 100%);
+  box-shadow: 0 0 10px rgba(82, 214, 129, 0.45);
+}
+
+.meter-pressure {
+  background: linear-gradient(90deg, #ea580c 0%, #f59e0b 60%, #fde047 100%);
+}
+
+.meter-energy {
+  background: linear-gradient(90deg, #16a34a 0%, #4ade80 70%, #bef264 100%);
+}
+
+.hud-meter-card.is-warning .meter-pressure,
+.hud-meter-card.is-warning .meter-energy {
+  background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
+}
+
+.hud-meter-card.is-critical .meter-pressure,
+.hud-meter-card.is-critical .meter-energy {
+  background: linear-gradient(90deg, #b91c1c 0%, #ff5c5c 100%);
+}
+
+.hud-compact-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+@keyframes hudPulseWarn {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 92, 92, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 92, 92, 0.48);
+  }
 }
 
 .brand {
@@ -287,7 +397,7 @@ body.mode-playing .menu-overlay {
   width: 100%;
   max-width: 1200px;
   aspect-ratio: 16 / 9;
-  max-height: calc(100dvh - 165px);
+  max-height: calc(100dvh - 210px);
   background: radial-gradient(circle at 50% 80%, #26120e 0%, #0d090a 75%);
   border: 1px solid var(--border-ember);
   border-radius: var(--radius-lg);
@@ -955,6 +1065,16 @@ body.mode-menu .canvas-frame {
 }
 
 /* Responsive Adjustments (Tablet & Mobile) */
+@media (max-width: 1024px) {
+  .hud-telemetry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hud-compact-group {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 820px) {
   .level-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -970,12 +1090,17 @@ body.mode-menu .canvas-frame {
     padding: 0.55rem 0.7rem;
   }
 
+  .hud-telemetry-grid {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
   .telemetry-fps {
     display: none;
   }
 
   .canvas-frame {
-    max-height: calc(100dvh - 210px);
+    max-height: calc(100dvh - 260px);
     border-radius: var(--radius-md);
   }
 
