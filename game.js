@@ -6292,7 +6292,10 @@
         this._handleResize();
         window.addEventListener('resize', this._boundResize);
         if (typeof ResizeObserver === 'function' && this.container) {
-          this._resizeObserver = new ResizeObserver(this._boundResize);
+          this._resizeObserver = new ResizeObserver(() => {
+            if (this._resizeRafId) cancelAnimationFrame(this._resizeRafId);
+            this._resizeRafId = requestAnimationFrame(this._boundResize);
+          });
           this._resizeObserver.observe(this.container);
         }
 
@@ -7602,6 +7605,10 @@
     global.magmaGame = game;
 
     window.addEventListener('error', (event) => {
+      const msg = event && typeof event.message === 'string' ? event.message : '';
+      if (msg.includes('ResizeObserver loop')) {
+        return;
+      }
       if (!game.hasFatalError) {
         game.handleError(event.error || event.message, 'Uncaught Exception');
       }
